@@ -78,125 +78,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ===== Tarjetas vidriadas ===== */
-.glass-card {
-  background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.78));
-  border: 1px solid rgba(203,213,225,.6); /* slate-300 */
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 16px;
-  box-shadow:
-    0 10px 18px rgba(2,6,23,.06),
-    0 3px 6px rgba(2,6,23,.05);
-}
-
-.stat-card {
-  padding: 1rem;
-  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.75));
-  border: 1px solid rgba(203,213,225,.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 16px;
-  box-shadow:
-    0 10px 18px rgba(2,6,23,.06),
-    0 3px 6px rgba(2,6,23,.05);
-}
-
-/* ===== KPIs / Resumen de montos (sin superposiciones) ===== */
-.kpis,
-.summary-grid,
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem; /* 12px */
-  margin-bottom: 1rem;
-}
-
-@media (min-width: 1024px) {
-  .kpis,
-  .summary-grid,
-  .metrics-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.kpi,
-.metric,
-.summary-chip {
-  padding: 0.875rem 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(203,213,225,.6);
-  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.8));
-  box-shadow: 0 6px 12px rgba(2,6,23,.05);
-}
-
-.kpi .label,
-.metric .label,
-.summary-chip .label {
-  font-size: 0.8rem;
-  color: #475569; /* slate-600 */
-}
-
-.kpi .value,
-.metric .value,
-.summary-chip .value {
-  font-weight: 700;
-  font-size: 1.125rem; /* 18px */
-  color: #0f172a; /* slate-900 */
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-/* ===== Tablas de resultados ===== */
-.result-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.result-table th,
-.result-table td {
-  padding: 0.5rem 0.75rem;
-}
-.result-table tbody tr:not(:last-child) td {
-  border-bottom: 1px dashed rgba(100,116,139,.25); /* slate-500 at 25% */
-}
-.result-table tfoot td {
-  font-weight: 700;
-}
-
-/* ===== Helpers de layout / overflow seguro ===== */
-.container, .page-wrap { min-width: 0; }
-.card-stack { display: grid; gap: 1rem; position: relative; z-index: 0; }
-.card-stack > * { position: relative; z-index: 1; }
-.number-wrap { word-break: break-word; overflow-wrap: anywhere; }
-
-/* ===== Badges / separadores ===== */
-.badge {
-  display: inline-flex; align-items: center; gap: .375rem;
-  padding: .25rem .5rem;
-  border-radius: 9999px; font-size: .75rem; font-weight: 600;
-  background: rgba(59,130,246,.1); color: #1e40af;
-  border: 1px solid rgba(59,130,246,.15);
-}
-
-.separator {
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(100,116,139,.25), transparent);
-  margin: .75rem 0;
-}
-
-/* === Helpers para números largos === */
-.scrollbar-none::-webkit-scrollbar { display: none; }
-.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* Ocultar scrollbar horizontal en importes largos */
-.scrollbar-none::-webkit-scrollbar { display: none; }
-.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* Contenedor fluido centrado */
-.page-wrap{
-  max-width: clamp(1100px, 92vw, 1680px);
-  margin-inline: auto;
-  padding-inline: clamp(16px, 2.5vw, 32px); }
+/* QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): se fueron de acá 33 clases que ningún
+   componente usaba (tarjetas vidriadas, KPIs, tablas de resultados, números
+   que se achican y otros ayudantes de pantallas que ya no existen). Se buscó
+   cada una antes de borrarla. */
 
 /* ==== Overrides anti-superposición en el panel central ==== */
 @media (max-width: 1535px) {
@@ -238,47 +123,7 @@ main > * { isolation: isolate; }
   }
 }
 
-/* ===== UI utilities: paneles, números y grillas ===== */
 @layer utilities {
-  /* Números tabulares y compactos */
-  .num {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1, "lnum" 1;
-    letter-spacing: -0.01em;
-  }
-
-  /* Valores en filas (detalle) — fluid y sin saltos */
-  .num-row {
-    /* No wrap; se adapta con clamp según viewport */
-    white-space: nowrap;
-    text-align: right;
-    line-height: 1.1;
-    font-size: clamp(0.95rem, 2.6vw, 1.15rem);
-  }
-
-  /* Valores en totales grandes (cards verdes) */
-  .num-stat {
-    white-space: nowrap;
-    text-align: right;
-    line-height: 1.05;
-    font-size: clamp(1.00rem, 3.6vw, 1.45rem);
-  }
-
-  /* Contenedor seguro para tarjetas/paneles */
-  .panel {
-    @apply rounded-2xl border border-slate-200 bg-white/90 backdrop-blur p-4 md:p-6 min-w-0 overflow-hidden;
-  }
-
-  /* Tarjeta suave (bloques de detalle) */
-  .soft-card {
-    @apply rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-4 min-w-0;
-  }
-
-  /* Grilla de totales robusta: 1/2/4 */
-  .grid-stats {
-    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 md:gap-4;
-  }
-
   /* Seguridad extra en móviles contra scroll lateral accidental */
   @media (max-width: 640px) {
     html, body { overflow-x: hidden; }
@@ -294,59 +139,6 @@ main > * { isolation: isolate; }
 @layer utilities {
   /* Forzar contenedores a permitir scroll interno cuando están en grids/flex */
   .min-h-0 { min-height: 0 !important; }
-
-  /* Vista corta: compactar paddings verticales */
-  .compact-block { padding-block: .75rem; }
-}
-
-/* --- Paneles y tarjetas: habilitar container queries por ancho --- */
-.panel,
-.card,
-.metric-card {
-  container-type: inline-size; /* habilita cqw/cqh adentro */
-  min-width: 0;               /* permite que el contenido se achique sin empujar */
-}
-
-/* --- Texto numérico grande que se adapta al ancho del contenedor --- */
-.auto-num {
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  white-space: nowrap;                 /* no partir el número */
-  /* Ajuste de tamaño por ancho del contenedor (cqw), con límites */
-  font-size: clamp(1rem, 8cqw, 2.5rem);
-}
-
-/* Variante XL (por si tenés el "Líquido" gigante en verde) */
-.auto-num-xl {
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  white-space: nowrap;
-  font-weight: 800;
-  font-size: clamp(1.25rem, 10cqw, 3rem);
-}
-
-/* Cuando el contenedor es MUY chico, permitir partir en cualquier punto ANTES de truncar */
-.auto-wrap-anywhere {
-  overflow-wrap: anywhere;  /* si el contenedor es minúsculo, priorizar ver todos los dígitos */
-}
-/* === Anti-desborde (mínimo y no invasivo) === */
-.cq {               /* Activa container queries sólo donde la uses */
-  container-type: inline-size;
-}
-
-.num-shrink {       /* Números en filas: se adaptan al ancho del contenedor */
-  white-space: nowrap;
-  line-height: 1.12;
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(0.95rem, 8cqw, 1.15rem);
-}
-
-.num-shrink-xl {    /* Números grandes (totales): fluidos por contenedor */
-  white-space: nowrap;
-  line-height: 1.06;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(1.05rem, 10cqw, 1.70rem);
 }
 
 /* Reserva el lugar de la barra de scroll para que la página no salte cuando
