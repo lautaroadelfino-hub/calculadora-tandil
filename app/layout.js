@@ -68,8 +68,10 @@ export const metadata = {
 };
 
 // 👇 Next 16: themeColor va en viewport, no en metadata
+// Blanco, como el fondo de la página: el verde de antes (#10B981) ya no es el
+// de la marca (28/11/2026).
 export const viewport = {
-  themeColor: "#10B981",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({ children }) {
