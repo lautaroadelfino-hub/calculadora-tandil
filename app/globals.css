@@ -1,6 +1,51 @@
 /* Carga Tailwind para que puedas usar utilidades en el markup */
 @import "tailwindcss";
 
+/* ===== Fundamentos del diseño =====
+   QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): el dueño eligió la dirección "Portada D"
+   (docs/diseno.md): un escenario verde menta, tarjetas blancas, todo en
+   píldoras y un solo color de marca. Estos son sus colores, radios, sombras y
+   movimientos, con nombre: `bg-menta`, `text-bosque`, `border-linea`,
+   `rounded-tarjeta`, `shadow-tarjeta`, `ease-suave`, `animate-subir`. Las
+   pantallas públicas usan estos nombres y no la paleta de Tailwind (`slate-`,
+   `emerald-`). Los colores con significado de la calculadora (índigo, celeste,
+   rosa, ámbar) siguen siendo los de Tailwind.
+
+   Contrastes medidos (WCAG): bosque sobre menta 8,5; bosque sobre blanco 12,2;
+   bosque-suave sobre menta 5,6; musgo sobre blanco 6,5. Sobre menta el texto
+   va en bosque o en bosque-suave: musgo ahí queda en el límite y no se usa. */
+@theme {
+  --color-menta: #9FE8B0;
+  --color-menta-luz: #E2FDE8;
+  --color-bosque: #0B3D2E;
+  --color-bosque-hover: #14523F;
+  --color-bosque-suave: #1D5A46;
+  --color-musgo: #3F6657;
+  --color-linea: #E3EFE7;
+  --color-borde-pildora: #CFE6D7;
+  --color-borde-hover: #9FD9B1;
+  --color-hoja: #E6F8EA;
+  --color-hoja-hover: #EFFAF2;
+
+  --radius-tarjeta: 24px;
+  --radius-tarjeta-compacta: 22px;
+
+  --shadow-tarjeta: 0 1px 2px rgba(11, 61, 46, .06), 0 22px 44px -22px rgba(11, 61, 46, .35);
+  --shadow-tarjeta-compacta: 0 1px 2px rgba(11, 61, 46, .05), 0 18px 36px -22px rgba(11, 61, 46, .3);
+  --shadow-tarjeta-arriba: 0 2px 4px rgba(11, 61, 46, .06), 0 34px 60px -24px rgba(11, 61, 46, .45);
+  --shadow-buscador: 0 1px 2px rgba(11, 61, 46, .08), 0 14px 28px -18px rgba(11, 61, 46, .45);
+
+  --ease-suave: cubic-bezier(.2, .8, .2, 1);
+
+  /* Las entradas se animan sólo con `transform`, nunca con `opacity: 0`: así
+     una captura, un robot de Google o un navegador sin animaciones nunca ve
+     tarjetas invisibles. */
+  --animate-subir: subir .6s cubic-bezier(.2, .8, .2, 1) backwards;
+  --animate-deriva: deriva 14s ease-in-out infinite alternate;
+  @keyframes subir { from { transform: translateY(22px); } to { transform: none; } }
+  @keyframes deriva { from { transform: translate3d(-6%, 0, 0); } to { transform: translate3d(6%, 8%, 0); } }
+}
+
 /* La fuente llega como variable desde el layout: por eso va con "inline". */
 @theme inline {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -19,13 +64,16 @@ body {
   /* La familia no se fija acá: la pone `font-sans` en el body (app/layout.js),
      que desde el 28/11/2026 es Figtree (--font-sans, arriba). Antes acá había
      una lista de fuentes del sistema que le ganaba a cualquier otra. */
-  color: #0f172a; /* slate-900 */
-  /* El fondo de TODAS las páginas vive acá. Antes la portada y la calculadora
-     pintaban su propio degradado adentro del margen del layout, y en los 16 a
-     32 px del borde se veía este fondo, distinto: una franja clara a lo largo
-     del costado (lo marcó el dueño el 10/10/2026). */
-  background: linear-gradient(to bottom right, #f1f5f9, #f8fafc 50%, #ffffff);
-  background-attachment: fixed;
+  color: var(--color-bosque);
+  /* El fondo de TODAS las páginas vive acá, y es blanco liso (28/11/2026).
+     Antes era un degradé gris; y antes de eso la portada y la calculadora
+     pintaban el suyo adentro del margen del layout, y en los 16 a 32 px del
+     borde se veía este fondo, distinto: una franja clara a lo largo del
+     costado (lo marcó el dueño el 10/10/2026). */
+  background: #fff;
+  /* Figtree trae las cifras proporcionales: con esto todo importe y toda fecha
+     del sitio queda con cifras de ancho fijo, y las columnas se alinean. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
