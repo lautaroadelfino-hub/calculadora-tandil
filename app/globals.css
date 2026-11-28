@@ -1,6 +1,11 @@
 /* Carga Tailwind para que puedas usar utilidades en el markup */
 @import "tailwindcss";
 
+/* La fuente llega como variable desde el layout: por eso va con "inline". */
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
 /* ===== Fondo y tipografía base (sin @apply) =====
    El alto fijo va sólo en el html. El body no lleva `height: 100%`: con eso
    medía una pantalla justa aunque el contenido siguiera, y la barra de arriba
@@ -11,9 +16,9 @@ html {
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Noto Sans", "Liberation Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-    "Noto Color Emoji", sans-serif;
+  /* La familia no se fija acá: la pone `font-sans` en el body (app/layout.js),
+     que desde el 28/11/2026 es Figtree (--font-sans, arriba). Antes acá había
+     una lista de fuentes del sistema que le ganaba a cualquier otra. */
   color: #0f172a; /* slate-900 */
   /* El fondo de TODAS las páginas vive acá. Antes la portada y la calculadora
      pintaban su propio degradado adentro del margen del layout, y en los 16 a

@@ -1,6 +1,7 @@
 // app/layout.js
 import "./globals.css";
 import { Suspense } from "react";
+import { Figtree } from "next/font/google";
 import AuthNavFloating from "../components/AuthNavFloating";
 import Header from "../components/Header";
 import Analitica from "../components/Analitica";
@@ -19,8 +20,23 @@ import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
 // página salía el título general. Ahora cada página declara su canonical y su
 // url (lib/metadataConvenio.js, metadataDePagina) y acá queda sólo lo común.
 // También se fueron los íconos PNG que no existían en public/brand/ y la
-// fuente Inter, que se descargaba y no se usaba (globals.css fija la del
+// fuente Inter, que se descargaba y no se usaba (globals.css fijaba la del
 // sistema).
+//
+// QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): el sitio tiene fuente propia, Figtree,
+// por el rediseño que eligió el dueño ("Portada D", docs/diseno.md). Esta vez
+// sí se usa: next/font la baja al compilar y la sirve desde el mismo dominio
+// (el navegador no le pide nada a Google), y la deja en la variable
+// --font-figtree, que app/globals.css toma como la fuente del sitio
+// (--font-sans). Es variable, con los pesos de 300 a 900 en un solo archivo.
+// `swap`: el texto se ve enseguida con la fuente del sistema y cambia cuando
+// llega Figtree.
+const figtree = Figtree({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-figtree",
+});
+
 export const metadata = {
   metadataBase: new URL("https://liquidar.ar"),
   title: {
@@ -58,7 +74,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es">
+    <html lang="es" className={figtree.variable}>
       <body className="font-sans antialiased min-h-screen overflow-x-hidden">
         {/* Primera parada del tabulador: saltar la barra e ir al contenido. */}
         <a
