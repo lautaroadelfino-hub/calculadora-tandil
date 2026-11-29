@@ -108,7 +108,10 @@ const PIEZAS = {
     renglon: `${RENGLON} gap-2.5 py-[9px] text-[14px]`,
     principal: `${PILDORA} ${PRINCIPAL} mt-2.5 h-[46px] text-[15px]`,
     dos: "mt-2 grid grid-cols-2 gap-2",
-    suave: `${PILDORA} ${SUAVE} h-10 text-[13.5px]`,
+    // La maqueta las dibuja de 40 px y los botones del sitio se tocan en 44 o
+    // más: se ven de 40, y un borde invisible de 2 px arriba y abajo (el
+    // `after`) completa los 44 de la zona que se toca.
+    suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']`,
     descripcion: "mt-2 text-[14px] text-musgo [overflow-wrap:anywhere]",
   },
 };
@@ -361,7 +364,7 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
                 </div>
               </div>
             ) : (
-              <section aria-labelledby="titulo-convenios" data-grilla={compacta ? "compacta" : "grande"} className={grilla}>
+              <section aria-labelledby="titulo-convenios" className={grilla}>
                 {visibles.map((conv) => (
                   <TarjetaConvenio
                     key={conv.id}

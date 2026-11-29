@@ -82,6 +82,28 @@ function convenios(n) {
 
 const tarjetas = () => screen.queryAllByRole("article");
 const nombresEnPantalla = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+
+// jsdom no aplica estilos, así que el tamaño de las tarjetas se mira en lo que
+// de verdad lo decide: las clases de cada tarjeta, las columnas de la grilla y
+// cuánto pisan las tarjetas el escenario (212 px las grandes, 150 las
+// compactas). Si una de las tres no acompaña a las otras, la portada se ve mal.
+const clases = (elemento) => elemento.className.split(/\s+/);
+const grilla = () => screen.getByRole("region", { name: "Elegí tu convenio" });
+const marco = () => screen.getByRole("main").parentElement;
+function tamaño() {
+  const deTarjetas = tarjetas().map((t) => (clases(t).includes("rounded-tarjeta-compacta") ? "compacta" : clases(t).includes("rounded-tarjeta") ? "grande" : "?"));
+  const deGrilla = clases(grilla()).includes("grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]")
+    ? "compacta"
+    : clases(grilla()).includes("grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]")
+    ? "grande"
+    : "?";
+  const deMarco = clases(marco()).includes("grid-rows-[auto_auto_150px_auto]")
+    ? "compacta"
+    : clases(marco()).includes("grid-rows-[auto_auto_212px_auto]")
+    ? "grande"
+    : "?";
+  return [...new Set([...deTarjetas, deGrilla, deMarco])].join("+");
+}
 const buscador = () => screen.queryByRole("searchbox");
 const estado = () => document.querySelector("[aria-live='polite']").textContent;
 const escribir = (texto) => fireEvent.change(buscador(), { target: { value: texto } });
@@ -133,9 +155,9 @@ describe("con los tres convenios de hoy", () => {
     expect(within(comercio).getByText("Último acuerdo").nextElementSibling.textContent).toBe("03/11/26");
   });
 
-  it("las tarjetas van grandes", () => {
+  it("las tarjetas van grandes: ellas, sus columnas y lo que pisan del escenario", () => {
     render(<Portada convenios={HOY} />);
-    expect(screen.getByRole("region", { name: "Elegí tu convenio" }).dataset.grilla).toBe("grande");
+    expect(tamaño()).toBe("grande");
   });
 
   it("no hay dibujos: ni imágenes ni íconos (la lupa llega con el buscador)", () => {
@@ -181,20 +203,29 @@ describe("con muchos convenios", () => {
 
   it(`las tarjetas son compactas desde ${UMBRAL_COMPACTA} convenios`, () => {
     const { unmount } = render(<Portada convenios={convenios(UMBRAL_COMPACTA - 1)} />);
-    expect(screen.getByRole("region", { name: "Elegí tu convenio" }).dataset.grilla).toBe("grande");
+    expect(tamaño()).toBe("grande");
     unmount();
     render(<Portada convenios={convenios(UMBRAL_COMPACTA)} />);
-    expect(screen.getByRole("region", { name: "Elegí tu convenio" }).dataset.grilla).toBe("compacta");
+    expect(tamaño()).toBe("compacta");
+  });
+
+  it("en la tarjeta compacta, \"Acuerdos\" y \"Novedades\" se ven de 40 px pero se tocan en 44", () => {
+    render(<Portada convenios={convenios(UMBRAL_COMPACTA)} />);
+    for (const link of within(tarjetas()[0]).getAllByRole("link").slice(1)) {
+      expect(clases(link)).toContain("h-10");
+      // El borde invisible que completa la zona que se toca: 2 px arriba y 2 abajo.
+      expect(clases(link)).toEqual(expect.arrayContaining(["relative", "after:absolute", "after:inset-x-0", "after:-inset-y-[2px]", "after:content-['']"]));
+    }
   });
 
   it("con 14 de varios sectores no aparece ningún encabezado de sector: es una sola grilla alfabética", () => {
     render(<Portada convenios={convenios(14)} />);
     expect(tarjetas()).toHaveLength(14);
     expect(nombresEnPantalla()).toEqual(NOMBRES.map(([nombre]) => nombre));
-    // Una sola grilla, con todas las tarjetas adentro.
-    const grillas = document.querySelectorAll("[data-grilla]");
-    expect(grillas).toHaveLength(1);
-    expect(within(grillas[0]).getAllByRole("article")).toHaveLength(14);
+    // Una sola grilla, con todas las tarjetas adentro, una al lado de la otra.
+    expect(screen.getAllByRole("region")).toHaveLength(1);
+    expect(within(grilla()).getAllByRole("article")).toHaveLength(14);
+    for (const tarjeta of tarjetas()) expect(tarjeta.parentElement).toBe(grilla());
     // Ningún rótulo de sector, ni como encabezado ni como texto suelto.
     for (const sector of SECTORES) expect(screen.queryByText(sector.label)).toBeNull();
     // Los únicos encabezados son el título, "Elegí tu convenio" y un nombre por convenio.
@@ -243,7 +274,8 @@ describe("el buscador", () => {
   it("la grilla no cambia de tamaño mientras se busca: sigue compacta aunque quede una sola tarjeta", () => {
     render(<Portada convenios={convenios(14)} />);
     escribir("sanidad");
-    expect(screen.getByRole("region", { name: "Elegí tu convenio" }).dataset.grilla).toBe("compacta");
+    expect(tarjetas()).toHaveLength(1);
+    expect(tamaño()).toBe("compacta");
   });
 
   it("sin resultados aparecen \"Ver los M convenios\" y \"Pedir este convenio\"", () => {
@@ -312,10 +344,17 @@ describe("el marco de la portada", () => {
   });
 
   it("el escenario es un dibujo: no lo lee un lector de pantalla", () => {
-    render(<Portada convenios={HOY} />);
-    const escenario = screen.getByRole("main").previousElementSibling.previousElementSibling;
-    expect(escenario.getAttribute("aria-hidden")).toBe("true");
+    const { container } = render(<Portada convenios={HOY} />);
+    // El único bloque escondido de la página (el isotipo de la barra es un <span>).
+    const escondidos = container.querySelectorAll("div[aria-hidden='true']");
+    expect(escondidos).toHaveLength(1);
+    const escenario = escondidos[0];
+    expect(clases(escenario)).toContain("bg-menta");
     expect(escenario.textContent).toBe("");
+    // Va en la misma grilla que la barra y el contenido, y no adentro de ninguno.
+    expect(escenario.parentElement).toBe(marco());
+    expect(screen.getByRole("main").contains(escenario)).toBe(false);
+    expect(screen.getByRole("banner").contains(escenario)).toBe(false);
   });
 
   it("el pie lleva a los acuerdos y a las novedades", () => {

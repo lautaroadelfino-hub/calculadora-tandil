@@ -49,8 +49,21 @@ describe("los links, en fila", () => {
     );
   });
 
-  it("entran tres en fila; con más, el celular usa el menú", () => {
+  it("hasta tres links van en fila; con uno más, el celular usa el menú", () => {
     expect(LINKS_EN_FILA).toBe(3);
+    const links = (cuantos) => Array.from({ length: cuantos }, (_, i) => ({ href: `/pagina-${i}`, texto: `Página ${i}` }));
+    for (const variante of ["barra", "escenario"]) {
+      render(<Header variante={variante} links={links(LINKS_EN_FILA)} />);
+      expect(screen.queryByRole("button", { name: /menú/ }), variante).toBeNull();
+      expect(screen.getAllByRole("navigation")).toHaveLength(1);
+      cleanup();
+
+      render(<Header variante={variante} links={links(LINKS_EN_FILA + 1)} />);
+      expect(screen.getByRole("button", { name: /menú/ }), variante).toBeTruthy();
+      // La fila de la compu y el menú del celular: los mismos links en los dos.
+      expect(screen.getAllByRole("navigation", { hidden: true })).toHaveLength(2);
+      cleanup();
+    }
   });
 
   it("el link de la página en la que se está lo dice (aria-current)", () => {
