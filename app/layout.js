@@ -3,7 +3,7 @@ import "./globals.css";
 import { Suspense } from "react";
 import { Figtree } from "next/font/google";
 import AuthNavFloating from "../components/AuthNavFloating";
-import Header from "../components/Header";
+import Marco from "../components/Marco";
 import Analitica from "../components/Analitica";
 import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
 
@@ -81,7 +81,7 @@ export default function RootLayout({ children }) {
         {/* Primera parada del tabulador: saltar la barra e ir al contenido. */}
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2.5 focus:font-semibold focus:text-bosque focus:shadow-buscador focus:outline-[3px] focus:outline-offset-[3px] focus:outline-bosque"
         >
           Saltar al contenido
         </a>
@@ -90,13 +90,10 @@ export default function RootLayout({ children }) {
           <AuthNavFloating />
         </Suspense>
 
-        <Header />
-        {/* La barra es sticky y ya ocupa su lugar: acá no se le reserva altura.
-            Antes había un pt-[var(--h-header)] que dejaba una banda vacía de
-            más de 130 px debajo de la barra (C11 de la auditoría del 23/9/2026). */}
-        <div className="relative z-0 w-full px-4 sm:px-6 lg:px-8 pt-6 pb-8 print:p-0">
-          <main id="contenido" className="space-y-6">{children}</main>
-        </div>
+        {/* La barra y el <main id="contenido"> los pone el marco, según la
+            página: la portada lleva la barra adentro de su escenario y el
+            resto del sitio, pegada arriba (components/Marco.jsx, 28/11/2026). */}
+        <Marco>{children}</Marco>
         <Analitica />
       </body>
     </html>
