@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 // test/ui/portada.test.jsx
 // La portada (components/Portada.jsx), dibujada en un DOM con convenios de
-// prueba. Es el directorio del sitio: una sola grilla en orden alfabético, con
-// buscador cuando hay muchos, sin grupos por sector (rediseño "Portada D",
-// decidido por el dueño el 27 y 28/11/2026).
+// prueba. Es el directorio del sitio: una sola grilla en orden alfabético que
+// muestra todos los convenios siempre, sin buscador y sin grupos por sector
+// (rediseño "Portada D", decidido por el dueño el 27 y 28/11/2026; el
+// buscador lo sacó el 29/11/2026).
 //
 // jsdom no tiene layout ni hojas de estilo: acá se prueba qué hay en la
-// página y qué pasa al escribir o apretar. Cómo se ve (el escenario verde, las
+// página y qué pasa al apretar. Cómo se ve (el escenario verde, las
 // tarjetas que lo pisan, los anchos) se mira con capturas a 1440 y 390 px.
 
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
@@ -31,7 +32,7 @@ vi.mock("@/lib/herramientas", async (importOriginal) => ({
 }));
 
 import Portada from "../../components/Portada.jsx";
-import { UMBRAL_BUSCADOR, UMBRAL_COMPACTA } from "../../lib/directorio.js";
+import { UMBRAL_COMPACTA } from "../../lib/directorio.js";
 import { SECTORES } from "../../lib/herramientas.js";
 
 afterEach(() => {
@@ -73,9 +74,14 @@ const NOMBRES = [
   ["Textiles", "500/07", "privado"],
   ["Transporte de pasajeros (UTA)", "460/73", "transporte"],
 ];
-/** Los primeros n convenios de la lista de catorce, desordenados a propósito. */
+/**
+ * Los primeros n convenios de la lista de catorce, desordenados a propósito.
+ * Si se piden más, se completan con "Zona 01", "Zona 02"..., que van al final.
+ */
 function convenios(n) {
-  return NOMBRES.slice(0, n)
+  const deMas = Array.from({ length: Math.max(0, n - NOMBRES.length) }, (_, i) => [`Zona ${String(i + 1).padStart(2, "0")}`, `${900 + i}/20`, "privado"]);
+  return [...NOMBRES, ...deMas]
+    .slice(0, n)
     .map(([nombre, cct, sector], i) => ({ id: `convenio-${i}`, nombre, cct, sector, ultimo_periodo_nombre: "Noviembre 2026" }))
     .reverse();
 }
@@ -104,14 +110,14 @@ function tamaño() {
     : "?";
   return [...new Set([...deTarjetas, deGrilla, deMarco])].join("+");
 }
-const buscador = () => screen.queryByRole("searchbox");
+/** Cualquier cosa en la que se pueda escribir: la portada no tiene ninguna. */
+const camposParaEscribir = () => [...screen.queryAllByRole("searchbox"), ...screen.queryAllByRole("textbox"), ...screen.queryAllByRole("combobox")];
 const estado = () => document.querySelector("[aria-live='polite']").textContent;
-const escribir = (texto) => fireEvent.change(buscador(), { target: { value: texto } });
 
 describe("con los tres convenios de hoy", () => {
   it("no hay buscador y hay tres tarjetas en orden alfabético", () => {
     render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
-    expect(buscador()).toBeNull();
+    expect(camposParaEscribir()).toHaveLength(0);
     expect(tarjetas()).toHaveLength(3);
     expect(nombresEnPantalla()).toEqual(["Camioneros", "Empleados de Comercio", "Gastronómicos (UTHGRA)"]);
   });
@@ -160,7 +166,7 @@ describe("con los tres convenios de hoy", () => {
     expect(tamaño()).toBe("grande");
   });
 
-  it("no hay dibujos: ni imágenes ni íconos (la lupa llega con el buscador)", () => {
+  it("no hay dibujos: ni imágenes ni íconos", () => {
     const { container } = render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
     expect(container.querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
   });
@@ -189,16 +195,17 @@ describe("si el dato no está, no aparece", () => {
 });
 
 describe("con muchos convenios", () => {
-  it(`con ${UMBRAL_BUSCADOR} aparece el buscador, con su etiqueta para lectores de pantalla`, () => {
-    render(<Portada convenios={convenios(UMBRAL_BUSCADOR)} />);
-    expect(buscador()).toBeTruthy();
-    expect(screen.getByLabelText("Buscar convenio por nombre, número de CCT o sector")).toBe(buscador());
-    expect(buscador().getAttribute("placeholder")).toBe("Buscar: camioneros, comercio, 40/89...");
-  });
-
-  it(`con ${UMBRAL_BUSCADOR - 1} todavía no hay buscador`, () => {
-    render(<Portada convenios={convenios(UMBRAL_BUSCADOR - 1)} />);
-    expect(buscador()).toBeNull();
+  // El dueño, 29/11/2026: "sin barra de búsqueda de convenio, se muestran
+  // todos siempre". Hasta ese día el buscador aparecía con 8 o más.
+  it.each([8, 14, 30])("con %i no hay buscador: se muestran todos, en orden alfabético", (cuantos) => {
+    render(<Portada convenios={convenios(cuantos)} />);
+    expect(camposParaEscribir()).toHaveLength(0);
+    expect(screen.queryByText(/buscar/i)).toBeNull();
+    expect(tarjetas()).toHaveLength(cuantos);
+    const nombres = nombresEnPantalla();
+    expect(nombres).toEqual([...nombres].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base", numeric: true })));
+    // Y no se anuncia nada debajo de "Elegí tu convenio".
+    expect(estado()).toBe("");
   });
 
   it(`las tarjetas son compactas desde ${UMBRAL_COMPACTA} convenios`, () => {
@@ -232,76 +239,14 @@ describe("con muchos convenios", () => {
     expect(screen.getAllByRole("heading")).toHaveLength(2 + 14);
   });
 
-  it("el único ícono de la portada es la lupa del buscador", () => {
+  it("con muchos tampoco hay dibujos ni íconos: la lupa se fue con el buscador", () => {
     const { container } = render(<Portada convenios={convenios(14)} />);
-    const dibujos = container.querySelectorAll("img, svg, picture, canvas");
-    expect(dibujos).toHaveLength(1);
-    expect(dibujos[0].parentElement.contains(buscador())).toBe(true);
-    expect(dibujos[0].getAttribute("aria-hidden")).toBe("true");
-  });
-});
-
-describe("el buscador", () => {
-  it("escribir filtra y anuncia cuántos coinciden", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("camioneros");
-    expect(nombresEnPantalla()).toEqual(["Camioneros"]);
-    expect(estado()).toBe("1 de 14 convenios coinciden con tu búsqueda.");
-    escribir("uta");
-    expect(nombresEnPantalla()).toEqual(["Transporte de pasajeros (UTA)"]);
-    escribir("75");
-    expect(estado()).toBe("5 de 14 convenios coinciden con tu búsqueda.");
+    expect(container.querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
   });
 
-  it("encuentra por rubro aunque el rubro no se imprima, y \"privado\" ya no trae nada", () => {
+  it("los únicos botones son \"Reportar error / sugerencia\": nada de \"Ver los M convenios\" ni \"Pedir este convenio\"", () => {
     render(<Portada convenios={convenios(14)} />);
-    escribir("transporte");
-    expect(nombresEnPantalla()).toEqual(["Camioneros", "Transporte de pasajeros (UTA)"]);
-    expect(estado()).toBe("2 de 14 convenios coinciden con tu búsqueda.");
-    escribir("privado");
-    expect(nombresEnPantalla()).toEqual([]);
-  });
-
-  it("al borrar lo escrito vuelven todos y no se anuncia nada", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("sanidad");
-    expect(tarjetas()).toHaveLength(1);
-    escribir("");
-    expect(tarjetas()).toHaveLength(14);
-    expect(estado()).toBe("");
-  });
-
-  it("la grilla no cambia de tamaño mientras se busca: sigue compacta aunque quede una sola tarjeta", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("sanidad");
-    expect(tarjetas()).toHaveLength(1);
-    expect(tamaño()).toBe("compacta");
-  });
-
-  it("sin resultados aparecen \"Ver los M convenios\" y \"Pedir este convenio\"", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("petroleros");
-    expect(tarjetas()).toHaveLength(0);
-    expect(estado()).toBe("0 de 14 convenios coinciden con tu búsqueda.");
-    expect(screen.getByText("petroleros").closest("p").textContent).toBe("No encontramos ningún convenio para petroleros.");
-    expect(screen.getByRole("button", { name: "Ver los 14 convenios" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pedir este convenio" })).toBeTruthy();
-  });
-
-  it("\"Ver los M convenios\" borra la búsqueda y vuelven todas las tarjetas", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("petroleros");
-    fireEvent.click(screen.getByRole("button", { name: "Ver los 14 convenios" }));
-    expect(buscador().value).toBe("");
-    expect(tarjetas()).toHaveLength(14);
-  });
-
-  it("\"Pedir este convenio\" abre el reporte, y lo buscado viaja con él", () => {
-    render(<Portada convenios={convenios(14)} />);
-    escribir("petroleros");
-    fireEvent.click(screen.getByRole("button", { name: "Pedir este convenio" }));
-    const modal = screen.getByRole("dialog", { name: "Reportar error / sugerencia" });
-    expect(within(modal).getByText("Convenio").nextElementSibling.textContent).toBe("petroleros");
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Reportar error / sugerencia"]);
   });
 });
 
@@ -333,13 +278,12 @@ describe("el marco de la portada", () => {
     expect(screen.getByRole("main").contains(barra)).toBe(false);
   });
 
-  it("\"Saltar al contenido\" tiene adónde ir: un solo <main id=\"contenido\">, con el título, el buscador y las tarjetas", () => {
+  it("\"Saltar al contenido\" tiene adónde ir: un solo <main id=\"contenido\">, con el título y las tarjetas", () => {
     render(<Portada convenios={convenios(14)} />);
     expect(document.querySelectorAll("#contenido")).toHaveLength(1);
     const principal = screen.getByRole("main");
     expect(principal.id).toBe("contenido");
     expect(principal.contains(screen.getByRole("heading", { level: 1 }))).toBe(true);
-    expect(principal.contains(buscador())).toBe(true);
     expect(within(principal).getAllByRole("article")).toHaveLength(14);
   });
 
@@ -366,11 +310,13 @@ describe("el marco de la portada", () => {
 });
 
 describe("lo que la portada conserva", () => {
-  it("\"Reportar error / sugerencia\" abre el reporte", () => {
+  it("\"Reportar error / sugerencia\" abre el reporte, que desde la portada no lleva ningún convenio", () => {
     render(<Portada convenios={HOY} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Reportar error / sugerencia" }));
-    expect(screen.getByRole("dialog", { name: "Reportar error / sugerencia" })).toBeTruthy();
+    const modal = screen.getByRole("dialog", { name: "Reportar error / sugerencia" });
+    // Antes viajaba lo que la persona había escrito en el buscador.
+    expect(within(modal).queryByText("Convenio")).toBeNull();
   });
 
   it("a quien llega desde /empleador le explica dónde quedó el panel", async () => {

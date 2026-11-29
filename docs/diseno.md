@@ -23,7 +23,9 @@ todo en píldoras, un solo color de marca. Limpio y amable, con movimiento corto
 - Degradés (salvo la luz del escenario), vidrio esmerilado, fondos semitransparentes.
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
-- Grupos por sector en la portada: es una grilla alfabética con buscador.
+- Grupos por sector y buscador en la portada: es una sola grilla alfabética
+  que muestra todos los convenios siempre (el buscador lo sacó el dueño el
+  29/11/2026).
 - Texto nuevo que el dueño no pidió.
 
 ## Lo que no se toca

@@ -85,10 +85,10 @@ tabla de contribuciones (tarea 4) a partir de la última que haya.
 
 1. `/admin` → pestaña **Convenios** → **+ Nuevo convenio**.
 2. Nombre, CCT, identificador (sólo minúsculas, números y guiones) y **sector**
-   (sirve para encontrar el convenio por su rubro en el buscador de la portada
-   y le da el color a su recuadro en la página de acuerdos; desde el
-   28/11/2026 las tarjetas de la portada son todas iguales, sin color ni
-   grupos por sector).
+   (hoy sólo le da el color al recuadro del convenio en la página de acuerdos:
+   desde el 28/11/2026 las tarjetas de la portada son todas iguales, sin
+   color ni grupos por sector, y la portada muestra todos los convenios
+   siempre, sin buscador).
 3. **Dejalo INACTIVO** mientras lo preparás. Va a aparecer en "Próximas
    actualizaciones" de la portada, que es exactamente lo que querés.
 4. Cargá las reglas: antigüedad, presentismo, adicionales, retenciones

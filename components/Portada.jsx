@@ -5,6 +5,12 @@
 // navegador no trae el SDK de Firebase (antes la grilla aparecía casi dos
 // segundos después que la página).
 //
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): sin buscador. Al ver la portada nueva
+// con muchos convenios el dueño decidió que no lleva barra de búsqueda: se
+// muestran todos siempre, en la misma grilla. Con el buscador se fueron el
+// aviso de "no encontramos ningún convenio" y la lupa, que era el único ícono
+// de la portada.
+//
 // QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): rediseño "Portada D", elegido por el
 // dueño entre varias maquetas (docs/diseno.md).
 // - Un "escenario" verde menta, redondeado y con una luz suave, lleva la
@@ -14,12 +20,12 @@
 // - Una sola grilla en orden alfabético. Se fueron los grupos por sector y el
 //   color por sector: todos los convenios del sitio son del sector privado y
 //   ese rótulo no distinguía nada. Con 7 convenios o más las tarjetas pasan a
-//   ser compactas (cuatro por fila en una compu) y con 8 aparece el buscador;
-//   los umbrales viven en lib/directorio.js.
+//   ser compactas (cuatro por fila en una compu); el umbral vive en
+//   lib/directorio.js.
 // - Los datos de cada convenio son renglones ("Escalas hasta", "Último
 //   acuerdo") en vez de chips de colores, y "Acuerdos" y "Novedades" son
 //   píldoras con borde, sin ícono: se entiende que son botones.
-// - Sin dibujos: el único ícono de la portada es la lupa del buscador.
+// - Sin dibujos ni íconos.
 // - La portada trae su propio marco (components/Marco.jsx no le agrega nada):
 //   la barra va adentro del escenario y el <main id="contenido"> es de acá.
 //
@@ -47,11 +53,9 @@ import Header from "../components/Header";
 import ReportModal from "../components/ReportModal";
 import { herramientasDisponibles } from "@/lib/herramientas";
 import { fechaCorta } from "@/lib/fechas";
-import { ordenarConvenios, filtrarConvenios, debeBuscar, esGrillaCompacta } from "@/lib/directorio";
+import { ordenarConvenios, esGrillaCompacta } from "@/lib/directorio";
 
 const APP_VERSION = "v1.5.0";
-
-const plural = (n, singular, pluralTxt) => (n === 1 ? singular : pluralTxt);
 
 // ---------------------------------------------------------------------------
 // Las clases, escritas enteras: Tailwind v4 las encuentra leyendo el texto del
@@ -134,9 +138,9 @@ const AVISO = "rounded-tarjeta-compacta border border-linea bg-white p-[26px] te
  * Si el dato no está, no aparece: un convenio sin escalas cargadas o sin
  * acuerdos publicados no dibuja ese renglón. No se inventa nada.
  */
-function TarjetaConvenio({ convenio, ultimoAcuerdo, piezas, entrada }) {
+function TarjetaConvenio({ convenio, ultimoAcuerdo, piezas }) {
   return (
-    <article className={entrada ? `${piezas.tarjeta} ${ENTRADA}` : piezas.tarjeta}>
+    <article className={`${piezas.tarjeta} ${ENTRADA}`}>
       <Link href={`/calcular/${convenio.id}`} className={`group/cuerpo flex min-w-0 flex-1 flex-col ${FOCO}`}>
         {convenio.cct ? <span className={piezas.chip}>CCT {convenio.cct}</span> : null}
         <h3 className={piezas.nombre}>{convenio.nombre}</h3>
@@ -198,12 +202,6 @@ function TarjetaHerramienta({ herramienta, piezas }) {
  *   poder distinguirlos: en un caso recarga, en el otro no tiene nada que hacer.
  */
 export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = false }) {
-  // Buscador. Aparece solo cuando hay muchos convenios; ver lib/directorio.js.
-  const [consulta, setConsulta] = useState("");
-  // La entrada de las tarjetas es de cuando carga la página. Después de la
-  // primera búsqueda ya no se repite: las tarjetas que vuelven a aparecer al
-  // borrar lo escrito no saltan de nuevo.
-  const [seBusco, setSeBusco] = useState(false);
   // Quien llega desde /empleador (un link viejo) recibe una explicación en vez
   // de una redirección muda.
   const [vieneDelEmpleador, setVieneDelEmpleador] = useState(false);
@@ -223,25 +221,14 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
 
   const herramientas = herramientasDisponibles();
 
-  const hayBuscador = debeBuscar(activos.length);
-  const buscando = hayBuscador && consulta.trim().length > 0;
-
-  const visibles = useMemo(
-    () => (hayBuscador ? filtrarConvenios(activos, consulta) : activos),
-    [activos, consulta, hayBuscador]
-  );
-
-  // El tamaño de las tarjetas sale de cuántos convenios HAY, no de cuántos
-  // quedan después de buscar: la página no cambia de forma mientras se escribe.
+  // Se muestran todos, siempre: la portada no tiene buscador (dueño,
+  // 29/11/2026). Con muchos, lo que cambia es el tamaño de las tarjetas.
   const compacta = esGrillaCompacta(activos.length);
   const piezas = compacta ? PIEZAS.compacta : PIEZAS.grande;
   const grilla = compacta ? GRILLA_COMPACTA : GRILLA_GRANDE;
 
-  const estado = fallo
-    ? "No pudimos cargar el listado."
-    : buscando
-    ? `${visibles.length} de ${activos.length} ${plural(activos.length, "convenio", "convenios")} coinciden con tu búsqueda.`
-    : "";
+  // Lo único que se anuncia debajo de "Elegí tu convenio" es que la lista no cargó.
+  const estado = fallo ? "No pudimos cargar el listado." : "";
 
   return (
     // Sin fondo propio: el blanco lo pone el body (app/globals.css). El margen
@@ -274,52 +261,13 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
               Simulá tu recibo de sueldo
             </h1>
 
-            <div className="mt-[clamp(22px,2.6vw,34px)] flex flex-wrap items-end justify-between gap-x-6 gap-y-[14px]">
-              <div className="min-w-0">
-                <h2 id="titulo-convenios" className="text-[20px] font-semibold text-bosque-suave">
-                  Elegí tu convenio
-                </h2>
-                <p className="mt-1 min-h-5 text-[15px] text-bosque-suave" aria-live="polite">
-                  {estado}
-                </p>
-              </div>
-
-              {/* El buscador aparece recién cuando hay muchos convenios: con 3
-                  sería un control de más para una grilla que se lee de un
-                  vistazo. La lupa es el único ícono de la portada. */}
-              {hayBuscador ? (
-                <div className="relative min-w-[min(260px,100%)] flex-[0_1_380px]">
-                  <label htmlFor="buscar-convenio" className="sr-only">
-                    Buscar convenio por nombre, número de CCT o sector
-                  </label>
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-[18px] -mt-[10px] text-bosque"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M20 20l-3.8-3.8" />
-                  </svg>
-                  <input
-                    id="buscar-convenio"
-                    type="search"
-                    value={consulta}
-                    onChange={(e) => {
-                      setConsulta(e.target.value);
-                      setSeBusco(true);
-                    }}
-                    placeholder="Buscar: camioneros, comercio, 40/89..."
-                    autoComplete="off"
-                    className={`h-[54px] w-full rounded-full border-0 bg-white pr-5 pl-12 text-[16px] font-medium text-bosque shadow-buscador placeholder:text-musgo ${FOCO}`}
-                  />
-                </div>
-              ) : null}
+            <div className="mt-[clamp(22px,2.6vw,34px)]">
+              <h2 id="titulo-convenios" className="text-[20px] font-semibold text-bosque-suave">
+                Elegí tu convenio
+              </h2>
+              <p className="mt-1 min-h-5 text-[15px] text-bosque-suave" aria-live="polite">
+                {estado}
+              </p>
             </div>
           </div>
 
@@ -339,40 +287,10 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
               </div>
             ) : activos.length === 0 ? (
               <div className={AVISO}>Todavía no hay convenios publicados.</div>
-            ) : visibles.length === 0 ? (
-              <div className={AVISO}>
-                <p className="[overflow-wrap:anywhere]">
-                  No encontramos ningún convenio para <strong>{consulta}</strong>.
-                </p>
-                <div className="mt-[14px] flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setConsulta("")}
-                    className={`${PILDORA} ${SUAVE} h-11 px-[18px] text-[15px] ${FOCO}`}
-                  >
-                    Ver los {activos.length} convenios
-                  </button>
-                  {/* Una búsqueda fallida es el mejor momento para pedir un
-                      convenio: el término buscado viaja en el reporte. */}
-                  <button
-                    type="button"
-                    onClick={() => setShowReport(true)}
-                    className={`${PILDORA} ${PRINCIPAL} h-11 px-[18px] text-[15px] ${FOCO}`}
-                  >
-                    Pedir este convenio
-                  </button>
-                </div>
-              </div>
             ) : (
               <section aria-labelledby="titulo-convenios" className={grilla}>
-                {visibles.map((conv) => (
-                  <TarjetaConvenio
-                    key={conv.id}
-                    convenio={conv}
-                    ultimoAcuerdo={ultimosAcuerdos[conv.id]}
-                    piezas={piezas}
-                    entrada={!seBusco}
-                  />
+                {activos.map((conv) => (
+                  <TarjetaConvenio key={conv.id} convenio={conv} ultimoAcuerdo={ultimosAcuerdos[conv.id]} piezas={piezas} />
                 ))}
               </section>
             )}
@@ -406,16 +324,14 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
               Reportar error / sugerencia
             </button>
 
-            {/* `convenio` viaja sólo si la persona venía buscando algo: así, cuando
-                el pedido sale de una búsqueda sin resultados, el reporte ya dice
-                cuál era. (ReportModal reenvía una lista fija de campos y `pagina`
-                no está en esa lista; se deja igual que antes para no cambiarle el
-                contrato al modal.) */}
+            {/* (ReportModal reenvía una lista fija de campos y `pagina` no está en
+                esa lista; se deja igual que antes para no cambiarle el contrato
+                al modal.) */}
             <ReportModal
               open={showReport}
               onClose={() => setShowReport(false)}
               triggerRef={reportBtnRef}
-              context={{ pagina: "Home Principal", convenio: consulta.trim() || undefined }}
+              context={{ pagina: "Home Principal" }}
             />
           </div>
         </main>
