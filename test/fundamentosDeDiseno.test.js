@@ -1,0 +1,127 @@
+// test/fundamentosDeDiseno.test.js
+// Los fundamentos del rediseño "Portada D" (dueño, 27 y 28/11/2026), mirados en
+// el texto de los archivos: los colores con nombre, las animaciones que no
+// esconden nada y las pantallas que ya no usan la paleta de Tailwind.
+//
+// Va en Node y no en jsdom: jsdom no carga hojas de estilo, así que lo único
+// que se puede comprobar de estas reglas es que estén escritas. Cómo se ven
+// se mira con capturas (docs/diseno.md, "Cómo verificar").
+
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+
+const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
+/** El archivo sin sus comentarios: los comentarios cuentan la historia y nombran lo que ya no está. */
+const sinComentarios = (texto) => texto.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
+const css = leer("app/globals.css");
+const cssLimpio = sinComentarios(css);
+
+describe("los colores de la marca", () => {
+  // Los eligió el dueño, con sus contrastes medidos. Cambiar uno es una decisión, no un retoque.
+  const COLORES = {
+    menta: "#9FE8B0",
+    "menta-luz": "#E2FDE8",
+    bosque: "#0B3D2E",
+    "bosque-hover": "#14523F",
+    "bosque-suave": "#1D5A46",
+    musgo: "#3F6657",
+    linea: "#E3EFE7",
+    "borde-pildora": "#CFE6D7",
+    "borde-hover": "#9FD9B1",
+    hoja: "#E6F8EA",
+    "hoja-hover": "#EFFAF2",
+  };
+
+  it.each(Object.entries(COLORES))("%s es %s", (nombre, valor) => {
+    expect(cssLimpio).toMatch(new RegExp(`--color-${nombre}:\\s*${valor};`, "i"));
+  });
+});
+
+describe("la letra y el fondo", () => {
+  const cuerpo = /(^|\})\s*body\s*\{([^}]*)\}/.exec(cssLimpio)?.[2] ?? "";
+
+  it("el body es blanco liso, con el texto en bosque", () => {
+    expect(cuerpo).toMatch(/background:\s*#fff;/);
+    expect(cuerpo).toMatch(/color:\s*var\(--color-bosque\);/);
+    expect(cuerpo).not.toMatch(/gradient/);
+  });
+
+  it("las cifras son de ancho fijo en todo el sitio: Figtree las trae proporcionales", () => {
+    expect(cuerpo).toMatch(/font-variant-numeric:\s*tabular-nums;/);
+  });
+
+  it("el body no fija una familia: le ganaría a la fuente del sitio", () => {
+    expect(cuerpo).not.toMatch(/font-family/);
+  });
+
+  it("la fuente del sitio es Figtree, que llega del layout como variable", () => {
+    expect(cssLimpio).toMatch(/--font-sans:\s*var\(--font-figtree\)/);
+    const layout = sinComentarios(leer("app/layout.js"));
+    expect(layout).toMatch(/Figtree\(\{[^}]*variable:\s*"--font-figtree"/);
+    // `swap`: el texto se ve enseguida con la fuente del sistema.
+    expect(layout).toMatch(/Figtree\(\{[^}]*display:\s*"swap"/);
+    expect(layout).toMatch(/<html[^>]*className=\{figtree\.variable\}/);
+  });
+});
+
+describe("el movimiento", () => {
+  const cuadros = (nombre) => new RegExp(`@keyframes ${nombre}\\s*\\{((?:[^{}]*\\{[^{}]*\\})*)\\s*\\}`).exec(cssLimpio)?.[1] ?? "";
+
+  it.each(["subir", "deriva"])("%s se anima sólo con transform: nunca deja nada invisible", (nombre) => {
+    const cuerpo = cuadros(nombre);
+    expect(cuerpo, `no encontré @keyframes ${nombre}`).not.toBe("");
+    const propiedades = [...cuerpo.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+    expect(new Set(propiedades)).toEqual(new Set(["transform"]));
+    // Una captura, un robot de Google o un navegador sin animaciones nunca ven tarjetas invisibles.
+    expect(cuerpo).not.toMatch(/opacity|visibility|display/);
+  });
+
+  it("la portada sólo anima si la persona no pidió menos movimiento", () => {
+    const portada = sinComentarios(leer("components/Portada.jsx"));
+    expect(portada).toContain("motion-safe:animate-subir");
+    expect(portada).toContain("motion-safe:animate-deriva");
+    // Ninguna animación suelta, sin el `motion-safe:` adelante.
+    expect(portada).not.toMatch(/(?<!motion-safe:)animate-(subir|deriva)/);
+    // Y las transiciones se apagan con animaciones reducidas.
+    for (const pieza of ["TARJETA", "PILDORA"]) {
+      const cadena = new RegExp(`const ${pieza} = "([^"]*)"`).exec(portada)?.[1] ?? "";
+      expect(cadena, pieza).toContain("motion-reduce:transition-none");
+    }
+  });
+});
+
+describe("las pantallas que ya tienen la piel nueva", () => {
+  // Se suman acá a medida que cada pantalla recibe la piel (Fase 4 del plan).
+  // components/calculadora/ReciboOficial.jsx no entra nunca: es el modelo del
+  // Anexo III del Decreto 407/2026 y no se toca.
+  const REDISEÑADAS = ["app/layout.js", "components/Marco.jsx", "components/Header.jsx", "components/Portada.jsx"];
+  const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
+
+  it.each(REDISEÑADAS)("%s no usa la paleta de Tailwind (slate, emerald, gray): usa los colores con nombre", (ruta) => {
+    expect(sinComentarios(leer(ruta))).not.toMatch(PALETA_VIEJA);
+  });
+
+  it.each(["components/Header.jsx", "components/Portada.jsx"])("%s no lleva vidrio esmerilado, fondos semitransparentes ni degradés sueltos", (ruta) => {
+    const fuente = sinComentarios(leer(ruta));
+    expect(fuente).not.toMatch(/backdrop-blur/);
+    expect(fuente).not.toMatch(/bg-white\/\d/);
+    expect(fuente).not.toMatch(/bg-gradient|bg-linear/);
+  });
+
+  it("el único degradé de la portada es la luz del escenario", () => {
+    const portada = sinComentarios(leer("components/Portada.jsx"));
+    expect(portada.match(/bg-radial/g)).toHaveLength(1);
+    expect(portada).toMatch(/bg-radial-\[closest-side\] from-menta-luz\/95 to-menta-luz\/0/);
+  });
+
+  it.each(["components/Header.jsx", "components/Portada.jsx"])("%s no recorta texto: nada de truncate ni line-clamp", (ruta) => {
+    expect(sinComentarios(leer(ruta))).not.toMatch(/\btruncate\b|line-clamp/);
+  });
+
+  it("la portada no tiene emojis ni flechas pegadas a un link", () => {
+    const portada = sinComentarios(leer("components/Portada.jsx"));
+    expect(portada).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    expect(portada).not.toMatch(/[→←↗»›]/);
+  });
+});
