@@ -1,40 +1,37 @@
 // components/ListaNovedades.jsx
-// Las novedades armadas como la tapa de un diario: la más nueva va grande y
-// las demás en recuadros, todos adentro de una misma grilla separada por
-// líneas finas. Cada recuadro lleva su sección arriba (el convenio), la
-// fecha, el título (con link si lo tiene) y el detalle. Componente de
-// servidor; lo usan /novedades y /novedades/<convenio>.
+// Las novedades en tarjetas iguales, en una grilla que usa todo el ancho de la
+// página. Cada tarjeta lleva arriba el convenio (en la página de todas) y la
+// fecha; después el título, el detalle y, abajo, un botón a la página de la
+// que habla ("Ver el acuerdo", "Ver la escala"). Componente de servidor; lo
+// usan /novedades y /novedades/<convenio>.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la tapa de diario (la más nueva grande y
+// las demás en recuadros separados por líneas finas) pasó a ser una grilla de
+// tarjetas iguales, con la piel del rediseño "Portada D". El dueño dijo que
+// las novedades "hay que repensarlo" (29/11/2026): mucho texto, cosas que no
+// llevaban a ningún lado o al índice de todos los convenios. Aprobó esta forma
+// y pidió que use todo el ancho de la pantalla: la grilla pone tantas
+// columnas como entren (cuatro en una compu de 1440 px).
+// - El link va en un botón con lo que hay del otro lado, no en el título.
+// - Sin link, o con uno a un índice, no hay botón (textoDelBoton).
+// - Sólo se marcan los avisos (ámbar, el color de los avisos del sitio).
 //
 // POR QUÉ EXISTE: /novedades se armaba en el navegador con el SDK de Firebase
 // (150 KB) y el HTML del servidor traía sólo tres bloques grises: Google no
 // veía ninguna novedad. Y el tag se mostraba crudo ("release"), cosa que marcó
 // la auditoría del 5/10/2026.
-//
-// La forma de tapa es del 27/11/2026: el dueño la pidió "tipo diario, con
-// cuadrados" cuando vio las primeras once en una lista. El diseño está en
-// Claude Design ("Novedades tipo diario — LiquidAR").
-//
-// Los títulos con link no van subrayados, como en la tapa de un diario: con
-// casi todos enlazados, once subrayados eran ruido. Se subrayan al pasar el
-// mouse o al llegar con el teclado. (En la lista anterior sí iban subrayados,
-// para distinguir el que llevaba a algún lado del que no.)
-import Link from "next/link";
 import { fechaLarga } from "@/lib/fechas";
 
-export const ETIQUETA_DE_TAG = { release: "Novedad", acuerdo: "Acuerdo paritario", aviso: "Aviso" };
-// "Novedad" no se pinta: en esta página todo lo es. Los otros dos sí dicen algo.
-const CHIP_DE_TAG = {
-  acuerdo: "border-sky-200 bg-sky-50 text-sky-800",
-  aviso: "border-amber-200 bg-amber-50 text-amber-800",
-};
-const TITULAR = "decoration-emerald-600 decoration-2 underline-offset-4 hover:text-emerald-800 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500";
-const SECCION = "text-xs font-bold uppercase tracking-wide";
 /** La sección de lo que no es de ningún convenio: los cambios del sitio y de la calculadora. */
 const SECCION_GENERAL = "El sitio";
 
-// Las clases van escritas enteras: Tailwind sólo genera las que encuentra así.
-const EN_TABLET = { 1: "md:col-span-1", 2: "md:col-span-2" };
-const EN_COMPU = { 1: "lg:col-span-1", 2: "lg:col-span-2", 3: "lg:col-span-3" };
+// Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
+const TARJETA = "flex min-w-0 flex-col rounded-tarjeta-compacta border border-linea bg-papel p-[22px] shadow-tarjeta-compacta";
+const CHIP = "rounded-full bg-hoja px-[11px] py-[5px] text-[13px] font-bold text-tinta [overflow-wrap:anywhere]";
+const CHIP_AVISO = "rounded-full bg-amber-50 px-[11px] py-[5px] text-[13px] font-bold text-amber-800";
+const BOTON =
+  "flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 py-2 text-center text-[15px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
 
 /**
  * "$ 50.000" y "1,7 %" como los escriba el dueño, pero sin que el signo quede
@@ -44,97 +41,83 @@ const EN_COMPU = { 1: "lg:col-span-1", 2: "lg:col-span-2", 3: "lg:col-span-3" };
 const sinCortes = (texto) => String(texto || "").replace(/\$ (?=\d)/g, "$\u00a0").replace(/(\d) %/g, "$1\u00a0%");
 
 /**
- * El lugar del recuadro `i` entre `total`: cuántas columnas ocupa en la tablet
- * (dos columnas) y en la compu (tres).
- *
- * La nota principal ocupa dos columnas y la que sigue va a su derecha. El
- * resto va de a tres por fila (de a dos en la tablet, debajo de la principal).
- * El último recuadro se estira hasta el borde: una grilla con líneas no puede
- * terminar en un hueco.
- *
- * La principal no toma dos filas. Se probó, con las dos siguientes apiladas a
- * su derecha: sin foto, le quedaba medio recuadro en blanco, que parecía una
- * imagen que no había cargado.
+ * Qué dice el botón de una novedad, según adónde lleva; null si no lleva
+ * botón. Sin link, o con uno a un índice (todos los acuerdos, todas las
+ * novedades, la portada), no hay botón: el dueño marcó que las novedades que
+ * llevaban "a ningún lado o al índice de todos los convenios" no servían.
  */
-export function lugarEnLaTapa(i, total) {
-  if (i === 0) return { principal: true, tablet: 2, compu: total === 1 ? 3 : 2 };
-  if (i !== total - 1) return { principal: false, tablet: 1, compu: 1 };
-  // En la tablet, debajo de la principal van todos los demás de a dos.
-  const tablet = (total - 1) % 2 === 1 ? 2 : 1;
-  // En la compu, debajo de la principal y su vecina va el resto de a tres.
-  const sobran = total > 2 ? (total - 2) % 3 : 0;
-  return { principal: false, tablet, compu: sobran === 1 ? 3 : sobran === 2 ? 2 : 1 };
+export function textoDelBoton(url) {
+  const destino = String(url || "").trim();
+  if (!destino) return null;
+  if (/^https?:\/\//i.test(destino)) return "Ver la fuente";
+  const partes = destino.split(/[?#]/)[0].split("/").filter(Boolean);
+  if (partes[0] === "acuerdos") {
+    if (partes.length >= 3) return /^escala/i.test(partes[2]) ? "Ver la escala" : "Ver el acuerdo";
+    return partes.length === 2 ? "Ver los acuerdos" : null;
+  }
+  if (partes[0] === "calcular") return partes.length >= 2 ? "Calcular" : null;
+  if (partes.length === 0 || partes[0] === "novedades") return null;
+  return "Ver más";
 }
 
 /**
- * @param novedades        ya filtradas y ordenadas (lib/novedadesPublicadas.js): la primera es la principal
- * @param nombresDeConvenio { convenioId: nombre }, en la página general: cada recuadro
- *                          dice de qué convenio es y lleva a sus novedades. En la página
- *                          de un convenio no se pasa, y la sección no se repite.
+ * @param novedades        ya filtradas y ordenadas (lib/novedadesPublicadas.js), de la más nueva a la más vieja
+ * @param nombresDeConvenio { convenioId: nombre }, en la página general: cada tarjeta dice
+ *                          de qué convenio es (o "El sitio"). En la página de un convenio
+ *                          no se pasa, y el convenio no se repite en cada tarjeta.
  */
 export default function ListaNovedades({ novedades, nombresDeConvenio = {} }) {
   const conSeccion = Object.keys(nombresDeConvenio).length > 0;
-  const total = novedades.length;
   return (
-    <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-2 lg:grid-cols-3">
-      {novedades.map((n, i) => {
-        const { principal, tablet, compu } = lugarEnLaTapa(i, total);
-        const tag = String(n.tag || "").toLowerCase();
+    // Tantas columnas de 300 px o más como entren: una en el celular, cuatro
+    // en una compu de 1440 px. Las tarjetas de una fila miden lo mismo y el
+    // botón queda abajo en todas.
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-[18px]">
+      {novedades.map((n) => {
+        const aviso = String(n.tag || "").toLowerCase() === "aviso";
         const externa = n.url ? /^https?:\/\//i.test(n.url) : false;
-        const nombre = n.convenioId ? nombresDeConvenio[n.convenioId] : null;
+        const seccion = conSeccion ? (n.convenioId ? nombresDeConvenio[n.convenioId] : SECCION_GENERAL) : null;
         const titulo = sinCortes(n.title);
         const detalle = sinCortes(n.detalle).trim();
+        const boton = textoDelBoton(n.url);
+        const idDelTitulo = `novedad-${n.id}`;
         return (
-          <li
-            key={n.id}
-            // La principal reparte lo suyo entre arriba y abajo: si la vecina es
-            // más alta, el titular queda apoyado en el piso del recuadro y el
-            // aire va arriba, no suelto debajo del texto.
-            className={`flex flex-col bg-white ${principal ? "justify-between gap-6 p-5 sm:p-7" : "gap-2.5 p-5 md:min-h-48"} ${EN_TABLET[tablet]} ${EN_COMPU[compu]}`}
-          >
-            {/* Arriba, la sección a la izquierda y la fecha a la derecha. Sin
-                sección ni aviso (la página de un convenio), la fecha queda
-                sola y va a la izquierda, como la data de una nota. */}
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5">
-              {(conSeccion && (nombre || !n.convenioId)) || CHIP_DE_TAG[tag] ? (
-                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
-                  {conSeccion && nombre ? (
-                    <Link href={`/novedades/${encodeURIComponent(n.convenioId)}`} className={`${SECCION} text-emerald-700 hover:underline`}>
-                      {nombre}
-                    </Link>
-                  ) : null}
-                  {conSeccion && !n.convenioId ? <span className={`${SECCION} text-slate-600`}>{SECCION_GENERAL}</span> : null}
-                  {CHIP_DE_TAG[tag] ? (
-                    <span className={`rounded-md border px-1.5 py-px text-xs font-semibold ${CHIP_DE_TAG[tag]}`}>{ETIQUETA_DE_TAG[tag]}</span>
-                  ) : null}
+          <li key={n.id} className={TARJETA}>
+            {/* Arriba, el convenio y el aviso a la izquierda y la fecha a la
+                derecha. En la página de un convenio, la fecha sola. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              {seccion || aviso ? (
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {seccion ? <span className={CHIP}>{seccion}</span> : null}
+                  {aviso ? <span className={CHIP_AVISO}>Aviso</span> : null}
                 </span>
               ) : null}
-              <span className="text-xs text-slate-500">{fechaLarga(n.date)}</span>
+              <time dateTime={n.date} className="whitespace-nowrap text-[14px] text-tinta-suave">
+                {fechaLarga(n.date)}
+              </time>
             </div>
-            <div className={`flex flex-col ${principal ? "gap-3.5" : "gap-2.5"}`}>
-              <h2
-                className={`text-slate-900 [overflow-wrap:anywhere] ${
-                  principal ? "text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl" : "text-lg font-bold leading-snug tracking-tight"
-                }`}
-              >
-                {n.url ? (
-                  <a href={n.url} {...(externa ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={TITULAR}>
-                    {titulo}
-                  </a>
-                ) : (
-                  titulo
-                )}
-              </h2>
-              {detalle ? (
-                <p
-                  className={`max-w-prose whitespace-pre-line [overflow-wrap:anywhere] ${
-                    principal ? "text-base leading-relaxed text-slate-700 lg:text-lg" : "text-sm leading-relaxed text-slate-600"
-                  }`}
+            <h2 id={idDelTitulo} className="mt-3.5 text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
+              {titulo}
+            </h2>
+            {detalle ? (
+              <p className="mt-1.5 whitespace-pre-line text-[15px] leading-normal text-tinta-suave [overflow-wrap:anywhere]">{detalle}</p>
+            ) : null}
+            {/* Un <a> y no un <Link>: sin precarga, como antes (en liquidar.ar
+                las precargas de Next dan 404 aunque navegar funcione). El
+                título describe el botón para un lector de pantalla: once
+                "Ver el acuerdo" iguales no se distinguen. */}
+            {boton ? (
+              <div className="mt-auto pt-4">
+                <a
+                  href={n.url}
+                  aria-describedby={idDelTitulo}
+                  {...(externa ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className={`${BOTON} ${FOCO}`}
                 >
-                  {detalle}
-                </p>
-              ) : null}
-            </div>
+                  {boton}
+                </a>
+              </div>
+            ) : null}
           </li>
         );
       })}

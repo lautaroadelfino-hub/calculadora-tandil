@@ -1,7 +1,9 @@
 // components/EncabezadoConvenio.jsx
-// El encabezado de las páginas de un convenio que no son la calculadora
-// (/acuerdos/<id> y /novedades/<id>): nombre, CCT y el paso entre las tres
-// páginas del convenio. Componente de servidor: no tiene estado ni eventos.
+// El encabezado de las páginas de un convenio (la calculadora, /acuerdos/<id>
+// y la página de un acuerdo): nombre, CCT y el paso entre las tres páginas del
+// convenio. Componente de servidor: no tiene estado ni eventos.
+// Desde el 30/11/2026 /novedades/<id> no lo lleva: tiene el de las novedades,
+// con las píldoras de todos los convenios (components/EncabezadoNovedades.jsx).
 import Link from "next/link";
 
 const PESTANAS = [

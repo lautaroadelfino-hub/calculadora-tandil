@@ -72,6 +72,21 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
 - Contrastes: los de día y los de noche se miden en `test/modoNoche.test.js`.
   Cambiar un color de noche es correr ese test.
 
+## Novedades
+Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
+`components/EncabezadoNovedades.jsx`).
+- Tarjetas iguales, compactas, a todo el ancho de la barra de arriba (hasta
+  1600 px): la grilla pone tantas columnas de 300 px como entren. Nada de
+  columnas angostas en el medio ("no aprovecha todo el espacio de la
+  pantalla").
+- Arriba, el título y una píldora por convenio, con "Todas" primero. Van
+  también en la página de cada convenio, con la suya marcada: desde ahí se
+  vuelve a todas con un toque.
+- El enlace de cada novedad es un botón que dice adónde lleva ("Ver la
+  escala", "Ver el acuerdo"); el título no es un link. A un índice no se
+  enlaza: no hay botón.
+- Sólo se marcan los avisos, en ámbar.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
@@ -87,7 +102,10 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
 - Texto nuevo que el dueño no pidió.
 
 ## Lo que no se toca
-- El recibo oficial (`ReciboOficial.jsx`): es el modelo del Anexo III.
+- El recibo oficial (`ReciboOficial.jsx`): es el modelo del Anexo III. La
+  única excepción, autorizada por el dueño el 30/11/2026: el borde de las
+  porciones de la torta toma el color del papel (`stroke-white`), así de
+  noche no queda un contorno blanco.
 - Los colores con significado de la calculadora: índigo (empleador), celeste
   (no remunerativo), rosa (descuentos y errores), ámbar (avisos). De noche son
   los mismos colores, en su tono para fondo oscuro.

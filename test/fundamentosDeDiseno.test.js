@@ -129,6 +129,11 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "components/calculadora/CalificarExperiencia.jsx",
     "components/calculadora/calificacion/piezas.jsx",
     "components/calculadora/calificacion/Medidas.jsx",
+    // Las novedades: tarjetas iguales a todo el ancho y las píldoras de los convenios (30/11/2026).
+    "app/novedades/page.jsx",
+    "app/novedades/[convenioId]/page.jsx",
+    "components/ListaNovedades.jsx",
+    "components/EncabezadoNovedades.jsx",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 

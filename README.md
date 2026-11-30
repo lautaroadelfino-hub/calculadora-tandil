@@ -425,12 +425,17 @@ mandale esa hoja primero.
   homologación, las contribuciones. Con convenio se ve en
   `/novedades/<convenio>` y en la lista general; sin convenio, sólo en la
   general. Para corregir una hay que eliminarla y volver a publicarla.
-  Se ven como la tapa de un diario: **la más nueva va grande, arriba**, y las
-  demás en recuadros, cada uno con su convenio (las que no tienen convenio
-  dicen "El sitio"). Así que la fecha decide cuál es la principal: si dos
-  son del mismo día, el orden entre ellas no se elige. Un título corto y un
-  detalle de dos o tres líneas es lo que mejor entra en un recuadro. El
-  diseño está en Claude Design, en "Novedades tipo diario — LiquidAR".
+  Se ven en **tarjetas iguales, de la más nueva a la más vieja**, a todo el
+  ancho de la pantalla (cuatro por fila en una compu), cada una con su
+  convenio (las que no tienen convenio dicen "El sitio"). Arriba van las
+  píldoras de los convenios, con "Todas" primero, también en la página de
+  cada convenio: desde ahí se vuelve a todas con un toque (desde el
+  30/11/2026; antes era una tapa de diario). El **enlace** se vuelve un
+  botón que dice adónde lleva: "Ver la escala" si va a una escala, "Ver el
+  acuerdo" si va a otra página de un acuerdo. Si lleva a un índice (todos
+  los acuerdos, todas las novedades) no hay botón: conviene enlazar la
+  página del acuerdo del que se habla. Un título corto y un detalle de una
+  o dos líneas es lo que mejor entra en una tarjeta.
 - **Google**: el sitio está en Search Console, con la cuenta
   `info@liquidar.ar` (verificación por DNS). Cada página declara su propio
   título, descripción, canonical e imagen para compartir; `/sitemap.xml`

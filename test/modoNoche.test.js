@@ -379,7 +379,17 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
   // de botón: de noche quedaría igual que de día (texto bosque sobre fondo casi
   // negro, una tarjeta blanca). El botón de la calificación no entra: es
   // siempre bosque, a propósito.
-  const CON_COLORES_POR_FUNCION = ["app/layout.js", "components/Marco.jsx", "components/Header.jsx", "components/Portada.jsx", "components/InterruptorDeNoche.jsx"];
+  const CON_COLORES_POR_FUNCION = [
+    "app/layout.js",
+    "components/Marco.jsx",
+    "components/Header.jsx",
+    "components/Portada.jsx",
+    "components/InterruptorDeNoche.jsx",
+    "app/novedades/page.jsx",
+    "app/novedades/[convenioId]/page.jsx",
+    "components/ListaNovedades.jsx",
+    "components/EncabezadoNovedades.jsx",
+  ];
   const DE_MARCA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|decoration|placeholder|divide)-(?:white|black|bosque|bosque-hover|bosque-suave|menta|menta-luz|musgo)(?![\w-])/g;
 
   it.each(CON_COLORES_POR_FUNCION)("%s no usa colores fijos, salvo las letras del isotipo y el dibujo del interruptor", (ruta) => {
@@ -391,6 +401,14 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
     // Cada menta fija tiene su bosque de noche, en el mismo elemento.
     for (const cadena of fuente.match(/"[^"\n]*\btext-menta(?![\w-])[^"\n]*"/g) || []) expect(cadena).toContain("noche:text-bosque");
     expect((fuente.match(/noche:text-bosque/g) || []).length).toBe((fuente.match(/(?<![\w:-])text-menta(?![\w-])/g) || []).length);
+  });
+});
+
+describe("la torta del recibo, de noche", () => {
+  it("separa las porciones con el color del papel: de noche no queda un contorno blanco (dueño, 30/11/2026)", () => {
+    const recibo = sinComentarios(leer("components/calculadora/ReciboOficial.jsx"));
+    expect(recibo).not.toMatch(/stroke="#fff(fff)?"/i);
+    expect(recibo).toMatch(/<path[^>]*className="stroke-white"/);
   });
 });
 
