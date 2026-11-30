@@ -68,7 +68,10 @@ import { herramientasDisponibles } from "@/lib/herramientas";
 import { fechaCorta } from "@/lib/fechas";
 import { ordenarConvenios, esGrillaCompacta } from "@/lib/directorio";
 
-const APP_VERSION = "v1.5.0";
+// La versión del pie va a mano. Pasó de v1.5.0 a v2.0.0 el 30/11/2026, con el
+// rediseño "Portada D" (la portada, la marca, el modo noche y las novedades):
+// el dueño pidió cambiarla.
+const APP_VERSION = "v2.0.0";
 
 // ---------------------------------------------------------------------------
 // Las clases, escritas enteras: Tailwind v4 las encuentra leyendo el texto del
