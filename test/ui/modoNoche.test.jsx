@@ -30,6 +30,7 @@ import {
   META_DE_NOCHE,
   alCambiarElTema,
   aplicarTema,
+  conFundido,
   estaDeNoche,
   guardarTema,
   sinModoNoche,
@@ -194,6 +195,116 @@ describe("aplicar el tema", () => {
     expect(colorDelNavegador()).toBe(COLOR_DEL_NAVEGADOR.noche);
     aplicarTema("dia", "/");
     expect(metasDelColor()).toHaveLength(0);
+  });
+});
+
+describe("el fundido al cambiar de tema", () => {
+  // jsdom no tiene fundidos: se le presta uno que hace el cambio en el acto, como hace el navegador un cuadro después.
+  const prestarFundido = (implementacion) => {
+    const fundido = vi.fn(implementacion);
+    document.startViewTransition = fundido;
+    return fundido;
+  };
+  const conMenosMovimiento = (si) => {
+    window.matchMedia = vi.fn((consulta) => ({ matches: si && consulta.includes("prefers-reduced-motion: reduce"), media: consulta }));
+  };
+
+  afterEach(() => {
+    delete document.startViewTransition;
+    delete window.matchMedia;
+  });
+
+  it("donde el navegador no sabe hacerlo, el cambio se hace en el acto", () => {
+    expect(document.startViewTransition).toBeUndefined();
+    const cambio = vi.fn();
+    conFundido(cambio);
+    expect(cambio).toHaveBeenCalledTimes(1);
+  });
+
+  it("donde sabe, el cambio se le entrega al fundido del navegador, una sola vez", () => {
+    conMenosMovimiento(false);
+    const fundido = prestarFundido((hacer) => {
+      hacer();
+      return { ready: Promise.resolve(), finished: Promise.resolve(), updateCallbackDone: Promise.resolve() };
+    });
+    const cambio = vi.fn();
+    conFundido(cambio);
+    expect(fundido).toHaveBeenCalledTimes(1);
+    expect(cambio).toHaveBeenCalledTimes(1);
+  });
+
+  it("con animaciones reducidas no hay fundido", () => {
+    conMenosMovimiento(true);
+    const fundido = prestarFundido();
+    const cambio = vi.fn();
+    conFundido(cambio);
+    expect(fundido).not.toHaveBeenCalled();
+    expect(cambio).toHaveBeenCalledTimes(1);
+  });
+
+  it("si el fundido falla al empezar, el cambio se hace igual y una sola vez", () => {
+    conMenosMovimiento(false);
+    prestarFundido(() => {
+      throw new Error("no se pudo");
+    });
+    const cambio = vi.fn();
+    expect(() => conFundido(cambio)).not.toThrow();
+    expect(cambio).toHaveBeenCalledTimes(1);
+
+    // Y si alcanzó a hacer el cambio antes de fallar, no se repite.
+    prestarFundido((hacer) => {
+      hacer();
+      throw new Error("falló después");
+    });
+    const otro = vi.fn();
+    conFundido(otro);
+    expect(otro).toHaveBeenCalledTimes(1);
+  });
+
+  it("si el navegador cancela el fundido, no queda un error suelto", async () => {
+    conMenosMovimiento(false);
+    const cancelado = () => Promise.reject(new DOMException("Transition was skipped", "AbortError"));
+    prestarFundido((hacer) => {
+      hacer();
+      return { ready: cancelado(), finished: cancelado(), updateCallbackDone: Promise.resolve() };
+    });
+    const sueltos = [];
+    const anotar = (e) => sueltos.push(e);
+    process.on("unhandledRejection", anotar);
+    conFundido(() => {});
+    await new Promise((listo) => setTimeout(listo, 20));
+    process.off("unhandledRejection", anotar);
+    expect(sueltos).toEqual([]);
+  });
+
+  it("el interruptor cambia con fundido, y con animaciones reducidas sin él", () => {
+    conMenosMovimiento(false);
+    const fundido = prestarFundido((hacer) => {
+      hacer();
+      return {};
+    });
+    render(<InterruptorDeNoche />);
+    fireEvent.click(interruptor());
+    expect(fundido).toHaveBeenCalledTimes(1);
+    expect(tema()).toBe("noche");
+    expect(window.localStorage.getItem(CLAVE_DEL_TEMA)).toBe("noche");
+
+    conMenosMovimiento(true);
+    fireEvent.click(interruptor());
+    expect(fundido).toHaveBeenCalledTimes(1);
+    expect(raiz().hasAttribute("data-tema")).toBe(false);
+  });
+
+  it("lo elegido se guarda antes de que empiece el fundido: si la página se cierra en el medio, no se pierde", () => {
+    conMenosMovimiento(false);
+    let guardadoAlEmpezar = null;
+    prestarFundido(() => {
+      guardadoAlEmpezar = window.localStorage.getItem(CLAVE_DEL_TEMA);
+      return {};
+    });
+    render(<InterruptorDeNoche />);
+    fireEvent.click(interruptor());
+    expect(guardadoAlEmpezar).toBe("noche");
   });
 });
 
@@ -482,11 +593,33 @@ describe("el marco cuida el tema al cambiar de página", () => {
     expect(raiz().hasAttribute("data-tema")).toBe(false);
   });
 
-  it("al irse deja de escuchar a las otras pestañas", () => {
+  it("al volver con \"atrás\" a una página que el navegador tenía guardada, se pone al día", () => {
+    render(pagina("/acuerdos"));
+    // Mientras estaba guardada, la persona prendió la noche en otra página.
+    window.localStorage.setItem(CLAVE_DEL_TEMA, "noche");
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    expect(tema()).toBe("noche");
+    expect(interruptor().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("una carga común no vuelve a aplicar nada: ya lo hizo al montarse", () => {
+    render(pagina("/acuerdos"));
+    window.localStorage.setItem(CLAVE_DEL_TEMA, "noche");
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }));
+    });
+    expect(raiz().hasAttribute("data-tema")).toBe(false);
+  });
+
+  it("al irse deja de escuchar a las otras pestañas y a la vuelta con \"atrás\"", () => {
     const { unmount } = render(pagina("/acuerdos"));
     unmount();
     window.localStorage.setItem(CLAVE_DEL_TEMA, "noche");
     window.dispatchEvent(new StorageEvent("storage", { key: CLAVE_DEL_TEMA, newValue: "noche" }));
+    expect(raiz().hasAttribute("data-tema")).toBe(false);
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     expect(raiz().hasAttribute("data-tema")).toBe(false);
   });
 });

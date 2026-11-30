@@ -19,7 +19,8 @@
 //   administración se ve siempre de día, así que al entrar ahí el modo noche
 //   se apaga y al salir vuelve. Va antes del pintado (useLayoutEffect) para
 //   que no se vea un cuadro con los colores equivocados.
-// - Si la persona lo cambia en otra pestaña, ésta la sigue.
+// - Si la persona lo cambia en otra pestaña, ésta la sigue; y si vuelve con
+//   "atrás" a una página que el navegador tenía guardada, se pone al día.
 "use client";
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -38,8 +39,18 @@ export default function Marco({ children }) {
     const alCambiarEnOtraPestaña = (e) => {
       if (e.key === null || e.key === CLAVE_DEL_TEMA) aplicarTema(temaElegido());
     };
+    // Al volver con "atrás" el navegador puede mostrar la página tal como la
+    // dejó, sin cargarla de nuevo (y sin haberle avisado de lo que pasó en
+    // otra pestaña): se pone al día con lo elegido.
+    const alVolver = (e) => {
+      if (e.persisted) aplicarTema(temaElegido());
+    };
     window.addEventListener("storage", alCambiarEnOtraPestaña);
-    return () => window.removeEventListener("storage", alCambiarEnOtraPestaña);
+    window.addEventListener("pageshow", alVolver);
+    return () => {
+      window.removeEventListener("storage", alCambiarEnOtraPestaña);
+      window.removeEventListener("pageshow", alVolver);
+    };
   }, []);
 
   if (pathname === "/") return children;

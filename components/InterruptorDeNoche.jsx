@@ -19,9 +19,11 @@
 //   en la barra al lado de los tres links. La zona que se toca mide 44 px de
 //   alto en los dos tamaños: la completa el `after`, que no se ve.
 // - La elección queda guardada en el navegador (lib/tema.js).
+// - Al tocarlo, la página entera pasa de un tema al otro con un fundido corto
+//   (donde el navegador lo sabe hacer; con animaciones reducidas, de golpe).
 "use client";
 import { useSyncExternalStore } from "react";
-import { alCambiarElTema, aplicarTema, estaDeNoche, guardarTema } from "@/lib/tema";
+import { alCambiarElTema, aplicarTema, conFundido, estaDeNoche, guardarTema } from "@/lib/tema";
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const PISTA =
@@ -42,7 +44,8 @@ export default function InterruptorDeNoche({ className = "" }) {
   const cambiar = () => {
     const tema = estaDeNoche() ? "dia" : "noche";
     guardarTema(tema);
-    aplicarTema(tema);
+    // Toda la página pasa de un tema al otro con un fundido corto.
+    conFundido(() => aplicarTema(tema));
   };
 
   return (
