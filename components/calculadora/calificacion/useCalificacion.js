@@ -14,10 +14,12 @@
 // se intenta mandar en ese momento (alIrse).
 //
 // Hay una tira por recibo, y cada recibo se puede calificar: la calculadora la
-// vuelve a armar al recalcular. A quien ya calificó hace poco no se lo vuelve
-// a invitar (`invita`: la tira lo espera quieta), su calificación va marcada
-// (`yaCalifico`) y lo que dijo de para qué usa la calculadora va solo, sin
-// preguntárselo de nuevo (`perfilRecordado`). El porqué: lib/calificaciones.js.
+// vuelve a armar al recalcular. La tira flota hasta que la persona responde;
+// si ya calificó otro recibo en esta visita, la del recibo siguiente lo espera
+// quieta al pie (`invita` falso). A quien calificó hace poco (cuatro meses),
+// su calificación va marcada (`yaCalifico`) y lo que dijo de para qué usa la
+// calculadora va solo, sin preguntárselo de nuevo (`perfilRecordado`). El
+// porqué: lib/calificaciones.js.
 // El id de la calificación se elige una sola vez: un reintento después de un
 // corte no la duplica, y si el alta había llegado y se perdió la respuesta, el
 // reintento la encuentra y sigue desde ahí (revisión del 26/11/2026).
@@ -31,7 +33,6 @@ import {
   enviarCalificacion,
   leerRegistro,
   guardarRegistro,
-  debeInvitar,
   calificoHacePoco,
   perfilValido,
   puedeCambiar,
@@ -342,7 +343,16 @@ export function useCalificacion({
       respuestas.current = { ...respuestas.current, perfil: recordado };
       setPerfil(recordado);
     }
-    setInvita(!yaHabia && debeInvitar(registro, hoy));
+    // Se invita (la tira flota) siempre, hasta que la persona responde. Lo
+    // único que la deja quieta, apoyada al pie del recibo, es haber calificado
+    // otro recibo en esta misma visita.
+    // QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): antes tampoco flotaba para quien
+    // había calificado en los últimos cuatro meses, y el dueño, que había
+    // calificado al probarla, lo vio como un error: "se queda abajo, no queda
+    // como flotante; se tiene que quedar abajo una vez que se responde para
+    // que no moleste". Lo que se recuerda por cuatro meses sigue igual: la
+    // marca `yaCalifico` y para qué la usa.
+    setInvita(!calificoEnLaVisitaInicial.current);
     setPerfilRecordado(recordado);
     setFase((f) => (f === "cargando" ? "pregunta" : f));
     const alOcultar = () => alIrseRef.current();
@@ -462,7 +472,7 @@ export function useCalificacion({
     fase,
     /** ¿Ya se sabe qué mostrar? Mientras se lee lo que recuerda el navegador, nada. */
     visible: fase !== "cargando",
-    /** ¿Se la invita? Si no (calificó o dijo "Ahora no" hace poco), la tira la espera quieta al final del recibo. */
+    /** ¿Se la invita (flota hasta que responda)? Si no (ya calificó otro recibo en esta visita), la tira la espera quieta al final del recibo. */
     invita,
     /** Para qué dijo que usa la calculadora en una calificación anterior: no se le vuelve a preguntar. */
     perfilRecordado,
