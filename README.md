@@ -449,6 +449,14 @@ mandale esa hoja primero.
   llega ahí. `scripts/restaurar.mjs` entra con ese mail (o con `ADMIN_EMAIL`
   de `.env.local`, si está). Hasta el 11/10/2026 el usuario era
   `admin@csueldos.com`, un dominio que nadie tenía registrado.
+- **Modo noche** (desde el 29/11/2026): el interruptor del sol y la luna, al
+  final de la barra de arriba, pone el sitio en colores oscuros. Sin tocarlo el
+  sitio se ve de día (no sigue al modo oscuro del teléfono) y lo elegido queda
+  guardado en ese navegador. El panel de administración se ve siempre de día,
+  y el recibo se imprime siempre en blanco. En un celular de menos de 344 px
+  de ancho el interruptor no entra en la barra de las páginas internas: ahí
+  queda sólo el de la portada. Cómo está hecho y cómo agregar una pantalla
+  sin romperlo: `docs/diseno.md`, "Modo noche".
 - **Las visitas se miden con Cloudflare Web Analytics** (sin cookies, sin
   aviso de consentimiento). Se enciende con la variable
   `NEXT_PUBLIC_CF_BEACON_TOKEN` en el proyecto de Cloudflare Pages (Settings →

@@ -6,20 +6,60 @@ Lo decidió el dueño el 27 y 28/11/2026; lo que no esté acá, preguntalo.
 ## Qué es
 Un escenario verde menta redondeado, tarjetas blancas que se salen por abajo,
 todo en píldoras, un solo color de marca. Limpio y amable, con movimiento corto.
+Tiene modo noche, que se prende con el interruptor de la barra (ver abajo).
 
 ## Fundamentos
-- Colores: los tokens de `app/globals.css` (menta, bosque, musgo, línea, hoja).
-  Nunca clases `slate-` ni `emerald-` en pantallas públicas (salvo el recibo oficial).
+- Colores: los tokens de `app/globals.css`. Nunca clases `slate-` ni `emerald-`
+  en pantallas públicas (salvo el recibo oficial). Hay dos clases de tokens:
+  - Por función, que son los que usan las pantallas y cambian de noche:
+    `fondo`, `papel`, `tinta`, `tinta-suave`, `principal`, `principal-hover`,
+    `sobre-principal`, `escenario`, `escenario-luz`, `sobre-escenario`, `linea`,
+    `borde-pildora`, `borde-hover`, `hoja`, `hoja-hover`.
+  - De la marca, que no cambian nunca: `menta`, `menta-luz`, `bosque`,
+    `bosque-hover`, `bosque-suave`, `musgo`. Sólo donde el color es ése y no
+    otro (el botón de la calificación; las letras del isotipo).
 - Tipografía: Figtree. Títulos en 600, nombres y botones en 700. Importes y
   fechas siempre con `tabular-nums`.
 - Formas: tarjetas de 24 px de radio (22 en compactas), botones y chips en
-  píldora, sombras en dos capas teñidas de verde.
+  píldora, sombras en dos capas teñidas de verde (`shadow-tarjeta` y sus
+  hermanas).
 - Movimiento: `cubic-bezier(.2,.8,.2,1)`; las tarjetas suben 6 px con el mouse;
   las entradas se animan solo con `transform`; con animaciones reducidas, nada.
-- Foco: contorno bosque de 3 px.
+- Foco: contorno de 3 px del color principal (bosque de día, menta de noche).
+
+## Modo noche
+Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagarlo.
+- El interruptor (`components/InterruptorDeNoche.jsx`) va al final de la barra,
+  en todas las páginas menos en el panel de administración, que se ve siempre
+  de día. Sin nada elegido el sitio se ve de día: no sigue al modo oscuro del
+  teléfono. La elección queda guardada en el navegador (`lib/tema.js`).
+- De noche el `<html>` lleva `data-tema="noche"` y los tokens por función toman
+  sus valores de noche: fondo verde casi negro, tarjetas un tono más claro,
+  texto en la menta más clara y lo principal en menta con el texto en bosque
+  (el espejo de los botones de día). Ninguna pantalla pregunta por el tema.
+- Una pantalla nueva sale bien de noche sola si usa los tokens por función. Si
+  escribe `bg-white`, `text-bosque` o cualquier color fijo, de noche se rompe:
+  `test/modoNoche.test.js` lo marca en las pantallas con la piel nueva.
+- Las sombras no se ven sobre lo oscuro: de noche `shadow-tarjeta` es un filo
+  de 1 px. No hay que hacer nada, sale del token.
+- `noche:` delante de una clase la aplica sólo de noche. Es para lo poco que no
+  se resuelve cambiando un color (las letras del isotipo, la perilla del
+  interruptor).
+- Las pantallas que todavía no tienen la piel nueva y los colores con
+  significado usan la paleta de Tailwind: de noche cada tono vale su espejo de
+  la misma paleta (50 con 950, 100 con 900, y así), definido una sola vez en
+  `app/globals.css`. Si agregás un tono nuevo, el test te pide su color de noche.
+- El recibo en pantalla también se ve de noche; impreso sale siempre con los
+  colores de día (todo lo de noche es `@media screen`).
+- El botón "¿Te sirvió este cálculo?" es siempre bosque. Lleva `data-de-dia`,
+  que deja adentro los colores de día.
+- Contrastes: los de día y los de noche se miden en `test/modoNoche.test.js`.
+  Cambiar un color de noche es correr ese test.
 
 ## Lo que no va
-- Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos.
+- Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. El único
+  dibujo del sitio es el sol y la luna del interruptor del modo noche: es su
+  rótulo, no un adorno.
 - Degradés (salvo la luz del escenario), vidrio esmerilado, fondos semitransparentes.
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
@@ -31,8 +71,9 @@ todo en píldoras, un solo color de marca. Limpio y amable, con movimiento corto
 ## Lo que no se toca
 - El recibo oficial (`ReciboOficial.jsx`): es el modelo del Anexo III.
 - Los colores con significado de la calculadora: índigo (empleador), celeste
-  (no remunerativo), rosa (descuentos y errores), ámbar (avisos).
+  (no remunerativo), rosa (descuentos y errores), ámbar (avisos). De noche son
+  los mismos colores, en su tono para fondo oscuro.
 
 ## Cómo verificar
-Capturas a 1440 y 390 px, con el mouse encima y navegando con Tab, antes de
-dar algo por terminado.
+Capturas a 1440 y 390 px, de día y de noche, con el mouse encima y navegando
+con Tab, antes de dar algo por terminado.
