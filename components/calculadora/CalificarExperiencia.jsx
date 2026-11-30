@@ -34,15 +34,20 @@
 // estrellas se encienden una vez, de a una. No toma el foco ni se anuncia.
 // Desde el segundo recibo de la visita entra sin espera y sin destello.
 //
-// QUIETA, PARA QUIEN YA CALIFICÓ. Cada recibo lleva su tira y se puede
-// calificar (el dueño, 27/11/2026: un contador liquida varios sueldos, y si
-// uno le sale mal más tarde tiene que poder decirlo). Pero invitar, se invita
-// una vez: a quien ya calificó en los últimos cuatro meses, o en esta visita,
-// la tira no le flota ni se le anima. Está desde el principio donde las demás
-// terminan: apoyada debajo del recibo, sin sombra. Si toca una estrella, ahí
-// sí se pega al pie de la pantalla y sigue como siempre (ya la tiene a la
-// vista, así que no se mueve de lugar: sólo crece). Y si ya había dicho para
-// qué usa la calculadora, esa pregunta no vuelve (useCalificacion.js).
+// FLOTA HASTA QUE RESPONDE. Cada recibo lleva su tira y se puede calificar
+// (el dueño, 27/11/2026: un contador liquida varios sueldos, y si uno le sale
+// mal más tarde tiene que poder decirlo). La tira flota hasta que la persona
+// responde; respondida, se queda abajo para no molestar (el dueño,
+// 30/11/2026). Por eso, a quien ya calificó otro recibo en esta visita la
+// tira del recibo siguiente no le flota ni se le anima: está desde el
+// principio donde las demás terminan, apoyada debajo del recibo, sin sombra.
+// Si toca una estrella, ahí sí se pega al pie de la pantalla y sigue como
+// siempre (ya la tiene a la vista, así que no se mueve de lugar: sólo crece).
+// En una visita nueva vuelve a flotar. Y si ya había dicho para qué usa la
+// calculadora, esa pregunta no vuelve (useCalificacion.js).
+// Antes del 30/11/2026 tampoco flotaba para quien había calificado en los
+// últimos cuatro meses: el dueño, que había calificado al probarla, la veía
+// siempre abajo y lo tomó como un error.
 //
 // CÓMO SIGUE. Al tocar una estrella la calificación se guarda en el acto
 // (useCalificacion.js). La tira crece hacia arriba y sigue de a una pregunta:

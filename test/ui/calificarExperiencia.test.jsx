@@ -4,9 +4,11 @@
 // - Es una sola fila, con la pregunta y las estrellas. Entra recién cuando se
 //   vieron los tres números. No tiene × ni "Ahora no": si después de la
 //   estrella la persona sigue leyendo, la pregunta abierta vuelve a una fila.
-// - Cada recibo se puede calificar. A quien ya calificó no se lo vuelve a
-//   invitar: la tira lo espera quieta al pie del recibo, su calificación va
-//   marcada y, si ya dijo para qué usa la calculadora, no se le pregunta más.
+// - Cada recibo se puede calificar, y la tira flota hasta que la persona
+//   responde (el dueño, 30/11/2026). Si ya calificó otro recibo en esta
+//   visita, la del siguiente lo espera quieta al pie del recibo. A quien
+//   calificó hace poco, su calificación va marcada y, si ya dijo para qué usa
+//   la calculadora, no se le pregunta más.
 // - Un toque en las estrellas la guarda en el acto. Después sigue de a una
 //   pregunta (qué falló, para qué la usó, un comentario), y cada respuesta
 //   corrige la misma calificación.
@@ -270,7 +272,7 @@ describe("cuándo aparece", () => {
   });
 });
 
-describe("a quien ya calificó: cada recibo se puede calificar, sin volver a invitar", () => {
+describe("a quien ya calificó: flota hasta que responde; en la misma visita, el recibo siguiente lo espera abajo", () => {
   /** Un navegador que calificó hace seis días (AHORA es el 26/11/2026). */
   const yaCalifico = (extra = {}) =>
     almacenEnMemoria({ [CLAVE_LOCAL]: JSON.stringify({ estado: "calificada", el: "2026-11-20T10:00:00.000Z", id: "x", ...extra }) });
@@ -279,10 +281,19 @@ describe("a quien ya calificó: cada recibo se puede calificar, sin volver a inv
   /** Lo que contesta Firestore cuando las reglas no aceptan lo que se mandó. */
   const sinPermiso = () => Object.assign(new Error("No pudimos guardar tu calificación."), { status: 403 });
 
-  it("la tira está desde el principio apoyada al pie del recibo: no flota, no espera a los números ni enciende las estrellas", () => {
+  it("si calificó en otra visita, en ésta vuelve a flotar hasta que responda: no se queda abajo (el dueño, 30/11/2026)", async () => {
+    // Antes, a quien había calificado en los últimos cuatro meses la tira no le flotaba nunca:
+    // "se queda abajo, no queda como flotante; se tiene que quedar abajo una vez que se responde".
+    armar({ almacen: yaCalifico() });
+    await waitFor(() => expect(riel().dataset.calificacion).toBe("flotando"));
+    expect(riel().hasAttribute("data-quieta")).toBe(false);
+    expect(riel().className).toContain("sticky");
+  });
+
+  it("si ya calificó otro recibo en esta visita, la tira está desde el principio apoyada al pie del recibo: no flota, no espera a los números ni enciende las estrellas", () => {
     vi.stubGlobal("IntersectionObserver", ObservadorFalso);
     // Con una entrada larguísima y sin que nadie diga que los números se vieron: igual está.
-    const { alCambiarVisita } = armar({ almacen: yaCalifico(), tiempos: { ...RAPIDO, entrada: 60_000 } });
+    const { alCambiarVisita } = armar({ almacen: yaCalifico(), calificoEnLaVisita: true, tiempos: { ...RAPIDO, entrada: 60_000 } });
     expect(riel().dataset.calificacion).toBe("posada");
     expect(riel().hasAttribute("data-quieta")).toBe(true);
     expect(riel().className).not.toContain("sticky");
@@ -298,7 +309,7 @@ describe("a quien ya calificó: cada recibo se puede calificar, sin volver a inv
   });
 
   it("con 'Cambiaste datos' y sin calificar ese recibo se va mientras dure, igual que la que invita", () => {
-    const { redibujar } = armar({ almacen: yaCalifico() });
+    const { redibujar } = armar({ almacen: yaCalifico(), calificoEnLaVisita: true });
     redibujar({ desactualizado: true });
     expect(riel().dataset.calificacion).toBe("oculta");
     expect(region().hasAttribute("inert")).toBe(true);
@@ -307,7 +318,9 @@ describe("a quien ya calificó: cada recibo se puede calificar, sin volver a inv
   });
 
   it("al tocar una estrella se pega al pie de la pantalla y sigue como cualquiera; la calificación va marcada y el navegador anota la nueva", async () => {
-    const { enviar, almacen } = armar({ almacen: yaCalifico() });
+    // La de quien ya calificó en esta visita: la que espera apoyada abajo.
+    const { enviar, almacen } = armar({ almacen: yaCalifico(), calificoEnLaVisita: true });
+    expect(riel().dataset.calificacion).toBe("posada");
     tocar(estrella(4));
     expect(riel().dataset.calificacion).toBe("flotando");
     expect(riel().hasAttribute("data-quieta")).toBe(false);
@@ -389,10 +402,11 @@ describe("a quien ya calificó: cada recibo se puede calificar, sin volver a inv
     expect(campos(enviar.mock.calls[0]).perfil).toBeUndefined();
   });
 
-  it("a quien dijo 'Ahora no' en la primera versión tampoco se la invita por un mes, pero no calificó: va sin la marca y con todas las preguntas", async () => {
+  it("a quien dijo 'Ahora no' en la primera versión también le flota, y no calificó: va sin la marca y con todas las preguntas", async () => {
     const descartada = almacenEnMemoria({ [CLAVE_LOCAL]: JSON.stringify({ estado: "descartada", el: "2026-11-20T10:00:00.000Z" }) });
     const { enviar } = armar({ almacen: descartada });
-    expect(riel().hasAttribute("data-quieta")).toBe(true);
+    await waitFor(() => expect(riel().dataset.calificacion).toBe("flotando"));
+    expect(riel().hasAttribute("data-quieta")).toBe(false);
     await hastaElPerfil(4);
     await waitFor(() => expect(enviar).toHaveBeenCalledTimes(1));
     expect(campos(enviar.mock.calls[0]).yaCalifico).toBeUndefined();
