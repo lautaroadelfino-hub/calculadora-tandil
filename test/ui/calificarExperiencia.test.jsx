@@ -1528,3 +1528,137 @@ describe("lo que tapa", () => {
     }
   });
 });
+
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): hasta acá era una tira del ancho del
+// recibo. El dueño la vio y dijo que eso no era lo diseñado: lo que había
+// elegido (26/11/2026) era algo flotante en la esquina, un botón. jsdom no
+// aplica estilos, así que la forma se mira en las clases que la deciden.
+describe("es un botón flotante, no una barra del ancho del recibo", () => {
+  const clases = (elemento) => elemento.getAttribute("class").split(/\s+/);
+  const flotando = () => waitFor(() => expect(riel().dataset.calificacion).toBe("flotando"));
+
+  it("cerrado es una píldora que mide lo que su contenido, en la esquina derecha de la columna del recibo", async () => {
+    armar();
+    await flotando();
+    expect(clases(region())).toEqual(expect.arrayContaining(["w-fit", "max-w-full", "rounded-[26px]"]));
+    expect(clases(region())).not.toContain("w-full");
+    // El riel ocupa la columna y manda el botón a la derecha; sigue pegado al pie de la pantalla.
+    expect(clases(riel())).toEqual(expect.arrayContaining(["flex", "justify-end", "sticky"]));
+  });
+
+  it("va en verde bosque, como el botón principal del sitio", async () => {
+    armar();
+    await flotando();
+    expect(clases(region())).toEqual(expect.arrayContaining(["bg-bosque", "text-white"]));
+    // Ni la tinta del recibo (slate) ni el verde de antes (emerald), en el botón y en todo lo de adentro.
+    const paletaVieja = /(?:^|[\s:-])(?:slate|emerald|gray)-\d{2,3}/;
+    for (const elemento of [region(), ...region().querySelectorAll("*")]) {
+      expect(elemento.getAttribute("class") || "").not.toMatch(paletaVieja);
+    }
+  });
+
+  it("al tocar una estrella crece a una tarjeta de hasta 26 rem, que en el celular ocupa la columna", async () => {
+    armar();
+    await flotando();
+    await hastaElPerfil(5);
+    expect(clases(region())).toEqual(expect.arrayContaining(["w-full", "max-w-[26rem]", "rounded-[22px]"]));
+    expect(clases(region())).not.toContain("w-fit");
+  });
+
+  it("las opciones van siempre en dos columnas: la tarjeta es angosta también en la compu", async () => {
+    armar();
+    await flotando();
+    const perfiles = await hastaElPerfil(5);
+    expect(clases(perfiles)).toEqual(["grid", "grid-cols-2", "gap-1.5"]);
+    cleanup();
+    armar();
+    await flotando();
+    tocar(estrella(2));
+    const motivos = await screen.findByRole("group", { name: /Qué falló/ });
+    expect(clases(motivos)).toEqual(["grid", "grid-cols-2", "gap-1.5"]);
+  });
+
+  it("achicado y en el agradecimiento vuelve a ser una píldora", async () => {
+    armar();
+    await flotando();
+    await hastaElPerfil(5);
+    moverLaPagina(1000);
+    await waitFor(() => expect(document.querySelector("[data-achicada]")).toBeTruthy());
+    expect(clases(region())).toEqual(expect.arrayContaining(["w-fit", "rounded-[26px]"]));
+    cleanup();
+
+    armar();
+    await flotando();
+    await hastaElPerfil(5);
+    tocar(boton("Seguir"));
+    tocar(await screen.findByRole("button", { name: "Enviar" }));
+    await screen.findByText("¡Gracias por ayudar a mejorar!");
+    await waitFor(() => expect(clases(region())).toEqual(expect.arrayContaining(["w-fit", "rounded-[26px]"])));
+  });
+
+  it("flotando lleva la sombra de las tarjetas levantadas; apoyado debajo del recibo, ninguna", async () => {
+    armar();
+    await flotando();
+    expect(clases(region())).toContain("shadow-tarjeta-arriba");
+    cleanup();
+    // A quien ya calificó lo espera quieto, apoyado: sin sombra y sin pegarse.
+    armar({ calificoEnLaVisita: true });
+    await waitFor(() => expect(riel().hasAttribute("data-quieta")).toBe(true));
+    expect(clases(region())).toContain("shadow-none");
+    expect(clases(region())).not.toContain("shadow-tarjeta-arriba");
+    expect(clases(riel())).not.toContain("sticky");
+    // Quieto también es una píldora en su esquina, no una barra.
+    expect(clases(region())).toContain("w-fit");
+    expect(clases(riel())).toContain("justify-end");
+  });
+
+  it("con el mouse sobre una estrella, en el lugar de la pregunta se lee cómo se llama; la pregunta sigue en la página", async () => {
+    armar();
+    await flotando();
+    const nombre = () => document.querySelector("[data-nombre-de-estrella]");
+    expect(nombre().textContent).toBe("");
+    fireEvent.pointerEnter(estrella(4).closest("label"), { pointerType: "mouse" });
+    expect(nombre().textContent).toBe("Bien");
+    // Va en la misma celda que la pregunta (una encima de la otra): el botón no cambia de ancho.
+    expect(clases(nombre())).toContain("[grid-area:1/1]");
+    expect(clases(nombre().previousElementSibling)).toContain("[grid-area:1/1]");
+    // El lector de pantalla no se entera del cambio: el grupo se sigue llamando como la pregunta.
+    expect(nombre().getAttribute("aria-hidden")).toBe("true");
+    expect(estrellas()).toBeTruthy();
+    fireEvent.pointerLeave(estrella(4).closest("[role='radiogroup']"));
+    expect(nombre().textContent).toBe("");
+  });
+
+  it("con el dedo no hay vista previa: en el celular quedaba pegada", async () => {
+    armar();
+    await flotando();
+    fireEvent.pointerEnter(estrella(4).closest("label"), { pointerType: "touch" });
+    expect(document.querySelector("[data-nombre-de-estrella]").textContent).toBe("");
+  });
+
+  it("al pasar de pregunta se olvida la estrella que el mouse tenía debajo; lo elegido se lee al lado de \"Seguir\"", async () => {
+    armar();
+    await flotando();
+    fireEvent.pointerEnter(estrella(5).closest("label"), { pointerType: "mouse" });
+    expect(document.querySelector("[data-nombre-de-estrella]").textContent).toBe("Muy bien");
+    cliquear(estrella(5));
+    await screen.findByRole("group", { name: /Para qué la usaste/ });
+    fireEvent.click(boton("Volver"));
+    await waitFor(() => expect(estrellas()).toBeTruthy());
+    // De vuelta en las estrellas vuelve la pregunta: no queda una vista previa colgada de antes.
+    expect(document.querySelector("[data-nombre-de-estrella]").textContent).toBe("");
+    // Cómo se llama lo elegido va en el pie, a la izquierda de "Seguir".
+    const elegido = document.querySelector("[data-nombre-elegido]");
+    expect(elegido.textContent).toBe("Muy bien");
+    expect(elegido.closest("[data-pie]").contains(boton("Seguir"))).toBe(true);
+    expect(elegido.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("eligiendo con el teclado no avanza sola: queda \"Seguir\" y dice cómo se llama lo elegido", async () => {
+    armar();
+    await flotando();
+    conTeclado(estrella(3));
+    expect(await screen.findByRole("button", { name: "Seguir" })).toBeTruthy();
+    expect(document.querySelector("[data-nombre-elegido]").textContent).toBe("Más o menos");
+  });
+});

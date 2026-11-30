@@ -95,7 +95,16 @@ describe("las pantallas que ya tienen la piel nueva", () => {
   // Se suman acá a medida que cada pantalla recibe la piel (Fase 4 del plan).
   // components/calculadora/ReciboOficial.jsx no entra nunca: es el modelo del
   // Anexo III del Decreto 407/2026 y no se toca.
-  const REDISEÑADAS = ["app/layout.js", "components/Marco.jsx", "components/Header.jsx", "components/Portada.jsx"];
+  const REDISEÑADAS = [
+    "app/layout.js",
+    "components/Marco.jsx",
+    "components/Header.jsx",
+    "components/Portada.jsx",
+    // El botón flotante "¿Te sirvió este cálculo?" (29/11/2026).
+    "components/calculadora/CalificarExperiencia.jsx",
+    "components/calculadora/calificacion/piezas.jsx",
+    "components/calculadora/calificacion/Medidas.jsx",
+  ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 
   it.each(REDISEÑADAS)("%s no usa la paleta de Tailwind (slate, emerald, gray): usa los colores con nombre", (ruta) => {

@@ -50,7 +50,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 - **En el panel, nadie figura como "Ya había calificado":** desde el
   28/11/2026 cada recibo se puede calificar, y la calificación de quien ya
   había calificado lleva una marca (`yaCalifico`). Con las reglas viejas en la
-  consola no se pierde nada (la tira la manda sin la marca), pero todas
+  consola no se pierde nada (el botón la manda sin la marca), pero todas
   figuran como primeras: falta pegar `firestore.rules`. Cómo comprobarlo:
   README, sección 5.
 - **Cloudflare deja de publicar:** pasó a fines de octubre de 2026: después

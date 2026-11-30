@@ -53,7 +53,7 @@ export default function Medidas({ riel }) {
     <pre
       data-flotante=""
       aria-hidden="true"
-      className="pointer-events-none fixed left-2 right-2 top-[calc(var(--h-header)+0.5rem)] z-[60] m-0 whitespace-pre-wrap break-words rounded-lg bg-slate-950/90 p-2 font-mono text-[10px] leading-[1.35] text-lime-300 print:hidden"
+      className="pointer-events-none fixed left-2 right-2 top-[calc(var(--h-header)+0.5rem)] z-[60] m-0 whitespace-pre-wrap break-words rounded-[14px] bg-bosque p-2 font-mono text-[10px] leading-[1.35] text-menta print:hidden"
     >
       {texto}
     </pre>

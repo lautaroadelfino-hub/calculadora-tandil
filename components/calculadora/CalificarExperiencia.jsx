@@ -1,26 +1,33 @@
 "use client";
 // components/calculadora/CalificarExperiencia.jsx
-// "¿Te sirvió este cálculo?": la última línea del recibo.
+// "¿Te sirvió este cálculo?": el botón flotante del recibo.
 //
-// QUÉ ES. Una tira del ancho de la columna del recibo, en la tinta de su
-// franja de arriba ("Simulación de recibo", slate-900), con la pregunta a la
-// izquierda y las cinco estrellas a la derecha: como un renglón del recibo,
-// el concepto de un lado y el valor del otro. Mide una sola fila (52 px)
-// hasta que la persona la toca. La versión anterior era una tarjeta blanca
-// de 102 px que al preguntar llegaba a 304: en un celular de 640 px de alto
-// tapaba entre el 18 % y la mitad de la pantalla, y en la compu flotaba justo
-// sobre la columna de los importes (el dueño, 27/11/2026: "no se acomoda a
-// la pantalla"). Es oscura y no blanca porque al achicarla hay que compensar
-// con contraste para que se siga viendo, y porque blanca sobre el recibo
-// blanco necesitaba una sombra grande para despegarse.
+// QUÉ ES. Un botón flotante en píldora, verde bosque, con la pregunta y las
+// cinco estrellas en una sola fila (52 px). Mide lo que su contenido y va en
+// la esquina de abajo a la derecha de la columna del recibo. Al tocar una
+// estrella crece hacia arriba, desde esa misma esquina, a una tarjeta de
+// hasta 26 rem con las preguntas.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): del 27 al 29/11/2026 fue una tira del
+// ancho de la columna del recibo, en la tinta de su franja de arriba. El
+// dueño la vio y dijo que eso no era lo diseñado: lo que había elegido el
+// 26/11/2026 entre cinco opciones era algo flotante en la esquina ("un botón
+// flotante"). Aquella primera versión era una tarjeta blanca de 102 px que al
+// preguntar llegaba a 304, y "no se acomodaba a la pantalla" (el dueño,
+// 27/11/2026): en un celular de 640 px de alto tapaba entre el 18 % y la
+// mitad, y en la compu flotaba sobre la columna de los importes. El botón de
+// ahora junta las dos cosas: flota en la esquina, como se eligió, y cerrado
+// ocupa una fila. Cambiaron la forma y los colores (docs/diseno.md); cuándo
+// aparece, cómo sigue y qué guarda son los de antes. En los comentarios de
+// más abajo, "la tira" es este botón.
 //
 // DÓNDE. Vive en la columna del recibo, justo después de la tarjeta del
-// recibo, y es pegajosa (sticky) contra el pie de la pantalla. Mientras se
-// mira el recibo flota abajo, con los bordes del recibo, en el celular y en
-// la compu. Al bajar hasta el final se apoya sola debajo del recibo, y al
-// volver al formulario se va con él. Así nunca queda encima del formulario,
-// del "Calcular liquidación" pegado, de las preguntas frecuentes ni del
-// modal, y con Tab o con lector se llega en el orden en que se ve.
+// recibo, y es pegajoso (sticky) contra el pie de la pantalla. Mientras se
+// mira el recibo flota abajo, en la esquina derecha de su columna, en el
+// celular y en la compu. Al bajar hasta el final se apoya solo debajo del
+// recibo, y al volver al formulario se va con él. Así nunca queda encima del
+// formulario, del "Calcular liquidación" pegado, de las preguntas frecuentes
+// ni del modal, y con Tab o con lector se llega en el orden en que se ve.
 //
 // CUÁNDO. Entra una sola vez y sin reloj: cuando los tres números ya se vieron
 // enteros (data-resumen), espera un compás y sube con un fundido, y las
@@ -67,6 +74,8 @@ import Medidas from "@/components/calculadora/calificacion/Medidas";
 import {
   PREGUNTA,
   PREGUNTA_CORTA,
+  NOMBRES,
+  FOCO,
   Marca,
   Estrellas,
   OpcionesDeMotivo,
@@ -223,6 +232,8 @@ export default function CalificarExperiencia({
   // Lo que dice la región viva (existe vacía desde el principio, si no el lector no la anuncia).
   const [aviso, setAviso] = useState("");
   const [escribiendo, setEscribiendo] = useState(false);
+  // La estrella que el mouse tiene debajo (0 si ninguna): en el lugar de la pregunta se lee su nombre.
+  const [previa, setPrevia] = useState(0);
   // Lo que tapa el pie de la pantalla (px) y, mientras se escribe o algo lo
   // tapa, el alto que le queda a la tira (libre; si no, null).
   const [tapa, setTapa] = useState(SIN_TAPA);
@@ -479,6 +490,12 @@ export default function CalificarExperiencia({
     if (!hayCaja) setEscribiendo(false);
   }, [hayCaja]);
 
+  // Lo mismo con la estrella que el mouse tenía debajo: al pasar de pregunta
+  // las estrellas desaparecen sin avisar que el mouse se fue.
+  useEffect(() => {
+    if (paso !== "estrellas") setPrevia(0);
+  }, [paso]);
+
   // Ya apoyado al pie del recibo, el agradecimiento crece hacia abajo: si
   // "Borrar mi comentario" falla, el aviso podía quedar fuera de la pantalla y
   // el toque parecía no hacer nada.
@@ -607,7 +624,7 @@ export default function CalificarExperiencia({
   if (paso === "motivos") {
     cuerpo = (
       <>
-        <p className="text-[12px] text-slate-300">Podés marcar varias. Así lo arreglamos.</p>
+        <p className="text-[12px] text-borde-pildora">Podés marcar varias. Así lo arreglamos.</p>
         <div className="mt-2">
           <OpcionesDeMotivo cal={cal} etiquetadaPor={idPregunta} />
         </div>
@@ -639,8 +656,19 @@ export default function CalificarExperiencia({
     );
     pie = pieDelPaso(<BotonEnviar cal={cal} />);
   } else if (cal.estrellas > 0 && !avanzando) {
-    // Las estrellas van en la fila de la pregunta. Con las flechas (o al volver) se eligió sin avanzar: "Seguir".
-    pie = <Pie derecha={<BotonSeguir onClick={seguir} />} bloqueado={bloqueado} />;
+    // Las estrellas van en la fila de la pregunta. Con las flechas (o al volver) se eligió sin avanzar: "Seguir",
+    // y a su izquierda cómo se llama lo elegido (el lector de pantalla ya lo dijo con la estrella).
+    pie = (
+      <Pie
+        izquierda={
+          <span aria-hidden="true" data-nombre-elegido="" className="text-[13px] font-semibold text-amber-300">
+            {NOMBRES[cal.estrellas]}
+          </span>
+        }
+        derecha={<BotonSeguir onClick={seguir} />}
+        bloqueado={bloqueado}
+      />
+    );
   }
   const Contenedor = paso === "comentario" ? "form" : "div";
   const progreso = !cerrada && indice > 0 ? ` Pregunta ${indice + 1} de ${pasos.length}.` : "";
@@ -654,13 +682,18 @@ export default function CalificarExperiencia({
         : "pointer-events-auto opacity-100 translate-y-0";
   const enEstrellas = paso === "estrellas" && !cerrada;
   const bajoElGracias = cerrada && Boolean(cal.comentarioEnviado || cal.comentarioBorrado || cal.error);
-  // La tira en una sola fila: las estrellas sin nada debajo, la pregunta achicada o el agradecimiento solo.
+  // El botón en una sola fila: las estrellas sin nada debajo, la pregunta achicada o el agradecimiento solo.
   const unaFila = enLinea || (enEstrellas && !pie && !cal.error) || (cerrada && !bajoElGracias);
   // La primera fila mide 44 px (lo que piden las estrellas para tocarlas) y centra lo suyo.
   const filaAlta = unaFila || enEstrellas;
+  // Con el mouse sobre una estrella, en el lugar de la pregunta va cómo se
+  // llama ("Muy bien"). Sólo donde entra la pregunta entera.
+  const nombreDeLaEstrella = enEstrellas ? NOMBRES[previa] || "" : "";
 
   return (
     <>
+      {/* El riel ocupa el ancho de la columna del recibo y no toma toques: el
+          botón va en su esquina derecha y mide lo que su contenido. */}
       <div
         ref={riel}
         data-flotante=""
@@ -668,7 +701,7 @@ export default function CalificarExperiencia({
         data-quieta={quieta ? "" : undefined}
         data-de-prueba={conMedidas ? "" : undefined}
         style={{ "--tapa": `${tapa.px}px` }}
-        className={`@container pointer-events-none mt-3 print:hidden ${
+        className={`@container pointer-events-none mt-3 flex justify-end print:hidden ${
           pegada ? "sticky bottom-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))_+_var(--tapa,0px))] z-10 sm:bottom-[calc(1rem_+_var(--tapa,0px))]" : ""
         }`}
       >
@@ -686,9 +719,11 @@ export default function CalificarExperiencia({
             gesto.current = "teclado";
             recorrido.current = 0;
           }}
-          className={`relative flex max-h-[min(60dvh,26rem)] w-full flex-col rounded-2xl bg-slate-900 px-3 text-slate-50 ring-1 ring-white/10 transition-[opacity,translate,box-shadow] duration-300 ease-out motion-reduce:transition-opacity @md:px-4 ${
-            filaAlta ? "pt-1" : "pt-3"
-          } ${unaFila ? "pb-1" : "pb-3"} ${pegada ? "shadow-[0_14px_34px_-14px_rgba(2,6,23,0.7)]" : "shadow-none"} ${visibilidad}`}
+          // En una fila es una píldora que mide lo que su contenido; abierto,
+          // una tarjeta de hasta 26 rem que crece hacia arriba desde la misma esquina.
+          className={`relative flex max-h-[min(60dvh,26rem)] flex-col bg-bosque px-3 text-white transition-[opacity,translate,box-shadow,border-radius] duration-300 ease-out motion-reduce:transition-opacity @md:px-4 ${
+            unaFila ? "w-fit max-w-full rounded-[26px]" : "w-full max-w-[26rem] rounded-[22px]"
+          } ${filaAlta ? "pt-1" : "pt-3"} ${unaFila ? "pb-1" : "pb-3"} ${pegada ? "shadow-tarjeta-arriba" : "shadow-none"} ${visibilidad}`}
         >
           <p className="sr-only" role="status" aria-live="polite">
             {aviso}
@@ -708,10 +743,10 @@ export default function CalificarExperiencia({
                 type="button"
                 aria-expanded="false"
                 onClick={abrir}
-                className="-mx-1.5 flex min-h-11 w-[calc(100%+0.75rem)] items-center gap-2.5 rounded-xl px-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className={`-mx-1.5 flex min-h-11 w-[calc(100%+0.75rem)] items-center gap-2.5 rounded-full px-1.5 text-left ${FOCO}`}
               >
                 <Marca />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-50">
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
                   {tituloDelPaso(paso, cal)}
                   <span className="sr-only">{progreso}</span>
                 </span>
@@ -720,7 +755,7 @@ export default function CalificarExperiencia({
                 ) : (
                   indice > 0 && <Avance total={pasos.length} actual={indice} />
                 )}
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4 shrink-0 text-borde-hover" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 10l4-4 4 4" />
                 </svg>
               </button>
@@ -728,41 +763,46 @@ export default function CalificarExperiencia({
           ) : (
             <>
               <div className={`flex shrink-0 gap-2.5 ${filaAlta ? "min-h-11 items-center" : "items-start"}`}>
-                {/* En una tira muy angosta (un teléfono de 320 px) la marca le deja su lugar a la pregunta. */}
+                {/* En una columna muy angosta (un teléfono de 320 px) la marca le deja su lugar a la pregunta. */}
                 <Marca hecho={cerrada} className={enEstrellas ? "@max-[19.5rem]:hidden" : ""} />
                 <AparecerSuave
                   key={cerrada ? "gracias" : paso}
                   desde={haciaAtras ? "-translate-x-3" : "translate-x-3"}
-                  className={`min-w-0 flex-1 ${enEstrellas ? "flex items-center justify-between gap-2" : ""}`}
+                  className={`min-w-0 flex-1 ${enEstrellas ? "flex items-center justify-between gap-3" : ""}`}
                 >
-                  <p ref={titulo} tabIndex={-1} className={`text-sm font-semibold leading-5 text-slate-50 outline-none ${filaAlta ? "" : "pt-0.5"}`}>
+                  <p ref={titulo} tabIndex={-1} className={`text-sm font-semibold leading-5 text-white outline-none ${filaAlta ? "" : "pt-0.5"}`}>
                     {enEstrellas ? (
-                      // En la tira angosta entra la pregunta corta; el lector de pantalla dice la entera.
-                      <>
-                        <span id={idPregunta} className="sr-only @md:not-sr-only">
-                          {PREGUNTA}
+                      // La pregunta y el nombre de la estrella van en la misma celda, uno
+                      // encima del otro: al pasar el mouse cambia lo que se lee, no el
+                      // ancho del botón. En la columna angosta entra la pregunta corta; el
+                      // lector de pantalla dice siempre la entera.
+                      <span className="grid">
+                        <span className={nombreDeLaEstrella ? "[grid-area:1/1] @md:invisible" : "[grid-area:1/1]"}>
+                          <span id={idPregunta} className="sr-only @md:not-sr-only">
+                            {PREGUNTA}
+                          </span>
+                          <span aria-hidden="true" className="@md:hidden">
+                            {PREGUNTA_CORTA}
+                          </span>
                         </span>
-                        <span aria-hidden="true" className="@md:hidden">
-                          {PREGUNTA_CORTA}
+                        <span aria-hidden="true" data-nombre-de-estrella="" className="hidden text-amber-300 [grid-area:1/1] @md:block">
+                          {nombreDeLaEstrella}
                         </span>
-                      </>
+                      </span>
                     ) : (
                       <span id={idPregunta}>{cerrada ? "¡Gracias por ayudar a mejorar!" : tituloDelPaso(paso, cal)}</span>
                     )}
                     {progreso && <span className="sr-only">{progreso}</span>}
                   </p>
                   {enEstrellas && (
-                    <>
-                      {/* La línea de puntos del recibo: en la tira ancha une la pregunta con sus estrellas. */}
-                      <span aria-hidden="true" className="hidden min-w-4 flex-1 translate-y-1 border-b border-dotted border-slate-600 @md:block" />
-                      <Estrellas
-                        valor={cal.estrellas}
-                        onElegir={elegirEstrellas}
-                        onRepetir={repetirEstrella}
-                        etiquetadaPor={idPregunta}
-                        invitar={conDestello && cal.estrellas === 0}
-                      />
-                    </>
+                    <Estrellas
+                      valor={cal.estrellas}
+                      onElegir={elegirEstrellas}
+                      onRepetir={repetirEstrella}
+                      etiquetadaPor={idPregunta}
+                      invitar={conDestello && cal.estrellas === 0}
+                      alPrevisualizar={setPrevia}
+                    />
                   )}
                 </AparecerSuave>
               </div>
