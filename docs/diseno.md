@@ -13,8 +13,9 @@ Tiene modo noche, que se prende con el interruptor de la barra (ver abajo).
   en pantallas públicas (salvo el recibo oficial). Hay dos clases de tokens:
   - Por función, que son los que usan las pantallas y cambian de noche:
     `fondo`, `papel`, `tinta`, `tinta-suave`, `principal`, `principal-hover`,
-    `sobre-principal`, `escenario`, `escenario-luz`, `sobre-escenario`, `linea`,
-    `borde-pildora`, `borde-hover`, `hoja`, `hoja-hover`.
+    `sobre-principal`, `escenario`, `escenario-luz`, `escenario-luz-dos` (la
+    luz lila, sólo de noche), `sobre-escenario`, `linea`, `borde-pildora`,
+    `borde-hover`, `hoja`, `hoja-hover`.
   - De la marca, que no cambian nunca: `menta`, `menta-luz`, `bosque`,
     `bosque-hover`, `bosque-suave`, `musgo`. Sólo donde el color es ése y no
     otro (el botón de la calificación; las letras del isotipo).
@@ -34,9 +35,15 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
   de día. Sin nada elegido el sitio se ve de día: no sigue al modo oscuro del
   teléfono. La elección queda guardada en el navegador (`lib/tema.js`).
 - De noche el `<html>` lleva `data-tema="noche"` y los tokens por función toman
-  sus valores de noche: fondo verde casi negro, tarjetas un tono más claro,
-  texto en la menta más clara y lo principal en menta con el texto en bosque
-  (el espejo de los botones de día). Ninguna pantalla pregunta por el tema.
+  sus valores de noche: grafito, grises neutros sin tinte. Fondo casi negro,
+  tarjetas un tono más claro, texto casi blanco, y lo principal en menta con
+  el texto en bosque (el espejo de los botones de día): la menta queda sólo en
+  lo que se toca. Ninguna pantalla pregunta por el tema.
+- El escenario de la portada, de noche, lleva dos luces: la de siempre, en
+  menta, y una lila quieta abajo a la izquierda (`escenario-luz-dos`, que de
+  día no se ve). Lo eligió el dueño el 30/11/2026 entre la noche verde de antes
+  y tres en grises: "me hace ruido todo verde". No sumes otro color de noche
+  sin preguntarle.
 - Una pantalla nueva sale bien de noche sola si usa los tokens por función. Lo
   que se rompe son los colores de la marca (`text-bosque`, `bg-menta`) y los
   escritos en hexadecimal: no cambian nunca, así que de noche quedan como de
@@ -71,7 +78,7 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
   rótulo), las estrellas y la flecha de la calificación, el ícono de descarga
   de /acuerdos, el del menú del celular (con 4 links o más) y la torta del
   recibo.
-- Degradés (salvo la luz del escenario), vidrio esmerilado, fondos semitransparentes.
+- Degradés (salvo las luces del escenario), vidrio esmerilado, fondos semitransparentes.
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
 - Grupos por sector y buscador en la portada: es una sola grilla alfabética

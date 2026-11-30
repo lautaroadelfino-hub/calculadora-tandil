@@ -71,7 +71,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const MARCA = ["menta", "menta-luz", "bosque", "bosque-hover", "bosque-suave", "musgo"];
 const POR_FUNCION = [
   "fondo", "papel", "tinta", "tinta-suave", "principal", "principal-hover", "sobre-principal",
-  "escenario", "escenario-luz", "sobre-escenario", "linea", "borde-pildora", "borde-hover", "hoja", "hoja-hover",
+  "escenario", "escenario-luz", "escenario-luz-dos", "sobre-escenario", "linea", "borde-pildora", "borde-hover", "hoja", "hoja-hover",
 ];
 const SOMBRAS = ["tarjeta", "tarjeta-compacta", "tarjeta-arriba", "buscador"];
 
@@ -151,6 +151,23 @@ describe("se lee: los contrastes, de día y de noche (WCAG)", () => {
       expect(contraste(color("--color-principal", mapa), conLuz)).toBeGreaterThanOrEqual(3);
     });
   }
+
+  it("de noche, lo escrito sobre el escenario se lee también donde pega la luz lila", () => {
+    // La segunda luz: escenario-luz-dos al 35 % en su centro, sólo de noche (components/Portada.jsx, 30/11/2026).
+    const mapa = { ...dia, ...noche };
+    const conLuz = mezclar(color("--color-escenario-luz-dos", mapa), color("--color-escenario", mapa), 0.35);
+    expect(contraste(color("--color-tinta", mapa), conLuz)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(color("--color-sobre-escenario", mapa), conLuz)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(color("--color-principal", mapa), conLuz)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("de noche los grises son grafito: sin el tinte verde de antes", () => {
+    // El dueño pidió grises (30/11/2026): fondo, tarjetas y escenario casi sin color (los tres canales a menos de 12 entre sí).
+    for (const nombre of ["fondo", "papel", "escenario", "linea", "hoja", "tinta", "tinta-suave"]) {
+      const [r, g, b] = canales(noche[`--color-${nombre}`]);
+      expect(Math.max(r, g, b) - Math.min(r, g, b), nombre).toBeLessThan(12);
+    }
+  });
 
   it("el isotipo y el dibujo del interruptor: menta sobre bosque de día, bosque sobre menta de noche", () => {
     expect(contraste(dia["--color-menta"], dia["--color-principal"])).toBeGreaterThanOrEqual(4.5);
@@ -256,7 +273,7 @@ describe("las pantallas que todavía usan la paleta de Tailwind", () => {
     // Si falla: agregá el tono al bloque de noche de app/globals.css con su
     // espejo de la misma paleta (50 con 950, 100 con 900, 200 con 800, 300 con
     // 700, 400 con 600; el 500 queda). Los valores están en
-    // node_modules/tailwindcss/theme.css. Los grises (slate, gray) van a la rampa verdosa.
+    // node_modules/tailwindcss/theme.css. Los grises (slate, gray) van a la rampa gris.
     expect(sinColorDeNoche).toEqual([]);
   });
 

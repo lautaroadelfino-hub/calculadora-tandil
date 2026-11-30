@@ -68,6 +68,9 @@
   --color-sobre-principal: #FFFFFF;
   --color-escenario: #9FE8B0;
   --color-escenario-luz: #E2FDE8;
+  /* La segunda luz del escenario es sólo de noche (lila; components/Portada.jsx
+     la esconde de día). De día vale lo mismo que la primera. */
+  --color-escenario-luz-dos: #E2FDE8;
   --color-sobre-escenario: #1D5A46;
   --color-linea: #E3EFE7;
   --color-borde-pildora: #CFE6D7;
@@ -114,11 +117,17 @@
 /* ===== Los colores de noche =====
    Sólo de pantalla, y sólo si el <html> lleva data-tema="noche".
 
-   1. Los colores por función, con sus valores de noche. El fondo es un verde
-      casi negro y las tarjetas, un tono más claro; el texto es la menta más
-      clara de la marca; lo principal (el botón lleno, la píldora activa, el
-      foco) pasa a ser la menta, con el texto en bosque: el isotipo y los
-      botones quedan en espejo de los de día.
+   1. Los colores por función, con sus valores de noche: grafito, grises
+      neutros sin tinte. El fondo es casi negro y las tarjetas, un tono más
+      claro; el texto, casi blanco. La menta queda sólo en lo principal (el
+      botón lleno, la píldora activa, el foco), con el texto en bosque: el
+      isotipo y los botones quedan en espejo de los de día. En la portada el
+      escenario gris lleva dos luces: la de siempre, en menta, y una lila
+      (`escenario-luz-dos`, que sólo se ve de noche).
+      QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la noche era verde (fondo verde casi
+      negro, tarjetas verdes, texto menta). Al verla el dueño dijo "me hace
+      ruido todo verde como muy fuerte" y pidió grises con algo de color;
+      entre tres variantes eligió ésta, "grafito con luz de color".
    2. Las sombras: sobre un fondo oscuro una sombra no se ve, así que las
       tarjetas se separan con un filo de 1 px.
    3. Las paletas de Tailwind que todavía usan las pantallas sin la piel nueva
@@ -129,7 +138,7 @@
       y su texto oscuro, el claro, así que cada color sigue diciendo lo mismo
       (índigo empleador, celeste no remunerativo, rosa descuentos y errores,
       ámbar avisos). Los grises (slate, gray) no se espejan: van a una rampa
-      verdosa que comparte valores con los colores por función. El blanco pasa
+      gris que comparte valores con los colores por función. El blanco pasa
       a ser el papel de noche. Si una pantalla usa un tono que no está acá,
       test/modoNoche.test.js lo dice: se agrega con su espejo (los valores
       están en node_modules/tailwindcss/theme.css).
@@ -138,21 +147,22 @@
   :root[data-tema="noche"] {
     color-scheme: dark;
 
-    --color-fondo: #07130E;
-    --color-papel: #0F231B;
-    --color-tinta: #E6F8EA;
-    --color-tinta-suave: #9FBFAE;
+    --color-fondo: #0E0F11;
+    --color-papel: #17181B;
+    --color-tinta: #ECEDEF;
+    --color-tinta-suave: #A7ABB2;
     --color-principal: #9FE8B0;
     --color-principal-hover: #B8F0C4;
     --color-sobre-principal: #0B3D2E;
-    --color-escenario: #0E3B2C;
-    --color-escenario-luz: #1A5E45;
-    --color-sobre-escenario: #A8DABB;
-    --color-linea: #1E3A2F;
-    --color-borde-pildora: #2B5444;
-    --color-borde-hover: #4B8369;
-    --color-hoja: #17372A;
-    --color-hoja-hover: #1A3F30;
+    --color-escenario: #1F2226;
+    --color-escenario-luz: #2E5A47;
+    --color-escenario-luz-dos: #AAA0FF;
+    --color-sobre-escenario: #C6CBD2;
+    --color-linea: #282A2F;
+    --color-borde-pildora: #3A3D43;
+    --color-borde-hover: #686D75;
+    --color-hoja: #24262A;
+    --color-hoja-hover: #2A2C31;
 
     --sombra-tarjeta: 0 0 0 1px var(--color-linea), 0 22px 44px -22px rgba(0, 0, 0, .6);
     --sombra-tarjeta-compacta: 0 18px 36px -22px rgba(0, 0, 0, .55);
@@ -160,8 +170,8 @@
     --sombra-buscador: 0 0 0 1px var(--color-borde-pildora), 0 14px 28px -18px rgba(0, 0, 0, .7);
 
     --color-white: var(--color-papel);
-    --color-slate-50: #13291F; --color-slate-100: #183227; --color-slate-200: var(--color-linea); --color-slate-300: var(--color-borde-pildora); --color-slate-400: #6E9383; --color-slate-500: #86AA99; --color-slate-600: var(--color-tinta-suave); --color-slate-700: #B9D5C7; --color-slate-800: #D0E8DB; --color-slate-900: var(--color-tinta);
-    --color-gray-50: #13291F; --color-gray-100: #183227; --color-gray-300: var(--color-borde-pildora); --color-gray-700: #B9D5C7; --color-gray-800: #D0E8DB; --color-gray-900: var(--color-tinta);
+    --color-slate-50: #16171A; --color-slate-100: #1C1E21; --color-slate-200: var(--color-linea); --color-slate-300: var(--color-borde-pildora); --color-slate-400: #7D828A; --color-slate-500: #8E939B; --color-slate-600: var(--color-tinta-suave); --color-slate-700: #C3C7CD; --color-slate-800: #DADDE1; --color-slate-900: var(--color-tinta);
+    --color-gray-50: #16171A; --color-gray-100: #1C1E21; --color-gray-300: var(--color-borde-pildora); --color-gray-700: #C3C7CD; --color-gray-800: #DADDE1; --color-gray-900: var(--color-tinta);
     --color-red-50: #460809; --color-red-100: #82181A; --color-red-700: #FFA3A4;
     --color-orange-200: #9F2D00; --color-orange-400: #EC5600; --color-orange-700: #FFB970;
     --color-amber-50: #461901; --color-amber-200: #953D00; --color-amber-300: #B55200; --color-amber-400: #DA7700; --color-amber-600: #FABC00; --color-amber-700: #FFD237; --color-amber-800: #FEE685; --color-amber-900: #FEF3C6;
@@ -194,6 +204,7 @@
     --color-sobre-principal: #FFFFFF;
     --color-escenario: #9FE8B0;
     --color-escenario-luz: #E2FDE8;
+    --color-escenario-luz-dos: #E2FDE8;
     --color-sobre-escenario: #1D5A46;
     --color-linea: #E3EFE7;
     --color-borde-pildora: #CFE6D7;
@@ -227,7 +238,8 @@ body {
      una lista de fuentes del sistema que le ganaba a cualquier otra. */
   color: var(--color-tinta);
   /* El fondo de TODAS las páginas vive acá, y es liso: blanco de día
-     (28/11/2026) y un verde casi negro de noche (29/11/2026).
+     (28/11/2026) y casi negro de noche (29/11/2026; gris grafito desde el
+     30/11/2026, antes verde).
      Antes era un degradé gris; y antes de eso la portada y la calculadora
      pintaban el suyo adentro del margen del layout, y en los 16 a 32 px del
      borde se veía este fondo, distinto: una franja clara a lo largo del

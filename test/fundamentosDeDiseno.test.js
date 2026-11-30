@@ -143,10 +143,12 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     expect(fuente).not.toMatch(/bg-gradient|bg-linear/);
   });
 
-  it("el único degradé de la portada es la luz del escenario", () => {
+  it("los únicos degradés de la portada son las luces del escenario: la de siempre y la lila, sólo de noche", () => {
     const portada = sinComentarios(leer("components/Portada.jsx"));
-    expect(portada.match(/bg-radial/g)).toHaveLength(1);
+    expect(portada.match(/bg-radial/g)).toHaveLength(2);
     expect(portada).toMatch(/bg-radial-\[closest-side\] from-escenario-luz\/95 to-escenario-luz\/0/);
+    // La segunda (30/11/2026) no se ve de día: el escenario de día queda como lo eligió el dueño.
+    expect(portada).toMatch(/"[^"]*\bhidden\b[^"]*bg-radial-\[closest-side\] from-escenario-luz-dos\/35 to-escenario-luz-dos\/0[^"]*\bnoche:block\b[^"]*"/);
   });
 
   it.each(["components/Header.jsx", "components/Portada.jsx"])("%s no recorta texto: nada de truncate ni line-clamp", (ruta) => {

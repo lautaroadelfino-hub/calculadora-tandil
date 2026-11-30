@@ -5,6 +5,12 @@
 // navegador no trae el SDK de Firebase (antes la grilla aparecía casi dos
 // segundos después que la página).
 //
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la noche pasó del verde al grafito (lo
+// eligió el dueño: "me hace ruido todo verde"). De noche el escenario gris
+// lleva dos luces: la de siempre, que de noche es menta y se mueve, y una
+// lila fija abajo a la izquierda (`escenario-luz-dos`). La lila es sólo de
+// noche (`hidden noche:block`): de día el escenario queda como estaba.
+//
 // QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): modo noche. La portada no pregunta por
 // el tema: sus colores se nombran por su función (`papel`, `tinta`,
 // `principal`, `escenario`; app/globals.css) y son ésos los que cambian de
@@ -249,6 +255,9 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
           className="pointer-events-none relative col-start-1 row-start-1 row-end-4 overflow-hidden rounded-[clamp(20px,2.4vw,32px)] bg-escenario"
         >
           <div className="absolute -top-[45%] -right-[12%] h-[120%] w-[70%] bg-radial-[closest-side] from-escenario-luz/95 to-escenario-luz/0 motion-safe:animate-deriva" />
+          {/* La segunda luz, lila y quieta, con su centro en la esquina de
+              abajo a la izquierda. Sólo de noche. */}
+          <div className="absolute -bottom-[70%] -left-[55%] hidden h-[140%] w-[110%] bg-radial-[closest-side] from-escenario-luz-dos/35 to-escenario-luz-dos/0 noche:block" />
         </div>
 
         <Header variante="escenario" />
