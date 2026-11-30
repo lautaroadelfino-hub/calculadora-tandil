@@ -105,6 +105,27 @@ describe("lo que eligió la persona queda en su navegador", () => {
     guardarTema("dia");
     expect(temaElegido()).toBe("dia");
   });
+
+  it("si el navegador lee pero no deja guardar (almacenamiento lleno), lo elegido vale igual mientras la página está abierta", () => {
+    const guardar = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("almacenamiento lleno");
+    });
+    guardarTema("noche");
+    expect(window.localStorage.getItem(CLAVE_DEL_TEMA)).toBeNull();
+    expect(temaElegido()).toBe("noche");
+    // Cuando vuelve a poder guardar, manda lo guardado.
+    guardar.mockRestore();
+    guardarTema("dia");
+    expect(window.localStorage.getItem(CLAVE_DEL_TEMA)).toBe("dia");
+    expect(temaElegido()).toBe("dia");
+  });
+
+  it("si se borran los datos del sitio, vuelve a ser de día: lo guardado es lo que manda", () => {
+    guardarTema("noche");
+    expect(temaElegido()).toBe("noche");
+    window.localStorage.clear();
+    expect(temaElegido()).toBe("dia");
+  });
 });
 
 describe("aplicar el tema", () => {
@@ -489,6 +510,10 @@ describe("el interruptor, en la barra de arriba", () => {
       for (const link of within(screen.getByRole("navigation", { name: "Principal" })).getAllByRole("link")) {
         expect(clases(link).some((c) => c.startsWith("min-[344px]:")), pagina).toBe(false);
       }
+      // El nombre también: sin interruptor entra desde 520 px, no desde 600.
+      const nombre = screen.getByRole("link", { name: "LiquidAR, inicio" }).querySelector("span:not([aria-hidden])");
+      expect(clases(nombre), pagina).toEqual(expect.arrayContaining(["hidden", "min-[520px]:inline"]));
+      expect(clases(nombre), pagina).not.toContain("min-[600px]:inline");
       cleanup();
     }
     ruta.actual = "/login";
@@ -585,12 +610,20 @@ describe("el marco cuida el tema al cambiar de página", () => {
       window.dispatchEvent(new StorageEvent("storage", { key: "liquidar:sesion", newValue: "1" }));
     });
     expect(tema()).toBe("noche");
+  });
 
-    // `key: null` es "se borró todo lo guardado del sitio": se vuelve a leer.
+  it("si se borran los datos del sitio, la pestaña vuelve a verse de día aunque la noche la haya prendido ella", () => {
+    render(pagina("/acuerdos"));
+    fireEvent.click(interruptor());
+    expect(tema()).toBe("noche");
+
+    // Borrar todo lo guardado del sitio les llega a las otras pestañas con `key: null`.
+    window.localStorage.clear();
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: null }));
     });
     expect(raiz().hasAttribute("data-tema")).toBe(false);
+    expect(interruptor().getAttribute("aria-checked")).toBe("false");
   });
 
   it("al volver con \"atrás\" a una página que el navegador tenía guardada, se pone al día", () => {

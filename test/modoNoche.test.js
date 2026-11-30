@@ -201,8 +201,15 @@ const PROPIEDADES = "bg|text|border|border-[trblxyse]|ring|ring-offset|from|to|v
 const CON_TONO = new RegExp(`(?<![\\w-])(?:[a-z0-9\\[\\]&>:*.="'()/-]+:)*(?:${PROPIEDADES})-(${PALETAS.join("|")})-(\\d{2,3})(?!\\d)`, "g");
 const BLANCO = new RegExp(`(?<![\\w-])(?:[a-z0-9\\[\\]&>:*.="'()/-]+:)*(?:${PROPIEDADES})-white(?![\\w-])`);
 
+// Un tono también se puede usar por su variable, adentro de una clase con
+// corchetes: `shadow-[1px_0_0_0_var(--color-slate-200)]`.
+const TONO_EN_VARIABLE = new RegExp(`var\\(--color-(${PALETAS.join("|")})-(\\d{2,3})\\)`, "g");
+
 /** Los tonos de Tailwind ("amber-300") que usa un archivo. */
-const tonosDe = (ruta) => [...new Set([...leer(ruta).matchAll(CON_TONO)].map((m) => `${m[1]}-${m[2]}`))];
+const tonosDe = (ruta) => {
+  const fuente = leer(ruta);
+  return [...new Set([...fuente.matchAll(CON_TONO), ...fuente.matchAll(TONO_EN_VARIABLE)].map((m) => `${m[1]}-${m[2]}`))];
+};
 
 /** Los archivos del sitio público: todo menos el panel de administración, que no tiene modo noche. */
 function archivosPublicos() {
@@ -228,7 +235,20 @@ describe("las pantallas que todavía usan la paleta de Tailwind", () => {
     expect(usados.size).toBeGreaterThan(40);
     expect(usados.get("slate-900")).toContain("components/calculadora/ReciboOficial.jsx");
     expect(usados.get("amber-400")).toContain("components/calculadora/calificacion/piezas.jsx");
+    expect(usados.get("slate-200")).toContain("components/EscalaDeAcuerdo.jsx");
     expect([...usados.values()].flat().some((ruta) => ruta.includes("admin/"))).toBe(false);
+  });
+
+  it("ninguna clase lleva un color escrito en hexadecimal: de noche quedaría igual que de día", () => {
+    // Pasó con la raya de las tablas de escalas (`shadow-[1px_0_0_0_#e2e8f0]`)
+    // y con el subrayado de /novedades: de noche seguían con el color de día.
+    // Se escribe con la variable del tono, `var(--color-slate-200)`, que de
+    // noche toma su espejo (revisión del 29/11/2026).
+    const HEX_EN_UNA_CLASE = /\[[^\]\s"'`]*#[0-9a-f]{3,8}(?![0-9a-z])[^\]\s"'`]*\]/gi;
+    expect("shadow-[1px_0_0_0_#e2e8f0]".match(HEX_EN_UNA_CLASE)).toHaveLength(1);
+    expect('stroke="#ffffff" href="#contenido"'.match(HEX_EN_UNA_CLASE)).toBeNull();
+    const fijos = archivosPublicos().flatMap((ruta) => [...sinComentarios(leer(ruta)).matchAll(HEX_EN_UNA_CLASE)].map((m) => `${ruta}: ${m[0]}`));
+    expect(fijos).toEqual([]);
   });
 
   it("cada tono que usa una pantalla pública tiene su color de noche", () => {
@@ -362,7 +382,8 @@ describe("el guion que evita el fogonazo blanco", () => {
 
   it("va en el <head>, antes del <body>, tal cual lo arma lib/tema.js", () => {
     const cabeza = /<head>([\s\S]*?)<\/head>/.exec(layout)?.[1] ?? "";
-    expect(cabeza).toMatch(/<script dangerouslySetInnerHTML=\{\{ __html: GUION_DEL_TEMA \}\} \/>/);
+    // data-cfasync="false": Rocket Loader de Cloudflare, si se prende, no lo demora.
+    expect(cabeza).toMatch(/<script data-cfasync="false" dangerouslySetInnerHTML=\{\{ __html: GUION_DEL_TEMA \}\} \/>/);
     expect(layout.indexOf("<head>")).toBeLessThan(layout.indexOf("<body"));
     expect(layout).toMatch(/import \{[^}]*GUION_DEL_TEMA[^}]*\} from "\.\.\/lib\/tema";/);
     expect(GUION_DEL_TEMA.length).toBeLessThan(500);

@@ -85,11 +85,14 @@ export const viewport = {
 // suppressHydrationWarning (es lo que indica la guía de Next,
 // "preventing flash before hydration"). El guion va con dangerouslySetInnerHTML
 // porque es texto nuestro, fijo, sin nada que venga de afuera.
+// Lleva data-cfasync="false" (30/11/2026): si alguna vez se prende Rocket
+// Loader en Cloudflare, que demora los guiones hasta después de cargar la
+// página, a éste lo deja correr en su lugar. Demorado, vuelve el fogonazo.
 export default function RootLayout({ children }) {
   return (
     <html lang="es" className={figtree.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: GUION_DEL_TEMA }} />
+        <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: GUION_DEL_TEMA }} />
       </head>
       <body className="font-sans antialiased min-h-screen overflow-x-hidden">
         {/* Primera parada del tabulador: saltar la barra e ir al contenido. */}

@@ -64,7 +64,7 @@ export default async function PaginaNovedades() {
         </div>
         {secciones.length ? (
           <nav aria-label="Novedades por convenio" className="mt-4 flex flex-wrap gap-x-7 border-y border-slate-200 text-sm font-semibold">
-            <span aria-current="page" className="py-3 text-slate-900 shadow-[inset_0_-2px_0_#059669]">
+            <span aria-current="page" className="py-3 text-slate-900 shadow-[inset_0_-2px_0_var(--color-emerald-600)]">
               Todas
             </span>
             {secciones.map((c) => (

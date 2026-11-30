@@ -10,7 +10,8 @@
 //   tres links se achican apenas (a 390 px de pantalla, la letra pasa de 15 a
 //   14 px). Por debajo de 344 px no entra de ninguna manera y ahí la barra no
 //   lo muestra: queda el de la portada. El nombre "LiquidAR" aparece desde
-//   600 px (antes, desde 520).
+//   600 px (antes, desde 520; en el panel de administración, que no lleva
+//   interruptor, sigue desde 520).
 // - En la portada del celular va en el primer renglón, a la derecha de la
 //   marca, y los links quedan en el segundo, como estaban. Desde 640 px va
 //   todo en un renglón.
@@ -85,6 +86,9 @@ const RENGLON_DEL_MENU = "flex h-11 items-center whitespace-nowrap rounded-full 
 
 const NOMBRE = "whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em]";
 const NOMBRE_DESDE_600 = "hidden whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em] min-[600px]:inline";
+// Sin interruptor (el panel de administración) el nombre entra desde 520 px,
+// como antes del modo noche (revisión del 29/11/2026).
+const NOMBRE_DESDE_520 = "hidden whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em] min-[520px]:inline";
 
 // Dónde va cada cosa, según la variante y si los links van en fila o en menú.
 // - Escenario con los links en fila: en el celular la marca y el interruptor
@@ -139,8 +143,10 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
   }, [open]);
 
   // En la barra pegada, con los links en fila, la marca es sólo el isotipo: el
-  // nombre vuelve cuando hay lugar (desde 600 px de pantalla).
+  // nombre vuelve cuando hay lugar (desde 600 px de pantalla; en el panel de
+  // administración, que no lleva interruptor, desde 520).
   const nombreSiempre = enEscenario || conMenu;
+  const claseDelNombre = nombreSiempre ? NOMBRE : conInterruptor ? NOMBRE_DESDE_600 : NOMBRE_DESDE_520;
   const marca = (
     <Link
       href="/"
@@ -153,7 +159,7 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
       >
         AR
       </span>
-      <span className={nombreSiempre ? NOMBRE : NOMBRE_DESDE_600}>LiquidAR</span>
+      <span className={claseDelNombre}>LiquidAR</span>
     </Link>
   );
 

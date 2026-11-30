@@ -110,12 +110,12 @@ function tamaño() {
     : "?";
   return [...new Set([...deTarjetas, deGrilla, deMarco])].join("+");
 }
-/** Cualquier cosa en la que se pueda escribir: la portada no tiene ninguna. */
 // Los dibujos de la página. El único que hay es el del interruptor del modo
 // noche (el sol y la luna, en la barra): es su rótulo, no un adorno, y lo
-// prueba test/ui/interruptorDeNoche.test.jsx.
+// prueba test/ui/modoNoche.test.jsx.
 const dibujos = (contenedor) =>
   [...contenedor.querySelectorAll("img, svg, picture, canvas")].filter((d) => !d.closest('[role="switch"]'));
+/** Cualquier cosa en la que se pueda escribir: la portada no tiene ninguna. */
 const camposParaEscribir = () => [...screen.queryAllByRole("searchbox"), ...screen.queryAllByRole("textbox"), ...screen.queryAllByRole("combobox")];
 const estado = () => document.querySelector("[aria-live='polite']").textContent;
 

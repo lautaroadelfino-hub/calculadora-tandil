@@ -37,14 +37,23 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
   sus valores de noche: fondo verde casi negro, tarjetas un tono más claro,
   texto en la menta más clara y lo principal en menta con el texto en bosque
   (el espejo de los botones de día). Ninguna pantalla pregunta por el tema.
-- Una pantalla nueva sale bien de noche sola si usa los tokens por función. Si
-  escribe `bg-white`, `text-bosque` o cualquier color fijo, de noche se rompe:
-  `test/modoNoche.test.js` lo marca en las pantallas con la piel nueva.
+- Una pantalla nueva sale bien de noche sola si usa los tokens por función. Lo
+  que se rompe son los colores de la marca (`text-bosque`, `bg-menta`) y los
+  escritos en hexadecimal: no cambian nunca, así que de noche quedan como de
+  día. El blanco y la paleta de Tailwind no se rompen (de noche el blanco es el
+  papel y cada tono toma su espejo), pero en una pantalla con la piel nueva
+  tampoco van: se usa el token (`bg-papel`).
+- `test/modoNoche.test.js` busca colores de la marca sólo en los archivos de su
+  lista `CON_COLORES_POR_FUNCION`: cada pantalla que recibe la piel nueva se
+  agrega ahí, y también a `REDISEÑADAS` en `test/fundamentosDeDiseno.test.js`.
+  Un color en hexadecimal adentro de una clase (`shadow-[1px_0_0_0_#e2e8f0]`)
+  lo marca en todo el sitio público: se escribe con la variable del tono
+  (`var(--color-slate-200)`).
 - Las sombras no se ven sobre lo oscuro: de noche `shadow-tarjeta` es un filo
   de 1 px. No hay que hacer nada, sale del token.
 - `noche:` delante de una clase la aplica sólo de noche. Es para lo poco que no
   se resuelve cambiando un color (las letras del isotipo, la perilla del
-  interruptor).
+  interruptor, la franja oscura de arriba del recibo).
 - Las pantallas que todavía no tienen la piel nueva y los colores con
   significado usan la paleta de Tailwind: de noche cada tono vale su espejo de
   la misma paleta (50 con 950, 100 con 900, y así), definido una sola vez en
@@ -57,9 +66,11 @@ Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagar
   Cambiar un color de noche es correr ese test.
 
 ## Lo que no va
-- Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. El único
-  dibujo del sitio es el sol y la luna del interruptor del modo noche: es su
-  rótulo, no un adorno.
+- Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
+  que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
+  rótulo), las estrellas y la flecha de la calificación, el ícono de descarga
+  de /acuerdos, el del menú del celular (con 4 links o más) y la torta del
+  recibo.
 - Degradés (salvo la luz del escenario), vidrio esmerilado, fondos semitransparentes.
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
