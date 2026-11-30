@@ -30,9 +30,20 @@ const raiz = dirname(fileURLToPath(import.meta.url));
 // entero no carga ("No such built-in module: node:"). Para leer un archivo
 // como texto: `import x from "../../archivo?raw"` (con .css no anda) o un test
 // en Node. Pasó el 26/11/2026; se reproduce con NODE_ENV=production npx vitest run.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): dos publicaciones se frenaron porque un
+// test de interfaz se pasó de tiempo en las máquinas de Cloudflare, más lentas
+// (ver test/configurar.js). Cada test tiene ahora 20 s en vez de 5, y en el
+// build de Cloudflare (que define CF_PAGES) un test que falla se reintenta
+// dos veces antes de frenar la publicación: un error de verdad falla las tres
+// veces. En la máquina y en GitHub no se reintenta, así que un test que empieza
+// a fallar de a ratos se ve ahí.
 export default defineConfig({
   test: {
     env: { NODE_ENV: "test" },
+    setupFiles: ["./test/configurar.js"],
+    testTimeout: 20000,
+    retry: process.env.CF_PAGES ? 2 : 0,
   },
   resolve: {
     alias: {
