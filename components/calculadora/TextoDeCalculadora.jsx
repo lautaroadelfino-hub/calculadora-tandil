@@ -4,6 +4,9 @@
 // Las preguntas van en <details> cerrados: el texto está en el HTML igual,
 // que es lo que lee Google, y no estorba a quien viene a calcular. No se
 // imprime.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la piel del rediseño (Fase 4): tarjeta
+// de 24 px de radio y colores por su función, que de noche cambian solos.
 import Link from "next/link";
 import { fechaCorta } from "@/lib/fechas";
 
@@ -15,14 +18,17 @@ import { fechaCorta } from "@/lib/fechas";
 export default function TextoDeCalculadora({ convenio, convenioId, parrafo, preguntas }) {
   const ua = parrafo.ultimoAcuerdo;
   return (
-    <section aria-labelledby="que-calcula" className="mt-8 rounded-2xl border border-slate-200 bg-white/80 p-5 sm:p-6 print:hidden">
-      <h2 id="que-calcula" className="text-lg font-bold text-slate-900">Qué calcula</h2>
-      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-700">
+    <section aria-labelledby="que-calcula" className="mt-8 rounded-tarjeta border border-linea bg-papel p-[22px] sm:p-7 print:hidden">
+      <h2 id="que-calcula" className="text-[20px] font-semibold text-tinta">Qué calcula</h2>
+      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-tinta-suave">
         {parrafo.texto}
         {ua ? (
           <>
             {" "}Último acuerdo cargado:{" "}
-            <Link href={`/acuerdos/${encodeURIComponent(convenioId)}/${ua.slug}`} className="font-medium text-emerald-700 hover:underline">
+            <Link
+              href={`/acuerdos/${encodeURIComponent(convenioId)}/${ua.slug}`}
+              className="rounded-[4px] font-semibold text-tinta underline decoration-borde-hover underline-offset-4 hover:decoration-tinta focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal"
+            >
               {ua.titulo}
             </Link>{" "}
             ({fechaCorta(ua.fecha)}).
@@ -32,15 +38,15 @@ export default function TextoDeCalculadora({ convenio, convenioId, parrafo, preg
 
       {preguntas.length ? (
         <>
-          <h2 className="mt-6 text-lg font-bold text-slate-900">Preguntas frecuentes sobre el sueldo de {convenio.nombre}</h2>
-          <div className="mt-2 divide-y divide-slate-100 border-t border-slate-100">
+          <h2 className="mt-7 text-[20px] font-semibold text-tinta">Preguntas frecuentes sobre el sueldo de {convenio.nombre}</h2>
+          <div className="mt-2 divide-y divide-linea border-t border-linea">
             {preguntas.map((p) => (
-              <details key={p.id} className="group py-3">
-                <summary className="cursor-pointer list-none text-[15px] font-semibold text-slate-900 marker:content-none [&::-webkit-details-marker]:hidden">
-                  <span className="mr-2 inline-block text-emerald-600 transition-transform group-open:rotate-90" aria-hidden="true">›</span>
+              <details key={p.id} className="group py-1.5">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-[10px] text-[15px] font-semibold text-tinta marker:content-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal [&::-webkit-details-marker]:hidden">
+                  <span className="mr-2 inline-block text-tinta-suave transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true">›</span>
                   {p.pregunta}
                 </summary>
-                <p className="mt-2 pl-5 text-sm leading-relaxed text-slate-700">{p.respuesta}</p>
+                <p className="mb-2 mt-1 pl-5 text-[15px] leading-relaxed text-tinta-suave">{p.respuesta}</p>
               </details>
             ))}
           </div>

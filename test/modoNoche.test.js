@@ -389,6 +389,10 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
     "app/novedades/[convenioId]/page.jsx",
     "components/ListaNovedades.jsx",
     "components/EncabezadoNovedades.jsx",
+    "app/calcular/[convenioId]/page.jsx",
+    "components/calculadora/CalculadoraConvenio.jsx",
+    "components/calculadora/TextoDeCalculadora.jsx",
+    "components/EncabezadoConvenio.jsx",
   ];
   const DE_MARCA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|decoration|placeholder|divide)-(?:white|black|bosque|bosque-hover|bosque-suave|menta|menta-luz|musgo)(?![\w-])/g;
 

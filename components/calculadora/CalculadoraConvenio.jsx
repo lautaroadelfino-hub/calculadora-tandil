@@ -8,6 +8,16 @@
 // tres segundos mientras el SDK de Firebase abría el canal). Lo que haga falta
 // después, por ejemplo la escala de otro mes, se pide por REST con
 // lib/firestoreRest.js y se guarda para no pedirlo dos veces.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la piel del rediseño "Portada D" (Fase 4
+// del plan, docs/diseno.md). Cambian los colores (los nombrados por su
+// función, que de noche cambian solos), las formas (tarjetas de 24 px de
+// radio, botones y chips en píldora, campos de 48 px) y los títulos de cada
+// parte, que dejan de ir en mayúsculas chiquitas. No cambian la estructura,
+// los textos ni lo que hace. Los colores con significado quedan: índigo para
+// lo del empleador, ámbar para los avisos y rosa para los errores. El recibo
+// oficial (ReciboOficial.jsx) no se toca. Se fue el emoji de "Tu recibo va a
+// aparecer acá", y un campo con error ahora se ve rosa también sin el foco.
 
 import { useEffect, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
@@ -31,6 +41,28 @@ const pct = (fraccion) =>
 
 /** 36.5 -> "36,5" */
 const num = (n) => Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+
+// La piel. Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
+/** Un campo o un desplegable, sin borde ni fondo: esos van en BIEN o en MAL. */
+const CAMPO =
+  "min-h-12 rounded-[14px] border-[1.5px] px-3.5 text-[16px] text-tinta outline-none transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2";
+const CAMPO_BIEN = "border-borde-pildora bg-papel hover:border-borde-hover focus-visible:outline-principal";
+const CAMPO_MAL = "border-rose-400 bg-rose-50 focus-visible:outline-rose-400";
+/** La tarjeta del formulario y la del recibo. */
+const TARJETA = "rounded-tarjeta border border-linea bg-papel shadow-tarjeta-compacta";
+/** Las partes plegables o agrupadas de adentro (opciones, Ganancias, cómo se hizo la cuenta). */
+const PARTE = "rounded-[18px] border border-linea";
+/** El título de cada parte del formulario. */
+const TITULO_DE_PARTE = "text-[17px] font-semibold text-tinta";
+/** El texto de una etiqueta y el de una aclaración chica. */
+const ETIQUETA = "text-[15px] text-tinta";
+const ACLARACION = "text-[13px] text-tinta-suave";
+/** Un aviso en ámbar (los avisos del sitio). */
+const AVISO = "rounded-[14px] border border-amber-300 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-800";
+/** Las acciones de abajo del recibo: píldoras con borde. */
+const ACCION =
+  "inline-flex min-h-10 items-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 text-[14px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
 
 /**
  * @param encabezado  el encabezado armado en el servidor (título con palabras
@@ -308,8 +340,13 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     }
   };
 
-  const inputBase =
-    "border border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-400 transition-colors";
+  // Los campos, con la piel del rediseño (Fase 4, 30/11/2026): 48 px de alto,
+  // radio 14, borde de 1,5 px y foco con el contorno del color principal. La
+  // letra va a 16 px: con menos, el iPhone agranda la página al tocar un campo.
+  // El borde y el fondo van aparte del resto (BIEN o MAL) y nunca juntos: con
+  // los dos, el gris le ganaba al rosa por el orden de la hoja de estilos y un
+  // campo con error sólo se veía rosa mientras tenía el foco.
+  const inputBase = `${CAMPO} ${CAMPO_BIEN}`;
 
   // Las líneas del recibo; el formato oficial las dibuja ReciboOficial.
   const lineas = resultadoLiquidacion?.detalle || [];
@@ -358,10 +395,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   const supuestos = (convenio.inputs_requeridos || [])
     .filter((i) => i.tipo === "boolean" && (i.origen === "adicional" || i.origen === "por_unidad") && entradasUsadas?.[i.id])
     .map((i) => i.label.replace(/[¿?]/g, "").trim());
-  const claseCampo = (id, extra = "") =>
-    `${inputBase} ${extra} ${errores[id] ? "border-rose-400 bg-rose-50 focus:border-rose-500 focus:ring-rose-100" : ""}`;
+  const claseCampo = (id, extra = "") => `${CAMPO} ${errores[id] ? CAMPO_MAL : CAMPO_BIEN} ${extra}`;
   const mensajeError = (id) =>
-    errores[id] ? <span id={`${id}-error`} className="text-[11px] text-rose-700 mt-1">{errores[id]}</span> : null;
+    errores[id] ? <span id={`${id}-error`} className="mt-1.5 text-[13px] text-rose-700">{errores[id]}</span> : null;
   // Un campo numérico es un campo de texto con teclado decimal: acepta "36,5"
   // y "36.5", y no deja que el navegador frene el envío sin explicar por qué.
   const campoNumero = (id, extra = "w-full") => (
@@ -381,17 +417,17 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
   return (
     <div className="min-h-[100dvh]">
-      {/* El layout ya pone 16 px de margen por lado en el celular: acá no se
-          duplica. En escritorio el tope sube a 1280 px y en monitores grandes
-          a 1600: antes, con 1152 px, un monitor de 1920 usaba el 57 % del
-          ancho y uno de 2560 el 43 %. */}
-      <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto px-0 sm:px-6 py-6 sm:py-8 mb-16">
+      {/* El layout ya pone el margen de cada lado: acá no se duplica. El
+          ancho es el del contenido de la barra de arriba (1536 px), así la
+          calculadora empieza donde la marca y termina donde el último link
+          (30/11/2026; antes, 1280 px en el medio y un margen propio). */}
+      <div className="mx-auto w-full max-w-[1536px] mb-16">
 
         {/* ENCABEZADO DEL CONVENIO */}
         {encabezado || (
           <header className="mb-6 print:hidden">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{convenio.nombre}</h1>
-            <p className="text-sm text-slate-500 mt-1">CCT {convenio.cct}</p>
+            <h1 className="text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.025em] text-tinta">{convenio.nombre}</h1>
+            <p className="mt-1 text-[15px] text-tinta-suave">CCT {convenio.cct}</p>
           </header>
         )}
 
@@ -401,10 +437,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-6 items-start">
 
           {/* PANEL IZQUIERDO: Formulario */}
-          <form ref={formRef} onSubmit={simularLiquidacion} noValidate className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-clip print:hidden">
+          <form ref={formRef} onSubmit={simularLiquidacion} noValidate className={`${TARJETA} overflow-clip print:hidden`}>
 
-            <div className="bg-emerald-50/60 border-b border-emerald-100 px-5 py-4">
-              <label htmlFor="periodo" className="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1.5">
+            <div className="border-b border-linea bg-hoja px-5 py-4">
+              <label htmlFor="periodo" className="mb-2 block text-[15px] font-semibold text-tinta">
                 Período a liquidar
               </label>
               <select
@@ -420,13 +456,13 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
               {mensajeError("periodo")}
             </div>
 
-            <div className="p-5 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Datos del puesto</h2>
+            <div className="p-5 space-y-5">
+              <h2 className={TITULO_DE_PARTE}>Datos del puesto</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(convenio.inputs_requeridos || []).map((input) => (
                   <div key={input.id} className={`flex flex-col ${input.tipo === "select" ? "sm:col-span-2" : ""}`}>
-                    <label htmlFor={input.id} className="text-sm font-medium text-slate-700 mb-1.5">{input.label}</label>
+                    <label htmlFor={input.id} className={`${ETIQUETA} mb-1.5 font-medium`}>{input.label}</label>
 
                     {/* Las opciones van en el orden en que las cargó el convenio (el
                         de la planilla), no alfabético: "de cuarta" antes que "de
@@ -437,18 +473,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                           {input.opciones.map(op => <option key={op} value={op}>{op}</option>)}
                         </select>
                         {String(valoresUsuario[input.id] || "").length > 28 && (
-                          <span className="sm:hidden text-[11px] text-slate-500 mt-1">Elegida: {valoresUsuario[input.id]}</span>
+                          <span className={`${ACLARACION} mt-1.5 sm:hidden`}>Elegida: {valoresUsuario[input.id]}</span>
                         )}
                         {input.id === "zona" && (
-                          <span className="text-[11px] text-slate-500 mt-1">Según la localidad del establecimiento.</span>
+                          <span className={`${ACLARACION} mt-1.5`}>Según la localidad del establecimiento.</span>
                         )}
                       </>
                     )}
                     {input.tipo === "number" && campoNumero(input.id)}
                     {input.tipo === "boolean" && (
-                      <span className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 hover:border-emerald-300 transition-colors">
-                        <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-4 w-4 accent-emerald-600 cursor-pointer" />
-                        <label htmlFor={input.id} className="text-sm text-slate-700 cursor-pointer">Sí, aplicar</label>
+                      <span className="flex min-h-12 items-center gap-2.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none">
+                        <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-[18px] w-[18px] cursor-pointer accent-principal" />
+                        <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
                       </span>
                     )}
                     {mensajeError(input.id)}
@@ -457,42 +493,42 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
               </div>
 
               {/* OPCIONES DE SIMULACIÓN */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Opciones de simulación</h2>
+              <div className={`${PARTE} p-4 space-y-3`}>
+                <h2 className={TITULO_DE_PARTE}>Opciones de simulación</h2>
 
-                <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <label className={`${ETIQUETA} flex min-h-11 cursor-pointer items-center gap-2.5`}>
                   <input
                     type="checkbox"
                     name="incluir_sac"
                     checked={valoresUsuario.incluir_sac ?? false}
                     onChange={handleChange}
-                    className="h-4 w-4 accent-emerald-600"
+                    className="h-[18px] w-[18px] accent-principal"
                   />
                   <span>Incluir SAC (medio aguinaldo)</span>
                 </label>
 
                 <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="dias_vacaciones" className="text-sm text-slate-700 pt-2">Días de vacaciones</label>
+                  <label htmlFor="dias_vacaciones" className={`${ETIQUETA} pt-3`}>Días de vacaciones</label>
                   <div className="flex flex-col items-end">{campoNumero("dias_vacaciones", "w-24 text-center")}{mensajeError("dias_vacaciones")}</div>
                 </div>
 
               </div>
 
               {/* LO QUE PAGA EL EMPLEADOR (art. 140 inc. j) LCT) */}
-              <details open={empleadorAbierto} onToggle={(e) => setEmpleadorAbierto(e.currentTarget.open)} className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
-                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-indigo-700">Lo que paga el empleador</h2>
-                  <span className="text-[11px] text-indigo-700">{empleadorAbierto ? "Ocultar" : "Ver"}</span>
+              <details open={empleadorAbierto} onToggle={(e) => setEmpleadorAbierto(e.currentTarget.open)} className="rounded-[18px] border border-indigo-200 bg-indigo-50 p-4 space-y-3">
+                <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] [&::-webkit-details-marker]:hidden ${FOCO}`}>
+                  <h2 className="text-[17px] font-semibold text-indigo-700">Lo que paga el empleador</h2>
+                  <span className="text-[14px] font-semibold text-indigo-700">{empleadorAbierto ? "Ocultar" : "Ver"}</span>
                 </summary>
 
                 {tablaContribuciones === null && (
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-2">
+                  <p className={AVISO}>
                     Sin tabla de contribuciones para {nombreDePeriodo(periodoSeleccionado)}: el recibo sale sin la sección del empleador.
                   </p>
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="regimen_contribuciones" className="text-sm text-slate-700">Régimen de contribuciones</label>
+                  <label htmlFor="regimen_contribuciones" className={ETIQUETA}>Régimen de contribuciones</label>
                   <select
                     id="regimen_contribuciones"
                     name="regimen_contribuciones"
@@ -510,9 +546,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 </div>
 
                 <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="art_alicuota" className="text-sm text-slate-700">
+                  <label htmlFor="art_alicuota" className={ETIQUETA}>
                     Alícuota de ART
-                    <span className="block text-[11px] text-slate-500">
+                    <span className={`block ${ACLARACION}`}>
                       En %.{artTipicaDelConvenio != null ? ` Típica de la actividad: ${pct(artTipicaDelConvenio)}.` : ""}
                     </span>
                   </label>
@@ -520,23 +556,23 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 </div>
 
                 <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="art_suma_fija" className="text-sm text-slate-700">
+                  <label htmlFor="art_suma_fija" className={ETIQUETA}>
                     Cuota fija de la ART
-                    <span className="block text-[11px] text-slate-500">Por trabajador y por mes.</span>
+                    <span className={`block ${ACLARACION}`}>Por trabajador y por mes.</span>
                   </label>
                   <div className="flex flex-col items-end">{campoNumero("art_suma_fija", "w-24 text-center")}{mensajeError("art_suma_fija")}</div>
                 </div>
               </details>
 
               {/* SITUACIÓN FAMILIAR (afecta el Impuesto a las Ganancias) */}
-              <details open={familiaAbierta} onToggle={(e) => setFamiliaAbierta(e.currentTarget.open)} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">Ganancias</h2>
-                  <span className="text-[11px] text-slate-500">{familiaAbierta ? "Ocultar" : "Ver"}</span>
+              <details open={familiaAbierta} onToggle={(e) => setFamiliaAbierta(e.currentTarget.open)} className={`${PARTE} p-4 space-y-3`}>
+                <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] [&::-webkit-details-marker]:hidden ${FOCO}`}>
+                  <h2 className={TITULO_DE_PARTE}>Ganancias</h2>
+                  <span className="text-[14px] font-semibold text-tinta-suave">{familiaAbierta ? "Ocultar" : "Ver"}</span>
                 </summary>
 
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="ganancias_sac" className="text-sm text-slate-700">SAC</label>
+                  <label htmlFor="ganancias_sac" className={ETIQUETA}>SAC</label>
                   <select
                     id="ganancias_sac"
                     name="ganancias_sac"
@@ -549,30 +585,30 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   </select>
                 </div>
 
-                <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <label className={`${ETIQUETA} flex min-h-11 cursor-pointer items-center gap-2.5`}>
                   <input
                     type="checkbox"
                     name="conyuge"
                     checked={valoresUsuario.conyuge ?? false}
                     onChange={handleChange}
-                    className="h-4 w-4 accent-emerald-600"
+                    className="h-[18px] w-[18px] accent-principal"
                   />
                   Cónyuge / conviviente a cargo
                 </label>
                 <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="hijos" className="text-sm text-slate-700 pt-2">Hijos a cargo</label>
+                  <label htmlFor="hijos" className={`${ETIQUETA} pt-3`}>Hijos a cargo</label>
                   <div className="flex flex-col items-end">{campoNumero("hijos", "w-24 text-center")}{mensajeError("hijos")}</div>
                 </div>
                 {/* El motor ya deducía los hijos con discapacidad (valen el doble en
                     Ganancias), pero la pantalla nunca los pedía: siempre valían 0. */}
                 <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="hijos_incapacitados" className="text-sm text-slate-700">Hijos con discapacidad</label>
+                  <label htmlFor="hijos_incapacitados" className={`${ETIQUETA} pt-3`}>Hijos con discapacidad</label>
                   <div className="flex flex-col items-end">{campoNumero("hijos_incapacitados", "w-24 text-center")}{mensajeError("hijos_incapacitados")}</div>
                 </div>
               </details>
 
               {(hayErrores || errorCalculo) && (
-                <div role="alert" className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2.5 text-sm text-rose-800">
+                <div role="alert" className="rounded-[18px] border border-rose-300 bg-rose-50 px-4 py-3 text-[15px] text-rose-800">
                   {errorCalculo ? (
                     <>
                       <p>{errorCalculo}</p>
@@ -581,7 +617,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                       <button
                         type="button"
                         onClick={() => setShowReport(true)}
-                        className="mt-1.5 text-[12px] font-semibold text-rose-900 underline underline-offset-2 hover:text-rose-950"
+                        className="mt-1.5 text-[14px] font-semibold text-rose-900 underline underline-offset-2 hover:text-rose-950"
                       >
                         Reportar error / sugerencia
                       </button>
@@ -589,7 +625,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   ) : (
                     <>
                       <p className="font-semibold">Revisá estos datos antes de calcular:</p>
-                      <ul className="list-disc pl-4 mt-1 space-y-0.5 text-[13px]">
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[14px]">
                         {Object.entries(errores).map(([id, mensaje]) => (
                           <li key={id}>
                             <button type="button" onClick={() => enfocarCampo(id)} className="font-medium underline underline-offset-2">
@@ -606,8 +642,13 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
               {/* En el celular el botón queda pegado abajo mientras se completa el
                   formulario: antes había que bajar tres pantallas para encontrarlo. */}
-              <div data-flotante="" className="sticky bottom-2 sm:static z-10 -mx-1 px-1 py-1 sm:m-0 sm:p-0 rounded-xl bg-white/90 backdrop-blur">
-                <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all text-base">
+              {/* Pegado, lleva un fondo liso del color de la tarjeta (sin vidrio
+                  esmerilado: docs/diseno.md) para que no se lea lo de atrás. */}
+              <div data-flotante="" className="sticky bottom-2 sm:static z-10 -mx-1 rounded-full bg-papel p-1 sm:m-0 sm:p-0">
+                <button
+                  type="submit"
+                  className={`flex h-[52px] w-full items-center justify-center rounded-full bg-principal px-4 text-[16px] font-bold text-sobre-principal transition-[background-color,scale] duration-[180ms] hover:bg-principal-hover active:scale-[.98] motion-reduce:transition-none ${FOCO}`}
+                >
                   Calcular liquidación
                 </button>
               </div>
@@ -628,16 +669,16 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
               data-recibo=""
               className="min-w-0 scroll-mt-[calc(var(--h-header)+0.75rem)] lg:sticky lg:top-[calc(var(--h-header)+1rem)] print:static"
             >
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print:shadow-none print:border-0">
+            <div className={`${TARJETA} overflow-hidden print:rounded-none print:border-0 print:shadow-none`}>
 
-              {/* De noche los grises se dan vuelta y esta franja oscura quedaba
-                  como un bloque claro, lo más brillante de la pantalla: ahí va
-                  un tono apenas más claro que la tarjeta, con la letra clara
-                  (las clases `noche:`, 29/11/2026). */}
-              <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 print:hidden noche:bg-slate-100 noche:text-slate-900">
+              {/* El encabezado del recibo: con la piel nueva es una banda del
+                  tono de las hojas, como la del período en el formulario. Era
+                  una franja casi negra (de noche, dada vuelta, con las clases
+                  `noche:`): con los colores por función ya no hace falta. */}
+              <div className="flex items-center justify-between gap-3 border-b border-linea bg-hoja px-5 py-4 print:hidden">
                 <div>
-                  <h2 ref={tituloReciboRef} tabIndex={-1} className="font-bold outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded">Simulación de recibo</h2>
-                  <p className="text-xs text-slate-300 mt-0.5 noche:text-slate-600">{convenio.nombre} · {periodoUsadoNombre}</p>
+                  <h2 ref={tituloReciboRef} tabIndex={-1} className="rounded-[6px] text-[17px] font-semibold text-tinta outline-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal">Simulación de recibo</h2>
+                  <p className="mt-0.5 text-[14px] text-tinta-suave">{convenio.nombre} · {periodoUsadoNombre}</p>
                   <p role="status" aria-live="polite" className="sr-only">
                     Recibo calculado para {periodoUsadoNombre}. Neto a cobrar {money(resultadoLiquidacion.totales.neto)}.
                   </p>
@@ -649,12 +690,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   marca, y se leía como si correspondiera a lo que decían los
                   campos: el error más fácil de cometer en toda la pantalla. */}
               {desactualizado && (
-                <div role="status" className="bg-amber-50 border-b border-amber-300 px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-sm text-amber-900">
+                <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-5 py-3 text-[15px] text-amber-900">
                   <span><b>Cambiaste datos.</b> Este recibo es de los datos anteriores.</span>
+                  {/* El aviso es ámbar; la acción, del color principal como todas. En
+                      ámbar con letra blanca no llegaba al contraste (3,2 a 1). */}
                   <button
                     type="button"
                     onClick={() => formRef.current?.requestSubmit()}
-                    className="rounded-lg bg-amber-600 text-white px-3 py-1.5 text-sm font-semibold hover:bg-amber-700"
+                    className={`inline-flex min-h-10 items-center rounded-full bg-principal px-4 text-[14px] font-semibold text-sobre-principal transition-[background-color] duration-[180ms] hover:bg-principal-hover motion-reduce:transition-none ${FOCO}`}
                   >
                     Recalcular
                   </button>
@@ -676,20 +719,20 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     se cortaba. El importe del neto crece recién cuando entra. */}
                 <div data-resumen="" className="@container print:hidden">
                 <div className="grid grid-cols-1 @lg:grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-emerald-600 text-white px-4 py-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-100">Neto a cobrar</div>
+                  <div className="rounded-[18px] bg-principal px-4 py-3.5 text-sobre-principal">
+                    <div className="text-[14px] font-semibold">Neto a cobrar</div>
                     <div className="text-xl @2xl:text-2xl font-black tabular-nums leading-tight">{money(resultadoLiquidacion.totales.neto)}</div>
                   </div>
-                  <div className="rounded-xl bg-slate-100 border border-slate-200 px-4 py-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Bruto + no remunerativo</div>
-                    <div className="text-lg font-bold tabular-nums text-slate-800 leading-tight">
+                  <div className="rounded-[18px] bg-hoja px-4 py-3.5">
+                    <div className="text-[14px] font-semibold text-tinta-suave">Bruto + no remunerativo</div>
+                    <div className="text-lg font-bold tabular-nums text-tinta leading-tight">
                       {money(resultadoLiquidacion.totales.bruto + resultadoLiquidacion.totales.noRemunerativo)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-3">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Costo laboral total</div>
+                  <div className="rounded-[18px] bg-indigo-50 px-4 py-3.5">
+                    <div className="text-[14px] font-semibold text-indigo-700">Costo laboral total</div>
                     <div className="text-lg font-bold tabular-nums text-indigo-900 leading-tight">{empleador ? money(empleador.costoLaboral) : "—"}</div>
-                    {!empleador && <div className="text-[11px] text-indigo-700">Sin tabla de contribuciones.</div>}
+                    {!empleador && <div className="text-[13px] text-indigo-700">Sin tabla de contribuciones.</div>}
                   </div>
                 </div>
                 </div>
@@ -706,7 +749,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     qué, o que no se calculó. El silencio dejaba al contador
                     sin saber cuál de las tres. */}
                 {resultadoLiquidacion.ganancias && !resultadoLiquidacion.ganancias.aplica && (
-                  <p className="text-[11px] text-slate-500 print:hidden">
+                  <p className={`${ACLARACION} print:hidden`}>
                     Impuesto a las Ganancias:{" "}
                     {resultadoLiquidacion.ganancias.motivo
                       ? `no se calculó (${resultadoLiquidacion.ganancias.motivo.toLowerCase()}).`
@@ -714,27 +757,27 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   </p>
                 )}
                 {!resultadoLiquidacion.ganancias && (
-                  <p className="text-[11px] text-slate-500 print:hidden">Impuesto a las Ganancias: no se calculó porque no hay tabla cargada para este período.</p>
+                  <p className={`${ACLARACION} print:hidden`}>Impuesto a las Ganancias: no se calculó porque no hay tabla cargada para este período.</p>
                 )}
                 {empleador?.detraccion && (
-                  <p className="text-[11px] text-slate-500 print:hidden">Detracción Ley 27.541: {money(empleador.detraccion.prorrateada)}.</p>
+                  <p className={`${ACLARACION} print:hidden`}>Detracción Ley 27.541: {money(empleador.detraccion.prorrateada)}.</p>
                 )}
                 {empleador && empleador.periodoTabla && empleador.periodoTabla !== metodo.periodo && (
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-2 print:hidden">
+                  <p className={`${AVISO} print:hidden`}>
                     <b>Ojo:</b> no hay tabla de contribuciones de {nombreDePeriodo(metodo.periodo)}. Se usó la de{" "}
                     {nombreDePeriodo(empleador.periodoTabla)}, que puede tener otras bases o alícuotas.
                   </p>
                 )}
 
                 {resultadoLiquidacion.ganancias?.aplica && (
-                  <p className="text-[11px] text-amber-700">
+                  <p className="text-[13px] text-amber-700">
                     El Impuesto a las Ganancias es una <b>estimación mensual</b>.
                   </p>
                 )}
 
                 {resultadoLiquidacion.ganancias?.aplica &&
                   gananciasDeOtroSemestre && (
-                    <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-2">
+                    <p className={AVISO}>
                       <b>Ojo:</b> no hay tablas de Ganancias de {nombreDePeriodo(periodoUsado)}. Se usaron las de{" "}
                       {nombreDePeriodo(periodoGanancias)}, de otro semestre.
                     </p>
@@ -745,7 +788,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 {resultadoLiquidacion.avisos?.length > 0 && (
                   <div className="space-y-1 print:hidden">
                     {resultadoLiquidacion.avisos.map((aviso, i) => (
-                      <p key={i} className="text-[11px] text-slate-700 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2">
+                      <p key={i} className="rounded-[14px] bg-hoja px-3 py-2.5 text-[13px] text-tinta">
                         {aviso}
                       </p>
                     ))}
@@ -756,9 +799,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     (24/9/2026): la información queda para quien la busca, sin
                     ocupar media pantalla debajo del recibo. */}
                 {metodo && (
-                  <details className="rounded-xl border border-slate-200 p-3 text-[12px] text-slate-600 print:hidden">
-                    <summary className="cursor-pointer font-semibold text-slate-700">Cómo se hizo esta cuenta</summary>
-                    <ul className="mt-2 text-[11px] text-slate-600 space-y-0.5 list-disc pl-4">
+                  <details className={`${PARTE} px-4 py-2 text-[14px] text-tinta-suave print:hidden`}>
+                    <summary className={`flex min-h-11 cursor-pointer items-center rounded-[10px] font-semibold text-tinta ${FOCO}`}>Cómo se hizo esta cuenta</summary>
+                    <ul className="mt-1 mb-2 list-disc space-y-1 pl-4 text-[13px] text-tinta-suave">
                       <li>
                         Jornada completa del convenio: {metodo.jornadaCompletaSemanal} hs semanales
                         {metodo.laDeclaraElConvenio ? " (la declara el convenio)" : " (valor por defecto)"}; el puesto: {num(metodo.jornadaDelPuesto)} hs.
@@ -814,9 +857,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 )}
 
                 {/* Glosario corto: las palabras que las personas dijeron no entender. */}
-                <details className="rounded-xl border border-slate-200 p-3 text-[12px] text-slate-600 print:hidden">
-                  <summary className="cursor-pointer font-semibold text-slate-700">Qué quiere decir cada cosa</summary>
-                  <dl className="mt-2 space-y-1.5">
+                <details className={`${PARTE} px-4 py-2 text-[14px] text-tinta-suave print:hidden`}>
+                  <summary className={`flex min-h-11 cursor-pointer items-center rounded-[10px] font-semibold text-tinta ${FOCO}`}>Qué quiere decir cada cosa</summary>
+                  <dl className="mt-1 mb-2 space-y-1.5">
                     <div><dt className="inline font-semibold">Remunerativo:</dt> <dd className="inline">lo que paga aportes (jubilación, PAMI, obra social) y cuenta para el aguinaldo, las vacaciones y una indemnización.</dd></div>
                     <div><dt className="inline font-semibold">No remunerativo:</dt> <dd className="inline">sumas que el convenio paga aparte y no pagan jubilación ni PAMI. Las &quot;con incidencia&quot; sí pagan obra social y sindicales; las &quot;sin incidencia&quot; (comida, viáticos) no pagan nada y van derecho al neto.</dd></div>
                     <div><dt className="inline font-semibold">SAC:</dt> <dd className="inline">el aguinaldo. Medio sueldo del mes, en junio y en diciembre.</dd></div>
@@ -826,26 +869,21 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   </dl>
                 </details>
 
-                <p className="text-[11px] text-slate-500 print:text-[9px]">
+                <p className={`${ACLARACION} print:text-[9px]`}>
                   Simulación orientativa. No reemplaza el recibo oficial del empleador.
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
-                  <button type="button" onClick={copiarLink} className="text-[12px] font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-900">
+                <div className="flex flex-wrap items-center gap-2 print:hidden">
+                  <button type="button" onClick={copiarLink} className={`${ACCION} ${FOCO}`}>
                     Copiar link
                   </button>
-                  <button type="button" onClick={() => window.print()} className="text-[12px] font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-900">
+                  <button type="button" onClick={() => window.print()} className={`${ACCION} ${FOCO}`}>
                     Imprimir o guardar en PDF
                   </button>
-                  <button
-                    ref={reportBtnRef}
-                    type="button"
-                    onClick={() => setShowReport(true)}
-                    className="text-[12px] font-medium text-slate-600 underline underline-offset-2 hover:text-slate-900"
-                  >
+                  <button ref={reportBtnRef} type="button" onClick={() => setShowReport(true)} className={`${ACCION} ${FOCO}`}>
                     Reportar error / sugerencia
                   </button>
                 </div>
-                {copiado && <p role="status" className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 [overflow-wrap:anywhere] print:hidden">{copiado}</p>}
+                {copiado && <p role="status" className="rounded-[14px] bg-hoja px-3 py-2.5 text-[13px] text-tinta [overflow-wrap:anywhere] print:hidden">{copiado}</p>}
               </div>
             </div>
 
@@ -869,9 +907,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
             />
             </div>
           ) : (
-            <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white/60 p-10 text-center lg:sticky lg:top-[calc(var(--h-header)+1rem)]">
-              <div className="text-4xl mb-3">🧾</div>
-              <h2 className="font-semibold text-slate-700">Tu recibo va a aparecer acá</h2>
+            <div className="rounded-tarjeta border-2 border-dashed border-borde-pildora p-10 text-center lg:sticky lg:top-[calc(var(--h-header)+1rem)]">
+              <h2 className="text-[17px] font-semibold text-tinta-suave">Tu recibo va a aparecer acá</h2>
             </div>
           )}
 
