@@ -35,8 +35,10 @@ const LINK = "font-medium text-emerald-700 underline decoration-emerald-300 unde
  */
 function Planilla({ titulo, descripcion, encabezado, columnas, grupos, formato, periodoEnCurso }) {
   // La raya vertical sólo hace falta cuando la tabla puede deslizarse: separa
-  // la categoría fija de los importes que pasan por debajo.
-  const fija = columnas.length > 3 ? " shadow-[1px_0_0_0_#e2e8f0]" : "";
+  // la categoría fija de los importes que pasan por debajo. Es del color de
+  // los bordes (slate-200) y lo toma de su variable: escrito en hexadecimal,
+  // de noche quedaba una raya clara sobre la tabla oscura (30/11/2026).
+  const fija = columnas.length > 3 ? " shadow-[1px_0_0_0_var(--color-slate-200)]" : "";
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {/* El título va adentro del recuadro: así dos tablas lado a lado empiezan a la misma altura. */}

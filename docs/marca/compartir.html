@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>compartir</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=block">
+<style>
+  /* La imagen que sale al compartir un link de liquidar.ar: 1200 x 630.
+     Mismo contenido que la anterior, con la piel de la "Portada D": el
+     escenario verde menta con su luz, texto en bosque, chips en píldora. */
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #0B3D2E;
+         font-family: Figtree, ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  .escenario { position: absolute; inset: 20px; border-radius: 40px; background: #9FE8B0; overflow: hidden; }
+  .luz { position: absolute; top: -45%; right: -12%; width: 70%; height: 120%;
+         background: radial-gradient(closest-side, rgba(226, 253, 232, .95), rgba(226, 253, 232, 0)); }
+  .contenido { position: absolute; inset: 20px; padding: 62px 76px 0; box-sizing: border-box; }
+  .marca { display: flex; align-items: center; gap: 20px; }
+  .isotipo { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 21px;
+             background: #0B3D2E; color: #9FE8B0; font-size: 32px; font-weight: 800; letter-spacing: .02em; }
+  .nombre { font-size: 50px; font-weight: 800; letter-spacing: -.02em; }
+  h1 { margin: 44px 0 0; max-width: 16em; font-size: 62px; line-height: 1.04; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+  p { margin: 22px 0 0; max-width: 31em; font-size: 29px; line-height: 1.3; color: #1D5A46; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .chips span { padding: 12px 22px; border-radius: 999px; background: #fff; font-size: 25px; font-weight: 700;
+                box-shadow: 0 1px 2px rgba(11, 61, 46, .08), 0 14px 28px -18px rgba(11, 61, 46, .45); }
+  .sitio { position: absolute; right: 76px; bottom: 50px; font-size: 27px; font-weight: 600; color: #1D5A46; }
+</style>
+</head>
+<body>
+  <div class="escenario"><div class="luz"></div></div>
+  <div class="contenido">
+    <div class="marca"><span class="isotipo">AR</span><span class="nombre">LiquidAR</span></div>
+    <h1>Calculadora de sueldo por convenio colectivo</h1>
+    <p>Recibo, aguinaldo, costo del empleador y las escalas y acuerdos de cada sindicato</p>
+    <div class="chips"><span>Camioneros · CCT 40/89</span><span>Comercio · CCT 130/75</span><span>Gastronómicos · CCT 389/04</span></div>
+    <div class="sitio">liquidar.ar</div>
+  </div>
+</body>
+</html>

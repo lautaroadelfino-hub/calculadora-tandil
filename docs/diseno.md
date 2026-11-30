@@ -1,0 +1,115 @@
+# Diseño de LiquidAR
+
+Reglas de diseño del sitio público. Si vas a tocar una pantalla, leé esto primero.
+Lo decidió el dueño el 27 y 28/11/2026; lo que no esté acá, preguntalo.
+
+## Qué es
+Un escenario verde menta redondeado, tarjetas blancas que se salen por abajo,
+todo en píldoras, un solo color de marca. Limpio y amable, con movimiento corto.
+Tiene modo noche, que se prende con el interruptor de la barra (ver abajo).
+
+## Fundamentos
+- Colores: los tokens de `app/globals.css`. Nunca clases `slate-` ni `emerald-`
+  en pantallas públicas (salvo el recibo oficial). Hay dos clases de tokens:
+  - Por función, que son los que usan las pantallas y cambian de noche:
+    `fondo`, `papel`, `tinta`, `tinta-suave`, `principal`, `principal-hover`,
+    `sobre-principal`, `escenario`, `escenario-luz`, `escenario-luz-dos` (la
+    luz lila, sólo de noche), `sobre-escenario`, `linea`, `borde-pildora`,
+    `borde-hover`, `hoja`, `hoja-hover`.
+  - De la marca, que no cambian nunca: `menta`, `menta-luz`, `bosque`,
+    `bosque-hover`, `bosque-suave`, `musgo`. Sólo donde el color es ése y no
+    otro (el botón de la calificación; las letras del isotipo).
+- Tipografía: Figtree. Títulos en 600, nombres y botones en 700. Importes y
+  fechas siempre con `tabular-nums`.
+- Formas: tarjetas de 24 px de radio (22 en compactas), botones y chips en
+  píldora, sombras en dos capas teñidas de verde (`shadow-tarjeta` y sus
+  hermanas).
+- Movimiento: `cubic-bezier(.2,.8,.2,1)`; las tarjetas suben 6 px con el mouse;
+  las entradas se animan solo con `transform`; con animaciones reducidas, nada.
+- Foco: contorno de 3 px del color principal (bosque de día, menta de noche).
+
+## Modo noche
+Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagarlo.
+- El interruptor (`components/InterruptorDeNoche.jsx`) va al final de la barra,
+  en todas las páginas menos en el panel de administración, que se ve siempre
+  de día. Sin nada elegido el sitio se ve de día: no sigue al modo oscuro del
+  teléfono. La elección queda guardada en el navegador (`lib/tema.js`).
+- De noche el `<html>` lleva `data-tema="noche"` y los tokens por función toman
+  sus valores de noche: grafito, grises neutros sin tinte. Fondo casi negro,
+  tarjetas un tono más claro, texto casi blanco, y lo principal en menta con
+  el texto en bosque (el espejo de los botones de día): la menta queda sólo en
+  lo que se toca. Ninguna pantalla pregunta por el tema.
+- El escenario de la portada, de noche, lleva dos luces: la de siempre, en
+  menta, y una lila quieta abajo a la izquierda (`escenario-luz-dos`, que de
+  día no se ve). Lo eligió el dueño el 30/11/2026 entre la noche verde de antes
+  y tres en grises: "me hace ruido todo verde". No sumes otro color de noche
+  sin preguntarle.
+- Una pantalla nueva sale bien de noche sola si usa los tokens por función. Lo
+  que se rompe son los colores de la marca (`text-bosque`, `bg-menta`) y los
+  escritos en hexadecimal: no cambian nunca, así que de noche quedan como de
+  día. El blanco y la paleta de Tailwind no se rompen (de noche el blanco es el
+  papel y cada tono toma su espejo), pero en una pantalla con la piel nueva
+  tampoco van: se usa el token (`bg-papel`).
+- `test/modoNoche.test.js` busca colores de la marca sólo en los archivos de su
+  lista `CON_COLORES_POR_FUNCION`: cada pantalla que recibe la piel nueva se
+  agrega ahí, y también a `REDISEÑADAS` en `test/fundamentosDeDiseno.test.js`.
+  Un color en hexadecimal adentro de una clase (`shadow-[1px_0_0_0_#e2e8f0]`)
+  lo marca en todo el sitio público: se escribe con la variable del tono
+  (`var(--color-slate-200)`).
+- Las sombras no se ven sobre lo oscuro: de noche `shadow-tarjeta` es un filo
+  de 1 px. No hay que hacer nada, sale del token.
+- `noche:` delante de una clase la aplica sólo de noche. Es para lo poco que no
+  se resuelve cambiando un color (las letras del isotipo, la perilla del
+  interruptor, la franja oscura de arriba del recibo).
+- Las pantallas que todavía no tienen la piel nueva y los colores con
+  significado usan la paleta de Tailwind: de noche cada tono vale su espejo de
+  la misma paleta (50 con 950, 100 con 900, y así), definido una sola vez en
+  `app/globals.css`. Si agregás un tono nuevo, el test te pide su color de noche.
+- El recibo en pantalla también se ve de noche; impreso sale siempre con los
+  colores de día (todo lo de noche es `@media screen`).
+- El botón "¿Te sirvió este cálculo?" es siempre bosque. Lleva `data-de-dia`,
+  que deja adentro los colores de día.
+- Contrastes: los de día y los de noche se miden en `test/modoNoche.test.js`.
+  Cambiar un color de noche es correr ese test.
+
+## Novedades
+Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
+`components/EncabezadoNovedades.jsx`).
+- Tarjetas iguales, compactas, a todo el ancho de la barra de arriba (hasta
+  1600 px): la grilla pone tantas columnas de 300 px como entren. Nada de
+  columnas angostas en el medio ("no aprovecha todo el espacio de la
+  pantalla").
+- Arriba, el título y una píldora por convenio, con "Todas" primero. Van
+  también en la página de cada convenio, con la suya marcada: desde ahí se
+  vuelve a todas con un toque.
+- El enlace de cada novedad es un botón que dice adónde lleva ("Ver la
+  escala", "Ver el acuerdo"); el título no es un link. A un índice no se
+  enlaza: no hay botón.
+- Sólo se marcan los avisos, en ámbar.
+
+## Lo que no va
+- Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
+  que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
+  rótulo), las estrellas y la flecha de la calificación, el ícono de descarga
+  de /acuerdos, el del menú del celular (con 4 links o más) y la torta del
+  recibo.
+- Degradés (salvo las luces del escenario), vidrio esmerilado, fondos semitransparentes.
+- Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
+- Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
+- Grupos por sector y buscador en la portada: es una sola grilla alfabética
+  que muestra todos los convenios siempre (el buscador lo sacó el dueño el
+  29/11/2026).
+- Texto nuevo que el dueño no pidió.
+
+## Lo que no se toca
+- El recibo oficial (`ReciboOficial.jsx`): es el modelo del Anexo III. La
+  única excepción, autorizada por el dueño el 30/11/2026: el borde de las
+  porciones de la torta toma el color del papel (`stroke-white`), así de
+  noche no queda un contorno blanco.
+- Los colores con significado de la calculadora: índigo (empleador), celeste
+  (no remunerativo), rosa (descuentos y errores), ámbar (avisos). De noche son
+  los mismos colores, en su tono para fondo oscuro.
+
+## Cómo verificar
+Capturas a 1440 y 390 px, de día y de noche, con el mouse encima y navegando
+con Tab, antes de dar algo por terminado.

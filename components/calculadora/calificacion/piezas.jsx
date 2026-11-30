@@ -1,51 +1,52 @@
 "use client";
 // components/calculadora/calificacion/piezas.jsx
-// Las piezas de la tira "¿Te sirvió este cálculo?" (CalificarExperiencia.jsx):
+// Las piezas del botón "¿Te sirvió este cálculo?" (CalificarExperiencia.jsx):
 // el cuadradito de LiquidAR, las estrellas, las opciones para tocar, la caja
 // del comentario con su pregunta a medida, el pie con el avance, el plegado y
 // los avisos. Lo que hacen (guardar, corregir, reintentar) viene de
 // useCalificacion.js.
 //
-// LOS COLORES. La tira va en la tinta del recibo (slate-900, la misma de la
-// franja "Simulación de recibo"), así que todo lo de adentro es claro sobre
-// oscuro: el texto en slate-50, lo secundario en slate-300, las estrellas en
-// amber-400, la opción elegida invertida (papel: slate-50 con letra
-// slate-900), los botones en emerald-400 con letra slate-950, los bordes de
-// las opciones y de la caja en slate-500 y los errores en rose-300. Todos
-// pasan el contraste que piden el texto (4,5:1) y los controles (3:1) sobre
-// slate-900; con slate-600 en los bordes no llegaba. El verde queda sólo
-// para avanzar: con las opciones elegidas también en verde, competían con
-// "Seguir".
+// LOS COLORES. El botón va en verde bosque, como el botón principal del sitio
+// (docs/diseno.md), así que todo lo de adentro es claro sobre oscuro: el
+// texto en blanco, lo secundario en borde-pildora, las estrellas en amber-400,
+// la opción elegida invertida (blanca con letra bosque), "Seguir" y "Enviar"
+// en menta con letra bosque, los bordes de las opciones y de la caja en
+// borde-hover y los errores en rose-300. Todos pasan el contraste que piden el
+// texto (4,5:1) y los controles (3:1) sobre bosque. El menta queda sólo para
+// avanzar: con las opciones elegidas también en menta, competían con "Seguir".
+// Hasta el 29/11/2026 era una tira en la tinta del recibo (slate-900) con los
+// botones en emerald.
 //
-// LO ANCHO Y LO ANGOSTO. La tira mide lo que la columna del recibo: unos 330
-// px en el celular y de 500 a 900 en la compu. Lo que cambia entre una y otra
-// va con consultas de contenedor (@md: desde 448 px de tira), no de pantalla:
-// en una compu con la ventana angosta la tira también es angosta.
+// LO ANCHO Y LO ANGOSTO. Cerrado, el botón mide lo que su contenido; abierto,
+// hasta 26 rem. Lo que cambia entre el celular y la compu (la pregunta corta
+// o la entera, el aire a los costados) va con consultas de contenedor (@md:
+// desde 448 px de columna del recibo), no de pantalla: en una compu con la
+// ventana angosta la columna también es angosta.
 
 import { useEffect, useId, useState } from "react";
 import { MOTIVOS, PERFILES, MAX_COMENTARIO } from "@/lib/calificaciones";
 
 export const PREGUNTA = "¿Te sirvió este cálculo?";
-/** La pregunta como entra en la tira angosta, al lado de las estrellas. El lector de pantalla dice la entera. */
+/** La pregunta como entra en el botón angosto, al lado de las estrellas. El lector de pantalla dice la entera. */
 export const PREGUNTA_CORTA = "¿Te sirvió?";
 export const NOMBRES = ["", "Muy mal", "Mal", "Más o menos", "Bien", "Muy bien"];
 const VALORES = [1, 2, 3, 4, 5];
 const RUTA_ESTRELLA = "M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.09 6.33L12 17.3l-5.69 2.99 1.09-6.33-4.6-4.48 6.36-.92z";
-const ANILLO = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
-/** El anillo de foco separado del control, sobre la tinta de la tira. */
-const ANILLO_SEPARADO = `${ANILLO} focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900`;
+/** El foco sobre el verde bosque: un contorno menta de 3 px, separado del control. */
+export const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-menta";
 
 /**
- * El cuadradito verde de LiquidAR, el mismo de la barra. Lo que sube desde
- * abajo se cierra por reflejo si parece un chat o un aviso de cookies; con la
- * marca se lee como parte del sitio. Con `hecho` (el agradecimiento), el "AR"
- * se cambia por un tilde que se dibuja, o que ya aparece dibujado si la
- * persona pidió menos movimiento.
+ * El cuadradito de LiquidAR, el de la barra con los colores al revés (menta
+ * con "AR" en bosque), porque va sobre el verde bosque del botón. Lo que sube
+ * desde abajo se cierra por reflejo si parece un chat o un aviso de cookies;
+ * con la marca se lee como parte del sitio. Con `hecho` (el agradecimiento),
+ * el "AR" se cambia por un tilde que se dibuja, o que ya aparece dibujado si
+ * la persona pidió menos movimiento.
  */
 export function Marca({ hecho = false, className = "" }) {
   return (
     <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center ${className}`}>
-      <span className="grid h-[21px] w-[21px] place-items-center rounded-[5px] bg-linear-to-br from-emerald-500 to-emerald-400 text-white">
+      <span className="grid h-[21px] w-[21px] place-items-center rounded-[6px] bg-menta text-bosque">
         {hecho ? (
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
             <path
@@ -66,33 +67,35 @@ export function Marca({ hecho = false, className = "" }) {
  * Las cinco estrellas como radios, en la misma fila que la pregunta. Cada una
  * tiene 36 x 44 px para tocar aunque el dibujo mida 24: se eligen con el
  * teclado y el lector de pantalla dice "3 de 5 estrellas (Más o menos)". En
- * una tira muy angosta (un teléfono de 320 px) se angostan a 32. Con
- * el mouse se iluminan hasta el puntero y, donde hay lugar (la tira ancha),
- * al lado dice cuál es. En el celular no: la vista previa quedaba pegada.
- * Con `invitar`, al entrar la tira las estrellas se encienden una vez, de a
+ * una columna muy angosta (un teléfono de 320 px) se angostan a 32. Con el
+ * mouse se iluminan hasta el puntero y avisan cuál es (`alPrevisualizar`):
+ * el botón lo dice en el lugar de la pregunta, donde hay lugar. En el
+ * celular no: la vista previa quedaba pegada.
+ * Con `invitar`, al entrar el botón las estrellas se encienden una vez, de a
  * una (app/globals.css, calificacion-destello): es lo único que se mueve solo,
  * y dice "tocá una". La animación no deja nada aplicado al terminar: si
  * quedara, taparía la vista previa del mouse.
  * `onRepetir(n)` avisa el toque en la estrella que ya estaba elegida: un radio
  * marcado no avisa cambios, y después de "Volver" ese toque no hacía nada.
  */
-export function Estrellas({ valor, onElegir, onRepetir, etiquetadaPor, invitar = false }) {
+export function Estrellas({ valor, onElegir, onRepetir, etiquetadaPor, invitar = false, alPrevisualizar }) {
   const [previa, setPrevia] = useState(0);
   const grupo = useId();
   const mostradas = previa || valor;
+  const previsualizar = (n) => {
+    setPrevia(n);
+    alPrevisualizar?.(n);
+  };
   return (
     <div className="flex shrink-0 items-center gap-1.5">
-      <span aria-hidden="true" className="hidden text-[12px] font-medium text-amber-300 @md:inline">
-        {mostradas ? NOMBRES[mostradas] : ""}
-      </span>
-      <div role="radiogroup" aria-labelledby={etiquetadaPor} className="-mr-1.5 flex items-center" onPointerLeave={() => setPrevia(0)}>
+      <div role="radiogroup" aria-labelledby={etiquetadaPor} className="-mr-1.5 flex items-center" onPointerLeave={() => previsualizar(0)}>
         {VALORES.map((n) => (
           <label
             key={n}
             onPointerEnter={(e) => {
-              if (e.pointerType === "mouse") setPrevia(n);
+              if (e.pointerType === "mouse") previsualizar(n);
             }}
-            className="grid h-11 w-9 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-300 @max-[19.5rem]:w-8"
+            className="grid h-11 w-9 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-menta @max-[19.5rem]:w-8"
           >
             <input
               type="radio"
@@ -130,8 +133,8 @@ function Opcion({ activa, onClick, children }) {
       type="button"
       aria-pressed={activa}
       onClick={onClick}
-      className={`min-h-9 rounded-xl border px-3 py-1.5 text-left text-[13px] font-medium leading-[1.2] transition-colors ${ANILLO_SEPARADO} ${
-        activa ? "border-slate-50 bg-slate-50 text-slate-900" : "border-slate-500 text-slate-100 hover:border-slate-300 hover:bg-white/5"
+      className={`min-h-9 rounded-[14px] border-[1.5px] px-3 py-1.5 text-left text-[13px] font-semibold leading-[1.2] transition-colors ${FOCO} ${
+        activa ? "border-white bg-white text-bosque" : "border-borde-hover text-white hover:border-menta hover:bg-bosque-hover"
       }`}
     >
       {children}
@@ -141,12 +144,11 @@ function Opcion({ activa, onClick, children }) {
 
 /**
  * Cómo se acomodan las opciones: en dos columnas parejas, que ocupan menos
- * alto que una fila por opción y dejan blancos grandes para el dedo. Recién
- * cuando la tira mide 608 px o más van una al lado de la otra: ahí las cuatro
- * de "¿Para qué la usaste?" entran en una fila. Más angosta (el teléfono
- * acostado, una compu con la ventana en 1024), la última quedaba sola abajo.
+ * alto que una fila por opción y dejan blancos grandes para el dedo. Siempre
+ * en dos columnas: abierto, el botón no pasa de 26 rem (cuando era una tira
+ * del ancho del recibo, en la compu iban en una fila).
  */
-const GRILLA_DE_OPCIONES = "grid grid-cols-2 gap-1.5 @[38rem]:flex @[38rem]:flex-wrap @[38rem]:gap-2";
+const GRILLA_DE_OPCIONES = "grid grid-cols-2 gap-1.5";
 
 /** Qué falló (con 3 estrellas o menos): se pueden marcar varias. El grupo se llama como la pregunta del paso. */
 export function OpcionesDeMotivo({ cal, etiquetadaPor }) {
@@ -163,7 +165,7 @@ export function OpcionesDeMotivo({ cal, etiquetadaPor }) {
 
 /**
  * Para qué la usó: una sola. `alTocar(elegida)` avisa si la eligió (true) o
- * la sacó tocándola de nuevo (false), para que la tira decida si avanza.
+ * la sacó tocándola de nuevo (false), para que el botón decida si avanza.
  */
 export function OpcionesDePerfil({ cal, etiquetadaPor, alTocar }) {
   return (
@@ -208,10 +210,10 @@ export function preguntaDelComentario({ estrellas, motivos = [] }) {
 
 /**
  * La caja del comentario. Va a 16 px porque Safari del iPhone (y del iPad)
- * hace zoom en los campos más chicos y desarma la tira. Arranca en dos
+ * hace zoom en los campos más chicos y desarma el botón. Arranca en dos
  * renglones y crece con lo escrito; donde `field-sizing` no existe, queda en
- * dos renglones con scroll. No toma el foco sola: eso lo decide la tira.
- * `eventos` (onFocus, onBlur, onPointerDown, onKeyDown) le dicen a la tira
+ * dos renglones con scroll. No toma el foco sola: eso lo decide el botón.
+ * `eventos` (onFocus, onBlur, onPointerDown, onKeyDown) le dicen al botón
  * si la persona está escribiendo.
  */
 export function CampoComentario({ cal, etiquetadaPor, ejemplo, cajaRef, ...eventos }) {
@@ -228,9 +230,9 @@ export function CampoComentario({ cal, etiquetadaPor, ejemplo, cajaRef, ...event
         placeholder={ejemplo}
         aria-labelledby={etiquetadaPor}
         aria-describedby={nota}
-        className="block max-h-36 min-h-[3.75rem] w-full resize-none rounded-lg border border-slate-500 bg-slate-800 px-3 py-2 text-[16px] leading-snug text-slate-50 outline-none field-sizing-content placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30"
+        className={`block max-h-36 min-h-[3.75rem] w-full resize-none rounded-[14px] border-[1.5px] border-borde-hover bg-bosque-hover px-3 py-2 text-[16px] leading-snug text-white field-sizing-content placeholder:text-borde-hover focus:border-menta ${FOCO}`}
       />
-      <p id={nota} className="text-[11px] leading-4 text-slate-300">
+      <p id={nota} className="text-[11px] leading-4 text-borde-pildora">
         Es opcional. No escribas datos personales (nombre, CUIL, empresa).
       </p>
     </div>
@@ -250,7 +252,7 @@ export function Avance({ total, actual }) {
           key={i}
           data-punto={i < actual ? "hecho" : i === actual ? "actual" : "falta"}
           className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
-            i === actual ? "w-4 bg-emerald-400" : i < actual ? "w-1.5 bg-emerald-400/50" : "w-1.5 bg-slate-600"
+            i === actual ? "w-4 bg-menta" : i < actual ? "w-1.5 bg-borde-hover" : "w-1.5 bg-musgo"
           }`}
         />
       ))}
@@ -260,7 +262,7 @@ export function Avance({ total, actual }) {
 
 /**
  * El pie de cada paso: "Volver" a la izquierda, el avance al centro y el botón
- * verde a la derecha, siempre en el mismo lugar de la pantalla (la tira crece
+ * menta a la derecha, siempre en el mismo lugar de la pantalla (el botón crece
  * hacia arriba, así que el pie no se mueve de una pregunta a otra). Con
  * `bloqueado` no toma toques: justo después de cambiar de pregunta, un doble
  * toque en "Seguir" salteaba la siguiente.
@@ -275,7 +277,7 @@ export function Pie({ izquierda = null, centro = null, derecha = null, bloqueado
   );
 }
 
-const BOTON_VERDE = `min-h-10 rounded-lg bg-emerald-400 px-4 text-[13px] font-semibold text-slate-950 transition-colors hover:bg-emerald-300 ${ANILLO_SEPARADO}`;
+const BOTON_VERDE = `min-h-10 rounded-full bg-menta px-5 text-[14px] font-bold text-bosque transition-colors hover:bg-menta-luz ${FOCO}`;
 
 /** "Seguir": siempre activo. Sin contestar, saltea la pregunta. */
 export function BotonSeguir({ onClick }) {
@@ -301,7 +303,7 @@ export function BotonEnviar({ cal }) {
 
 export function BotonVolver({ onClick }) {
   return (
-    <button type="button" onClick={onClick} className={`-ml-2 min-h-10 rounded-lg px-2 text-[13px] font-medium text-slate-300 hover:text-white ${ANILLO}`}>
+    <button type="button" onClick={onClick} className={`-ml-2 min-h-10 rounded-full px-3 text-[13px] font-semibold text-borde-pildora hover:text-white ${FOCO}`}>
       Volver
     </button>
   );
@@ -353,10 +355,10 @@ export function AparecerSuave({ desde = "-translate-y-1", className = "", childr
 
 /** "Borrar mi comentario" (la Ley 25.326 le da derecho a sacarlo), si mandó uno. */
 export function BorrarComentario({ cal }) {
-  if (cal.comentarioBorrado) return <p className="text-[12px] text-slate-300">Borramos tu comentario.</p>;
+  if (cal.comentarioBorrado) return <p className="text-[12px] text-borde-pildora">Borramos tu comentario.</p>;
   if (!cal.comentarioEnviado) return null;
   return (
-    <button type="button" onClick={cal.borrarComentario} className={`rounded text-[12px] text-emerald-300 underline underline-offset-2 hover:text-emerald-200 ${ANILLO}`}>
+    <button type="button" onClick={cal.borrarComentario} className={`rounded text-[12px] text-menta underline underline-offset-2 hover:text-white ${FOCO}`}>
       Borrar mi comentario
     </button>
   );
@@ -365,7 +367,7 @@ export function BorrarComentario({ cal }) {
 /**
  * Lo que no se pudo guardar, arriba del pie. "Reintentar" no va en el paso
  * del comentario ("Enviar" reintenta) ni en el agradecimiento ("Borrar mi
- * comentario" sigue a la vista y reintenta). Con `alReintentar` la tira
+ * comentario" sigue a la vista y reintenta). Con `alReintentar` la calificación
  * mueve el foco antes de que el botón desaparezca: si no, quedaba en el body.
  */
 export function ErrorDeCalificacion({ cal, conReintentar = true, alReintentar }) {
@@ -374,7 +376,7 @@ export function ErrorDeCalificacion({ cal, conReintentar = true, alReintentar })
     <p role="alert" className="pt-2 text-[12px] text-rose-300">
       {cal.error}{" "}
       {conReintentar && cal.puedeReintentar && (
-        <button type="button" onClick={alReintentar || cal.reintentar} className={`rounded font-semibold underline underline-offset-2 ${ANILLO}`}>
+        <button type="button" onClick={alReintentar || cal.reintentar} className={`rounded font-semibold underline underline-offset-2 ${FOCO}`}>
           Reintentar
         </button>
       )}

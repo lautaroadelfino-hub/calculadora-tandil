@@ -2,15 +2,20 @@
 // Las novedades de un convenio (las que el dueño cargó con ese convenio desde
 // /admin). Se arma en el servidor por la API REST de Firestore. Misma
 // estructura que /acuerdos/<convenio>: ver los comentarios de esa página sobre
-// el 404 y el runtime. Las novedades van en la misma grilla de recuadros que
-// la tapa general (components/ListaNovedades.jsx), sin repetir la sección.
+// el 404 y el runtime.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): es la misma página que la de todas, con
+// la píldora de este convenio marcada (components/EncabezadoNovedades.jsx):
+// "Todas" queda siempre arriba para volver. Antes llevaba el encabezado del
+// convenio (Calcular, Acuerdos, Novedades) y la vuelta era un link chico al
+// pie; el dueño marcó que "nada me facilita volver atrás". Las tarjetas no
+// repiten el convenio: ya lo dicen el título y la píldora.
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { convenioCacheado, esIdDeConvenio } from "@/lib/datosCalculadora";
 import { listarColeccion } from "@/lib/firestoreRest";
 import { metadataDeNovedadesDeConvenio } from "@/lib/metadataConvenio";
-import { novedadesPublicadas, CAMPOS_DE_NOVEDAD } from "@/lib/novedadesPublicadas";
-import EncabezadoConvenio from "@/components/EncabezadoConvenio";
+import { novedadesPublicadas, seccionesDeNovedades, CAMPOS_DE_NOVEDAD } from "@/lib/novedadesPublicadas";
+import EncabezadoNovedades, { ANCHO_DE_NOVEDADES } from "@/components/EncabezadoNovedades";
 import ListaNovedades from "@/components/ListaNovedades";
 import SinDatos from "@/components/SinDatos";
 
@@ -32,10 +37,13 @@ export default async function PaginaNovedadesDeConvenio({ params }) {
   if (!esIdDeConvenio(convenioId)) notFound();
   let convenio;
   let novedades;
+  let convenios;
   try {
-    [convenio, novedades] = await Promise.all([
+    [convenio, novedades, convenios] = await Promise.all([
       convenioCacheado(convenioId),
       listarColeccion("novedades", { campos: CAMPOS_DE_NOVEDAD }),
+      // Sin la lista, la página sale igual: con la píldora de "Todas" y la de este convenio.
+      listarColeccion("convenios", { campos: ["nombre"] }).catch(() => []),
     ]);
   } catch (error) {
     console.error("No se pudieron leer las novedades:", error);
@@ -43,27 +51,25 @@ export default async function PaginaNovedadesDeConvenio({ params }) {
   }
   if (!convenio) notFound();
 
+  const publicadas = novedadesPublicadas(novedades, Infinity);
   const lista = novedadesPublicadas(novedades, 50, { convenioId });
+  const conEste = convenios.some((c) => c.id === convenioId) ? convenios : [...convenios, { id: convenioId, nombre: convenio.nombre }];
   return (
-    <div className="max-w-5xl mx-auto py-8 min-h-[calc(100svh-var(--h-header))]">
-      <EncabezadoConvenio convenio={convenio} convenioId={convenioId} seccion="Novedades" activa="novedades" />
+    <div className={ANCHO_DE_NOVEDADES}>
+      <EncabezadoNovedades
+        titulo={`Novedades de ${convenio.nombre}`}
+        secciones={seccionesDeNovedades(conEste, publicadas, convenioId)}
+        activa={convenioId}
+      />
       {lista.length === 0 ? (
         <>
           {/* Vacía no se indexa ni va al mapa del sitio: ver app/novedades/page.jsx. */}
           <meta name="robots" content="noindex, follow" />
-          <p className="text-sm text-slate-600">Todavía no hay novedades de este convenio.</p>
+          <p className="text-[15px] text-tinta-suave">Todavía no hay novedades de este convenio.</p>
         </>
       ) : (
         <ListaNovedades novedades={lista} />
       )}
-      <p className="mt-5 text-sm">
-        <Link
-          href="/novedades"
-          className="font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-4 hover:decoration-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-        >
-          Las novedades de todos los convenios
-        </Link>
-      </p>
     </div>
   );
 }

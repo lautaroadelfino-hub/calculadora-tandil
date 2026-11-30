@@ -1,25 +1,24 @@
 // test/directorio.test.js
-// El directorio de la portada: orden, búsqueda y agrupado por sector.
+// El directorio de la portada: el orden y el tamaño de las tarjetas.
 //
 // Lo que protege: que la home se lea igual de bien con 3 convenios que con 40,
 // y que NINGÚN convenio desaparezca por culpa de estas funciones. Un convenio
 // invisible es indistinguible de uno que no cargamos, y nadie se entera hasta
 // que alguien pregunta.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): se fueron los tests del buscador junto
+// con el buscador. El dueño decidió que la portada muestra todos los convenios
+// siempre, sin barra de búsqueda. Queda el test que frena el intento distraído
+// de volver a agregarlo.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): se fueron los tests de la agrupación por
+// sector junto con las funciones (la portada es una sola grilla alfabética,
+// por decisión del dueño). Los reemplazan los de la grilla compacta y el que
+// frena el intento distraído de volver a agrupar.
 
 import { describe, it, expect } from "vitest";
-import {
-  UMBRAL_BUSCADOR,
-  UMBRAL_AGRUPAR,
-  debeBuscar,
-  debeAgrupar,
-  normalizarBusqueda,
-  ordenarConvenios,
-  textoBuscable,
-  filtrarConvenios,
-  claveDeSector,
-  agruparPorSector,
-} from "../lib/directorio.js";
-import { SECTORES } from "../lib/herramientas.js";
+import * as directorio from "../lib/directorio.js";
+import { UMBRAL_COMPACTA, esGrillaCompacta, ordenarConvenios } from "../lib/directorio.js";
 
 // Los tres convenios que hay hoy en producción.
 const HOY = [
@@ -58,18 +57,6 @@ function muchos(sector, n, prefijo) {
   }));
 }
 
-describe("normalización", () => {
-  it("saca acentos, mayúsculas y signos", () => {
-    expect(normalizarBusqueda("Gastronómicos (UTHGRA)")).toBe("gastronomicos uthgra");
-    expect(normalizarBusqueda("  CCT 40/89 ")).toBe("cct 40 89");
-  });
-
-  it("no rompe con null ni undefined", () => {
-    expect(normalizarBusqueda(null)).toBe("");
-    expect(normalizarBusqueda(undefined)).toBe("");
-  });
-});
-
 describe("orden alfabético", () => {
   it("no depende del orden en que Firestore devuelve los documentos", () => {
     expect(nombres(ordenarConvenios(HOY))).toEqual([
@@ -95,134 +82,81 @@ describe("orden alfabético", () => {
     expect(ordenarConvenios([])).toEqual([]);
     expect(() => ordenarConvenios([{ id: "x" }, { nombre: "A" }])).not.toThrow();
   });
-});
 
-describe("buscador", () => {
-  it("sin consulta devuelve todo", () => {
-    expect(filtrarConvenios(HOY, "")).toHaveLength(3);
-    expect(filtrarConvenios(HOY, "   ")).toHaveLength(3);
-  });
-
-  it("encuentra por nombre, sin importar acentos ni mayúsculas", () => {
-    expect(nombres(filtrarConvenios(HOY, "camioneros"))).toEqual(["Camioneros"]);
-    expect(nombres(filtrarConvenios(HOY, "CAMIONEROS"))).toEqual(["Camioneros"]);
-    expect(nombres(filtrarConvenios(HOY, "gastronomicos"))).toEqual(["Gastronómicos (UTHGRA)"]);
-    expect(nombres(filtrarConvenios(HOY, "gastronómicos"))).toEqual(["Gastronómicos (UTHGRA)"]);
-    expect(nombres(filtrarConvenios(HOY, "uthgra"))).toEqual(["Gastronómicos (UTHGRA)"]);
-  });
-
-  it("encuentra por número de CCT, se escriba como se escriba", () => {
-    expect(nombres(filtrarConvenios(HOY, "40/89"))).toEqual(["Camioneros"]);
-    expect(nombres(filtrarConvenios(HOY, "4089"))).toEqual(["Camioneros"]);
-    expect(nombres(filtrarConvenios(HOY, "cct 130/75"))).toEqual(["Empleados de Comercio"]);
-  });
-
-  it("encuentra por sector, aunque el sector ya no se imprima en la tarjeta", () => {
-    // El dueño pidió sacar el rótulo "TRANSPORTE Y LOGÍSTICA" de la tarjeta.
-    // Que no se muestre no quiere decir que no se pueda buscar por ahí.
-    expect(nombres(filtrarConvenios(HOY, "transporte"))).toEqual(["Camioneros"]);
-    expect(textoBuscable({ nombre: "X" })).toContain("Sector privado");
-  });
-
-  it("con varias palabras exige todas, en cualquier orden", () => {
-    expect(filtrarConvenios(HOY, "comercio 130")).toHaveLength(1);
-    expect(filtrarConvenios(HOY, "130 comercio")).toHaveLength(1);
-    expect(filtrarConvenios(HOY, "comercio 389")).toHaveLength(0);
-  });
-
-  it("sin coincidencias devuelve una lista vacía, no la lista entera", () => {
-    expect(filtrarConvenios(HOY, "peluqueros")).toEqual([]);
-  });
-
-  it("no muta la lista que recibe", () => {
-    const original = [...HOY];
-    filtrarConvenios(HOY, "camioneros");
-    expect(HOY).toEqual(original);
+  it("los números del nombre se ordenan como números, no letra por letra", () => {
+    const lista = [{ nombre: "Rama 10" }, { nombre: "Rama 9" }, { nombre: "Rama 2" }];
+    expect(nombres(ordenarConvenios(lista))).toEqual(["Rama 2", "Rama 9", "Rama 10"]);
   });
 });
 
-describe("sector del convenio", () => {
-  it("un convenio sin sector, o con uno desconocido, cae en privado", () => {
-    // Mismo criterio que estiloDeSector(): el campo puede faltar en documentos
-    // viejos y el convenio NO puede desaparecer de la portada por eso.
-    expect(claveDeSector({})).toBe("privado");
-    expect(claveDeSector({ sector: "marciano" })).toBe("privado");
-    expect(claveDeSector({ sector: "transporte" })).toBe("transporte");
+describe("grilla compacta", () => {
+  it("con los 3 convenios de hoy las tarjetas van grandes", () => {
+    expect(esGrillaCompacta(HOY.length)).toBe(false);
+  });
+
+  it("el umbral es inclusivo: con 6 van grandes y desde 7, compactas", () => {
+    expect(UMBRAL_COMPACTA).toBe(7);
+    expect(esGrillaCompacta(UMBRAL_COMPACTA - 1)).toBe(false);
+    expect(esGrillaCompacta(UMBRAL_COMPACTA)).toBe(true);
+  });
+
+  it("con 30 es compacta", () => {
+    expect(esGrillaCompacta(30)).toBe(true);
+  });
+
+  it("sin cantidad, o con algo que no es un número, no es compacta", () => {
+    expect(esGrillaCompacta(undefined)).toBe(false);
+    expect(esGrillaCompacta(null)).toBe(false);
+    expect(esGrillaCompacta("muchos")).toBe(false);
+    expect(esGrillaCompacta(0)).toBe(false);
   });
 });
 
-describe("agrupación por sector", () => {
-  it("respeta el orden de SECTORES y no dibuja grupos vacíos", () => {
-    const grupos = agruparPorSector(HOY);
-    expect(grupos.map((g) => g.label)).toEqual([
-      "Sector privado",
-      "Gastronomía y hotelería",
-      "Transporte y logística",
-    ]);
-    expect(grupos.every((g) => g.convenios.length > 0)).toBe(true);
+describe("la portada no tiene buscador", () => {
+  it("el módulo ya no exporta nada para buscar ni para decidir cuándo buscar", () => {
+    // Decisión del dueño del 29/11/2026, no un olvido: "sin barra de búsqueda
+    // de convenio, se muestran todos siempre". Si alguien vuelve a agregar el
+    // buscador sin hablarlo, esto lo frena.
+    for (const nombre of ["filtrarConvenios", "textoBuscable", "normalizarBusqueda", "debeBuscar", "UMBRAL_BUSCADOR"]) {
+      expect(directorio, nombre).not.toHaveProperty(nombre);
+    }
   });
 
-  it("un convenio sin sector, o con uno inventado, sigue apareciendo", () => {
-    const grupos = agruparPorSector([
-      { id: "a", nombre: "Sin sector" },
-      { id: "b", nombre: "Sector inventado", sector: "marciano" },
-      { id: "c", nombre: "Del agro", sector: "rural" },
-    ]);
-    expect(grupos.map((g) => g.label)).toEqual(["Sector privado", "Rural y agro"]);
-    expect(nombres(grupos[0].convenios)).toEqual(["Sector inventado", "Sin sector"]);
+  it("lo único que hace con la lista es ordenarla: con 40 convenios siguen los 40", () => {
+    const lista = [...muchos("privado", 25, "Privado"), ...muchos("transporte", 15, "Transporte")];
+    const ordenada = ordenarConvenios(lista);
+    expect(ordenada).toHaveLength(40);
+    expect(new Set(ordenada.map((c) => c.id)).size).toBe(40);
+  });
+});
+
+describe("la portada no agrupa por sector", () => {
+  it("el módulo ya no exporta agruparPorSector ni debeAgrupar", () => {
+    // Decisión del dueño del 28/11/2026, no un olvido: todos los convenios del
+    // sitio son del sector privado y ese rótulo no distingue nada. La portada
+    // es una sola grilla en orden alfabético. Si alguien vuelve a agregar la
+    // agrupación sin hablarlo, esto lo frena.
+    expect(directorio).not.toHaveProperty("agruparPorSector");
+    expect(directorio).not.toHaveProperty("debeAgrupar");
+    expect(directorio).not.toHaveProperty("claveDeSector");
+    expect(directorio).not.toHaveProperty("UMBRAL_AGRUPAR");
   });
 
-  it("no pierde ni duplica convenios al agrupar", () => {
+  it("muchos convenios de varios rubros siguen saliendo en una sola lista alfabética", () => {
     const lista = [
-      ...muchos("privado", 12, "Privado"),
       ...muchos("transporte", 6, "Transporte"),
+      ...muchos("privado", 12, "Privado"),
       ...muchos("construccion", 4, "Construccion"),
       { id: "huerfano", nombre: "Sin sector" },
     ];
-    const ids = agruparPorSector(lista).flatMap((g) => g.convenios.map((c) => c.id));
-    expect(ids).toHaveLength(lista.length);
-    expect(new Set(ids).size).toBe(lista.length);
-  });
-
-  it("dentro de cada grupo sigue el orden alfabético", () => {
-    const lista = [
-      { id: "b", nombre: "Bancarios", sector: "privado" },
-      { id: "a", nombre: "Aceiteros", sector: "privado" },
-      { id: "c", nombre: "Camioneros", sector: "transporte" },
-    ];
-    expect(nombres(agruparPorSector(lista)[0].convenios)).toEqual(["Aceiteros", "Bancarios"]);
-  });
-
-  it("con lista vacía no devuelve encabezados", () => {
-    expect(agruparPorSector([])).toEqual([]);
-    expect(agruparPorSector(undefined)).toEqual([]);
-  });
-
-  it("todos los sectores de SECTORES pueden agruparse", () => {
-    const uno = SECTORES.map((s, i) => ({ id: `s-${i}`, nombre: `Conv ${i}`, sector: s.value }));
-    expect(agruparPorSector(uno)).toHaveLength(SECTORES.length);
-  });
-});
-
-describe("umbrales de la portada", () => {
-  it("con los 3 convenios de hoy no aparece ni el buscador ni la agrupación", () => {
-    expect(debeBuscar(HOY.length)).toBe(false);
-    expect(debeAgrupar(HOY.length)).toBe(false);
-  });
-
-  it("con 30 aparecen los dos", () => {
-    expect(debeBuscar(30)).toBe(true);
-    expect(debeAgrupar(30)).toBe(true);
-  });
-
-  it("los umbrales son inclusivos", () => {
-    expect(debeBuscar(UMBRAL_BUSCADOR)).toBe(true);
-    expect(debeBuscar(UMBRAL_BUSCADOR - 1)).toBe(false);
-    expect(debeAgrupar(UMBRAL_AGRUPAR)).toBe(true);
-    expect(debeAgrupar(UMBRAL_AGRUPAR - 1)).toBe(false);
-  });
-
-  it("el buscador llega antes que la agrupación", () => {
-    expect(UMBRAL_BUSCADOR).toBeLessThanOrEqual(UMBRAL_AGRUPAR);
+    const ordenada = ordenarConvenios(lista);
+    // Ninguno se pierde ni se duplica.
+    expect(ordenada).toHaveLength(lista.length);
+    expect(new Set(ordenada.map((c) => c.id)).size).toBe(lista.length);
+    // El orden es el del nombre, no el del rubro: los de Construcción van
+    // primero y "Sin sector" queda entre los Privado y los Transporte.
+    expect(nombres(ordenada).slice(0, 4)).toEqual(["Construccion 00", "Construccion 01", "Construccion 02", "Construccion 03"]);
+    expect(nombres(ordenada).indexOf("Sin sector")).toBe(16);
+    expect(nombres(ordenada).at(-1)).toBe("Transporte 05");
   });
 });

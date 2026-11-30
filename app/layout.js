@@ -1,10 +1,12 @@
 // app/layout.js
 import "./globals.css";
 import { Suspense } from "react";
+import { Figtree } from "next/font/google";
 import AuthNavFloating from "../components/AuthNavFloating";
-import Header from "../components/Header";
+import Marco from "../components/Marco";
 import Analitica from "../components/Analitica";
 import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
+import { COLOR_DEL_NAVEGADOR, GUION_DEL_TEMA } from "../lib/tema";
 
 // El sitio vive detrás de Cloudflare, así que carga rápido, que es algo que
 // Google premia. Lo que faltaba era decirle DE QUÉ se trata: el título era
@@ -19,8 +21,23 @@ import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
 // página salía el título general. Ahora cada página declara su canonical y su
 // url (lib/metadataConvenio.js, metadataDePagina) y acá queda sólo lo común.
 // También se fueron los íconos PNG que no existían en public/brand/ y la
-// fuente Inter, que se descargaba y no se usaba (globals.css fija la del
+// fuente Inter, que se descargaba y no se usaba (globals.css fijaba la del
 // sistema).
+//
+// QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): el sitio tiene fuente propia, Figtree,
+// por el rediseño que eligió el dueño ("Portada D", docs/diseno.md). Esta vez
+// sí se usa: next/font la baja al compilar y la sirve desde el mismo dominio
+// (el navegador no le pide nada a Google), y la deja en la variable
+// --font-figtree, que app/globals.css toma como la fuente del sitio
+// (--font-sans). Es variable, con los pesos de 300 a 900 en un solo archivo.
+// `swap`: el texto se ve enseguida con la fuente del sistema y cambia cuando
+// llega Figtree.
+const figtree = Figtree({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-figtree",
+});
+
 export const metadata = {
   metadataBase: new URL("https://liquidar.ar"),
   title: {
@@ -52,18 +69,36 @@ export const metadata = {
 };
 
 // 👇 Next 16: themeColor va en viewport, no en metadata
+// Blanco, como el fondo de la página: el verde de antes (#10B981) ya no es el
+// de la marca (28/11/2026). De noche lo cambia lib/tema.js por el del fondo
+// oscuro (29/11/2026).
 export const viewport = {
-  themeColor: "#10B981",
+  themeColor: COLOR_DEL_NAVEGADOR.dia,
 };
 
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): modo noche (lib/tema.js). El servidor no
+// sabe qué eligió cada persona (queda guardado en su navegador), así que
+// manda siempre la página de día y un guion mínimo en el <head> que, si
+// corresponde, le pone data-tema="noche" al <html> ANTES de que el navegador
+// pinte nada: sin eso, quien lo tiene prendido vería un fogonazo blanco en
+// cada carga. Por ese atributo que React no escribió, el <html> lleva
+// suppressHydrationWarning (es lo que indica la guía de Next,
+// "preventing flash before hydration"). El guion va con dangerouslySetInnerHTML
+// porque es texto nuestro, fijo, sin nada que venga de afuera.
+// Lleva data-cfasync="false" (30/11/2026): si alguna vez se prende Rocket
+// Loader en Cloudflare, que demora los guiones hasta después de cargar la
+// página, a éste lo deja correr en su lugar. Demorado, vuelve el fogonazo.
 export default function RootLayout({ children }) {
   return (
-    <html lang="es">
+    <html lang="es" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: GUION_DEL_TEMA }} />
+      </head>
       <body className="font-sans antialiased min-h-screen overflow-x-hidden">
         {/* Primera parada del tabulador: saltar la barra e ir al contenido. */}
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-full focus:bg-papel focus:px-4 focus:py-2.5 focus:font-semibold focus:text-tinta focus:shadow-buscador focus:outline-[3px] focus:outline-offset-[3px] focus:outline-principal"
         >
           Saltar al contenido
         </a>
@@ -72,13 +107,10 @@ export default function RootLayout({ children }) {
           <AuthNavFloating />
         </Suspense>
 
-        <Header />
-        {/* La barra es sticky y ya ocupa su lugar: acá no se le reserva altura.
-            Antes había un pt-[var(--h-header)] que dejaba una banda vacía de
-            más de 130 px debajo de la barra (C11 de la auditoría del 23/9/2026). */}
-        <div className="relative z-0 w-full px-4 sm:px-6 lg:px-8 pt-6 pb-8 print:p-0">
-          <main id="contenido" className="space-y-6">{children}</main>
-        </div>
+        {/* La barra y el <main id="contenido"> los pone el marco, según la
+            página: la portada lleva la barra adentro de su escenario y el
+            resto del sitio, pegada arriba (components/Marco.jsx, 28/11/2026). */}
+        <Marco>{children}</Marco>
         <Analitica />
       </body>
     </html>

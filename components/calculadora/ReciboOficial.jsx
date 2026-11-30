@@ -243,9 +243,13 @@ function Torta({ porciones, total }) {
       </ul>
       <svg viewBox="0 0 100 100" className="mx-auto mt-1.5 block h-40 w-40" role="img" aria-labelledby="torta-costo-titulo">
         <title id="torta-costo-titulo">Costo total empleador: cómo se reparte</title>
+        {/* El borde que separa las porciones es del color del papel del recibo
+            (`stroke-white`): blanco de día y oscuro de noche. Era "#ffffff" fijo
+            y de noche quedaba un contorno blanco alrededor de cada porción; el
+            dueño autorizó el cambio el 30/11/2026. Impreso sigue blanco. */}
         {sectores.map((s) => (
           <g key={s.id}>
-            <path d={s.d} fill={s.color} stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round">
+            <path d={s.d} fill={s.color} className="stroke-white" strokeWidth="1.5" strokeLinejoin="round">
               <title>{`${s.label}: ${money(s.monto)} (${s.porcentaje.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%)`}</title>
             </path>
             {s.porcentaje >= 6 && (

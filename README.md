@@ -85,7 +85,10 @@ tabla de contribuciones (tarea 4) a partir de la última que haya.
 
 1. `/admin` → pestaña **Convenios** → **+ Nuevo convenio**.
 2. Nombre, CCT, identificador (sólo minúsculas, números y guiones) y **sector**
-   (define el color y la etiqueta de la tarjeta en la portada).
+   (hoy sólo le da el color al recuadro del convenio en la página de acuerdos:
+   desde el 28/11/2026 las tarjetas de la portada son todas iguales, sin
+   color ni grupos por sector, y la portada muestra todos los convenios
+   siempre, sin buscador).
 3. **Dejalo INACTIVO** mientras lo preparás. Va a aparecer en "Próximas
    actualizaciones" de la portada, que es exactamente lo que querés.
 4. Cargá las reglas: antigüedad, presentismo, adicionales, retenciones
@@ -133,58 +136,62 @@ semanales.
 
 ### 5. Mirar qué opina la gente (calificaciones)
 
-En cada recibo aparece **"¿Te sirvió este cálculo?"**, con 5 estrellas, en una
-tira oscura de una sola fila (la tinta de la franja "Simulación de recibo"),
-del ancho del recibo, que flota abajo mientras lo mirás, en el celular y en la
+En cada recibo aparece **"¿Te sirvió este cálculo?"**, con 5 estrellas, en un
+botón flotante: una píldora verde de una sola fila, en la esquina de abajo a
+la derecha del recibo, que flota mientras lo mirás, en el celular y en la
 compu, y que al final se apoya debajo del recibo. No es un cartel ni aparece
 por tiempo: entra recién cuando ya se vieron los tres números de arriba (neto,
 bruto y costo laboral), nunca queda encima del formulario y no tiene × ni
 "Ahora no": el que no quiere calificar no toca nada. En el celular, al
 calcular, el recibo queda arriba, debajo de la barra.
 
-Con un toque en las estrellas la calificación queda guardada en el acto. La
-tira crece hacia arriba y pregunta de a una, todo opcional: qué falló (si puso
-3 o menos), para qué usó la calculadora y un comentario, con una pregunta según
-lo que contestó. **Seguir** y **Enviar** funcionan sin contestar. Si la persona
-sigue leyendo el recibo sin contestar, la pregunta vuelve a una fila que sigue
-flotando, y un toque la abre de nuevo (no se achica si dejó un comentario
-escrito sin mandar). **Enviar** pliega el panel y deja "¡Gracias por ayudar a
-mejorar!" (desde ahí puede borrar su comentario), que a los pocos segundos
-queda quieto debajo del recibo. Si algo no se pudo guardar (sin señal), la
-tira lo dice y deja reintentar, y cuando la persona se va de la página se
-intenta mandar de nuevo lo que quedó sin guardar.
+Con un toque en las estrellas la calificación queda guardada en el acto. El
+botón crece hacia arriba, desde su esquina, y pregunta de a una, todo
+opcional: qué falló (si puso 3 o menos), para qué usó la calculadora y un
+comentario, con una pregunta según lo que contestó. **Seguir** y **Enviar**
+funcionan sin contestar. Si la persona sigue leyendo el recibo sin contestar,
+la pregunta vuelve a una fila que sigue flotando, y un toque la abre de nuevo
+(no se achica si dejó un comentario escrito sin mandar). **Enviar** pliega el
+panel y deja "¡Gracias por ayudar a mejorar!" (desde ahí puede borrar su
+comentario), que a los pocos segundos queda quieto debajo del recibo. Si algo
+no se pudo guardar (sin señal), el botón lo dice y deja reintentar, y cuando
+la persona se va de la página se intenta mandar de nuevo lo que quedó sin
+guardar.
 
 **Cada recibo se puede calificar.** Quien liquida varios sueldos puede
 calificar el primero y, si más tarde otro le sale mal, decirlo en ése: cada
-recibo lleva su tira y cada calificación es de ese recibo. Lo que no se repite
-es la invitación: a quien ya calificó en los últimos 4 meses (o en esa visita)
-la tira no le flota ni se le anima. Lo espera quieta al final de cada recibo,
-y si toca una estrella sigue igual que siempre. Tampoco se le vuelve a
-preguntar para qué usa la calculadora si ya lo dijo: el navegador lo recuerda
-y va solo con cada calificación.
+recibo lleva su botón y cada calificación es de ese recibo. Lo que no se
+repite es la invitación: a quien ya calificó en los últimos 4 meses (o en esa
+visita) el botón no le flota ni se le anima. Lo espera quieto al final de
+cada recibo, y si toca una estrella sigue igual que siempre. Tampoco se le
+vuelve a preguntar para qué usa la calculadora si ya lo dijo: el navegador lo
+recuerda y va solo con cada calificación.
 
-Es una tira, y cada recibo se puede calificar, **desde el 28/11/2026**. Antes
-fue, por dos días, una tarjeta blanca que flotaba (en el celular tapaba entre
-un quinto y la mitad de la pantalla, y en la compu, la columna de los
-importes), y antes, por unas horas, una línea fija debajo de los tres números.
-Con cualquiera de las dos, el que calificaba no volvía a ver la pregunta por 4
-meses. Ninguna estuvo publicada lo suficiente como para dejar un "antes" con
-qué comparar: seguí cómo evoluciona la columna **Siguieron** de **Semana a
-semana**, con **Sólo la primera de cada persona** elegido arriba (quien vuelve
-a calificar casi nunca contesta lo opcional, y mezclado baja el número). Si
-algún día se cambia la tira, compará esa columna en las semanas de antes y de
-después, sin "Incluir pruebas" y en la misma época del mes, porque las cargas
-de escalas mueven la nota. La semana del 23/11/2026 mezcla las tres versiones:
-no la uses para comparar.
+Es un botón flotante por decisión tuya del 29/11/2026: es lo que habías
+elegido el 26/11 entre cinco opciones (algo flotante en la esquina). Antes
+fue, por dos días, una tira oscura del ancho del recibo; antes, por otros dos,
+una tarjeta blanca que flotaba (en el celular tapaba entre un quinto y la
+mitad de la pantalla, y en la compu, la columna de los importes), y antes, por
+unas horas, una línea fija debajo de los tres números. Cada recibo se puede
+calificar desde el 28/11/2026; hasta ese día, el que calificaba no volvía a
+ver la pregunta por 4 meses. Ninguna versión estuvo publicada lo suficiente
+como para dejar un "antes" con qué comparar: seguí cómo evoluciona la columna
+**Siguieron** de **Semana a semana**, con **Sólo la primera de cada persona**
+elegido arriba (quien vuelve a calificar casi nunca contesta lo opcional, y
+mezclado baja el número). Si algún día se cambia el botón, compará esa columna
+en las semanas de antes y de después, sin "Incluir pruebas" y en la misma
+época del mes, porque las cargas de escalas mueven la nota. La semana del
+23/11/2026 mezcla tres versiones, y la semana en que se publique el botón,
+dos: no las uses para comparar.
 
-**Para mirarla en un teléfono de verdad:** la compu no tiene las barras del
+**Para mirarlo en un teléfono de verdad:** la compu no tiene las barras del
 navegador del celular ni su teclado, así que lo que va pegado al pie se
 confirma en un teléfono. Abrí la calculadora con `#medidas` al final de la
 dirección (por ejemplo `liquidar.ar/calcular/comercio-cct-130-75#medidas`) y
-calculá. Con eso la tira aparece aunque ese teléfono ya haya calificado, lo que
-contestes va como **prueba** (no cuenta en el panel) y no se recuerda, y arriba
-aparece un cuadro con las medidas de la pantalla y el navegador. Si algo se ve
-mal, una captura con ese cuadro alcanza para saber por qué.
+calculá. Con eso el botón aparece aunque ese teléfono ya haya calificado, lo
+que contestes va como **prueba** (no cuenta en el panel) y no se recuerda, y
+arriba aparece un cuadro con las medidas de la pantalla y el navegador. Si
+algo se ve mal, una captura con ese cuadro alcanza para saber por qué.
 
 **Qué se guarda:** las estrellas y lo que conteste, más el contexto del recibo
 que calificó, que se toma solo: convenio, mes y categoría, si estaba en el
@@ -213,7 +220,7 @@ estrellas (la medida principal) y el promedio. Abajo, en este orden: qué falló
 **Cuántos siguen después de la estrella** (total, celular y computadora: qué
 parte contestó algo más o apretó "Enviar", qué parte dijo para qué la usó,
 cuántas de las de 3 o menos dijeron qué falló, con la base al lado cuando son
-pocas, y qué parte dejó comentario; si la tira lleva a completar, esos
+pocas, y qué parte dejó comentario; si el botón lleva a completar, esos
 números suben); semana a semana (incluidas las semanas en cero, con la columna
 **Siguieron** para comparar antes y después de un cambio), por convenio, para qué la usan,
 si es la primera vez o ya había calificado, desde dónde, cómo se armó el
@@ -239,17 +246,17 @@ nada (el panel lo marca). Lo que más conviene mirar:
   que califican peor: cargar las tablas del mes a tiempo.
 - **Celular peor que computadora**: revisar la pantalla chica.
 - **Una semana en cero, marcada en rojo**, después de semanas con
-  calificaciones: puede ser que la tira haya dejado de guardar (casi
+  calificaciones: puede ser que el botón haya dejado de guardar (casi
   siempre, reglas sin pegar: ver `docs/continuidad.md`).
 
-Quien no llega a calcular (por un error) no ve la tira: para eso el aviso
+Quien no llega a calcular (por un error) no ve el botón: para eso el aviso
 del error trae "Reportar error / sugerencia", que manda un mail. Ese mail
 lleva la página sin la afiliación sindical ni los datos de la familia.
 
 **Antes de que funcione hay que pegar las reglas** (ver `firestore.rules`, más
 abajo): las calificaciones son lo único que alguien sin sesión puede escribir
 en la base, y las reglas validan cada campo. Sin el bloque de
-"calificaciones" en la consola, la tira dice "No pudimos guardar tu
+"calificaciones" en la consola, el botón dice "No pudimos guardar tu
 calificación" y la pestaña, que no puede leerlas. Si algún día se cambian
 los motivos, los perfiles o cualquier dato que se guarda, se cambian en
 `lib/calificaciones.js` **y** en `firestore.rules` (un test avisa si no
@@ -258,7 +265,7 @@ coinciden) y se vuelven a pegar las reglas.
 **Hay que volver a pegarlas por el cambio del 28/11/2026.** Las reglas de este
 repositorio aceptan un dato nuevo, `yaCalifico` (la marca de quien ya había
 calificado otro recibo). Mientras la consola tenga las de antes no se pierde
-ninguna calificación: la tira prueba con la marca y, si las reglas la
+ninguna calificación: el botón prueba con la marca y, si las reglas la
 rechazan, la manda sin ella, como siempre. Pero sin la marca el panel no
 distingue: todas figuran como "Primera calificación" y **Quiénes** no separa
 nada. Para comprobar que quedaron pegadas, calificá dos recibos seguidos desde
@@ -418,12 +425,17 @@ mandale esa hoja primero.
   homologación, las contribuciones. Con convenio se ve en
   `/novedades/<convenio>` y en la lista general; sin convenio, sólo en la
   general. Para corregir una hay que eliminarla y volver a publicarla.
-  Se ven como la tapa de un diario: **la más nueva va grande, arriba**, y las
-  demás en recuadros, cada uno con su convenio (las que no tienen convenio
-  dicen "El sitio"). Así que la fecha decide cuál es la principal: si dos
-  son del mismo día, el orden entre ellas no se elige. Un título corto y un
-  detalle de dos o tres líneas es lo que mejor entra en un recuadro. El
-  diseño está en Claude Design, en "Novedades tipo diario — LiquidAR".
+  Se ven en **tarjetas iguales, de la más nueva a la más vieja**, a todo el
+  ancho de la pantalla (cuatro por fila en una compu), cada una con su
+  convenio (las que no tienen convenio dicen "El sitio"). Arriba van las
+  píldoras de los convenios, con "Todas" primero, también en la página de
+  cada convenio: desde ahí se vuelve a todas con un toque (desde el
+  30/11/2026; antes era una tapa de diario). El **enlace** se vuelve un
+  botón que dice adónde lleva: "Ver la escala" si va a una escala, "Ver el
+  acuerdo" si va a otra página de un acuerdo. Si lleva a un índice (todos
+  los acuerdos, todas las novedades) no hay botón: conviene enlazar la
+  página del acuerdo del que se habla. Un título corto y un detalle de una
+  o dos líneas es lo que mejor entra en una tarjeta.
 - **Google**: el sitio está en Search Console, con la cuenta
   `info@liquidar.ar` (verificación por DNS). Cada página declara su propio
   título, descripción, canonical e imagen para compartir; `/sitemap.xml`
@@ -442,6 +454,16 @@ mandale esa hoja primero.
   llega ahí. `scripts/restaurar.mjs` entra con ese mail (o con `ADMIN_EMAIL`
   de `.env.local`, si está). Hasta el 11/10/2026 el usuario era
   `admin@csueldos.com`, un dominio que nadie tenía registrado.
+- **Modo noche** (desde el 29/11/2026): el interruptor del sol y la luna, al
+  final de la barra de arriba, pone el sitio en grises oscuros (grafito), con
+  la menta en los botones y dos luces, menta y lila, en el escenario de la
+  portada (desde el 30/11/2026; antes era todo verde). Sin tocarlo el
+  sitio se ve de día (no sigue al modo oscuro del teléfono) y lo elegido queda
+  guardado en ese navegador. El panel de administración se ve siempre de día,
+  y el recibo se imprime siempre en blanco. En un celular de menos de 344 px
+  de ancho el interruptor no entra en la barra de las páginas internas: ahí
+  queda sólo el de la portada. Cómo está hecho y cómo agregar una pantalla
+  sin romperlo: `docs/diseno.md`, "Modo noche".
 - **Las visitas se miden con Cloudflare Web Analytics** (sin cookies, sin
   aviso de consentimiento). Se enciende con la variable
   `NEXT_PUBLIC_CF_BEACON_TOKEN` en el proyecto de Cloudflare Pages (Settings →

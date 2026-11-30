@@ -146,7 +146,7 @@ describe("/novedades/<convenio>", () => {
     expect(h).toContain("Camioneros: nueva escala cargada");
     expect(h).not.toContain("Novedad general del sitio");
     expect(h).toContain("Aviso");
-    expect(h).toContain('href="/acuerdos/camioneros-cct-40-89"');
+    expect(h).toMatch(/<h1[^>]*>Novedades de Camioneros<\/h1>/);
   });
 
   it("un convenio que no existe es un 404 de verdad", async () => {
@@ -154,7 +154,7 @@ describe("/novedades/<convenio>", () => {
     await expect(PaginaNovedades(params("no-existe"))).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/);
   });
 
-  it("muestra el detalle debajo del título, y el título con link lleva a su página", async () => {
+  it("muestra el detalle debajo del título, y el botón lleva a su página", async () => {
     const conDetalle = [
       docRest("novedades", "n3", {
         date: "2026-11-26",
@@ -173,18 +173,26 @@ describe("/novedades/<convenio>", () => {
     expect(h).toContain("Escala de noviembre 2026: los básicos suben 1,7\u00a0%");
     expect(h).toContain("Suben 1,7\u00a0% los 43 básicos y los viáticos respecto de octubre, sin suma no remunerativa.");
     expect(h).toContain('href="/acuerdos/camioneros-cct-40-89/escala-salarial-noviembre-2026"');
+    expect(h).toContain(">Ver la escala</a>");
     expect(h).not.toContain("noindex");
     // El detalle hay que pedirlo: la lectura lleva máscara de campos.
     const pedido = fetchSimulado.mock.calls.map(([u]) => String(u)).find((u) => u.includes("/novedades?"));
     expect(pedido).toContain("mask.fieldPaths=detalle");
   });
 
-  it("lleva a las novedades de todos los convenios, y no repite la sección en cada recuadro", async () => {
+  it("lleva arriba las píldoras de los convenios, con «Todas» para volver, y no repite el convenio en cada tarjeta", async () => {
+    // El dueño (30/11/2026): "cuando hago clic en algún convenio nada me facilita volver atrás".
     vi.stubGlobal("fetch", firestoreSimulado());
     const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
-    expect(h).toMatch(/<a[^>]*href="\/novedades"[^>]*>Las novedades de todos los convenios<\/a>/);
+    const pildoras = h.slice(h.indexOf('aria-label="Novedades por convenio"'), h.indexOf("</nav>"));
+    expect(pildoras).toMatch(/<a [^>]*href="\/novedades"[^>]*>Todas<\/a>/);
+    expect(pildoras).toMatch(/<a [^>]*aria-current="page"[^>]*>Camioneros<\/a>/);
+    expect(pildoras).not.toContain("UOCRA");
     expect(h).not.toContain("El sitio");
-    expect(h).not.toContain('href="/novedades/camioneros-cct-40-89"');
+    // Ya no lleva el encabezado del convenio ni el link chico al pie.
+    expect(h).not.toContain("Las novedades de todos los convenios");
+    expect(h).not.toContain('aria-label="Páginas del convenio"');
+    expect(h).toContain("max-w-[1536px]");
   });
 
   it("sin novedades del convenio lo dice y no se indexa", async () => {
@@ -329,20 +337,21 @@ describe("/novedades (todas)", () => {
     expect(h).not.toContain("animate-pulse");
   });
 
-  it("es una tapa: el cabezal con la fecha de la última, las secciones y la más nueva como principal", async () => {
+  it("el título, las píldoras con «Todas» marcada y las tarjetas de la más nueva a la más vieja, a todo el ancho", async () => {
     vi.stubGlobal("fetch", firestoreSimulado());
     const h = await html(NovedadesGenerales());
     expect(h).toMatch(/<h1[^>]*>Novedades<\/h1>/);
-    expect(h).toContain("Última novedad: 13 sept 2026");
-    // Las secciones: "Todas" marcada, y sólo los convenios que tienen alguna novedad.
-    const secciones = h.slice(h.indexOf('aria-label="Novedades por convenio"'), h.indexOf("</nav>"));
-    expect(secciones).toMatch(/<span aria-current="page"[^>]*>Todas<\/span>/);
-    expect(secciones).toMatch(/<a[^>]*href="\/novedades\/camioneros-cct-40-89"[^>]*>Camioneros<\/a>/);
-    expect(secciones).not.toContain("UOCRA");
-    // La más nueva (la general, del 13/9) va primera y grande, en la sección del sitio.
+    // Las píldoras: "Todas" marcada, y sólo los convenios que tienen alguna novedad.
+    const pildoras = h.slice(h.indexOf('aria-label="Novedades por convenio"'), h.indexOf("</nav>"));
+    expect(pildoras).toMatch(/<a [^>]*aria-current="page"[^>]*>Todas<\/a>/);
+    expect(pildoras).toMatch(/<a [^>]*href="\/novedades\/camioneros-cct-40-89"[^>]*>Camioneros<\/a>/);
+    expect(pildoras).not.toContain("UOCRA");
+    // La más nueva (la general, del 13/9) va primera, con la sección del sitio.
     expect(h.indexOf("Novedad general del sitio")).toBeLessThan(h.indexOf("Camioneros: nueva escala cargada"));
     expect(h).toContain(">El sitio</span>");
-    expect(h.match(/lg:text-5xl/g)).toHaveLength(1);
+    // El dueño (30/11/2026): la de antes "no aprovecha todo el espacio de la pantalla, queda todo en el medio".
+    expect(h).toContain("max-w-[1536px]");
+    expect(h).not.toContain("max-w-5xl");
   });
 
   it("tiene canonical propio (antes heredaba el de la portada)", () => {
