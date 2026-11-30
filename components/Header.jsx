@@ -1,6 +1,25 @@
 // components/Header.jsx
-// La barra de arriba: la marca a la izquierda y los links a la derecha, en
-// píldoras. La de la página en la que se está va llena, en verde bosque.
+// La barra de arriba: la marca a la izquierda y, a la derecha, los links en
+// píldoras y el interruptor del modo noche. La píldora de la página en la que
+// se está va llena, en el color principal.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): el dueño pidió arriba un interruptor para
+// el modo noche (components/InterruptorDeNoche.jsx). Va al final, después de
+// los links.
+// - En la barra pegada del celular hubo que hacerle lugar: mide 40 px y los
+//   tres links se achican apenas (a 390 px de pantalla, la letra pasa de 15 a
+//   14 px). Por debajo de 344 px no entra de ninguna manera y ahí la barra no
+//   lo muestra: queda el de la portada. El nombre "LiquidAR" aparece desde
+//   600 px (antes, desde 520).
+// - En la portada del celular va en el primer renglón, a la derecha de la
+//   marca, y los links quedan en el segundo, como estaban. Desde 640 px va
+//   todo en un renglón.
+// - Los colores pasaron a nombrarse por su función (`tinta`, `principal`,
+//   `papel`: app/globals.css), que es lo que cambia de noche. El isotipo es un
+//   cuadrado del color principal con "AR" en menta; de noche queda en espejo
+//   (cuadrado menta, "AR" en bosque).
+// - El panel de administración no tiene modo noche, así que su barra no lleva
+//   el interruptor.
 //
 // QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): rediseño "Portada D", elegido por el
 // dueño (docs/diseno.md). La barra tiene dos variantes:
@@ -27,7 +46,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import InterruptorDeNoche from "./InterruptorDeNoche";
 import { LINKS_NAVEGACION } from "@/lib/herramientas";
+import { sinModoNoche } from "@/lib/tema";
 
 /** Hasta cuántos links van en fila también en el celular. Con más, menú desplegable. */
 export const LINKS_EN_FILA = 3;
@@ -39,23 +60,52 @@ function esActivo(href, pathname) {
 }
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
-const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-bosque";
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 
-const PILDORA_ACTIVA = "bg-bosque text-white";
-const PILDORA_OTRA = "text-bosque hover:bg-bosque/10";
+const PILDORA_ACTIVA = "bg-principal text-sobre-principal";
+const PILDORA_OTRA = "text-tinta hover:bg-tinta/10";
 
 // La píldora de un link. En el escenario lleva las medidas de la maqueta; por
 // debajo de 375 px de pantalla se achica en vez de pasar a otro renglón.
 const PILDORA_DEL_ESCENARIO =
   "flex h-11 items-center whitespace-nowrap rounded-full px-[clamp(8px,3.2vw,12px)] text-[clamp(13px,4vw,15px)] font-semibold transition-[background-color] duration-[180ms] motion-reduce:transition-none min-[924px]:px-[clamp(12px,1.3vw,18px)]";
 // En la barra pegada, las tres tienen que entrar al lado del isotipo desde
-// 320 px de pantalla.
+// 320 px de pantalla, y desde 344 px, además, al lado del interruptor: a
+// partir de ahí el relleno y la letra crecen con la pantalla hasta sus 12 y
+// 15 px (medido a 344, 360, 375, 390, 412 y 430 px: sobran unos 4 px).
 const PILDORA_DE_LA_BARRA =
+  "flex h-11 items-center whitespace-nowrap rounded-full px-[clamp(6px,2.4vw,12px)] text-[clamp(12.5px,4vw,15px)] font-semibold transition-[background-color] duration-[180ms] motion-reduce:transition-none min-[344px]:px-[clamp(5px,calc(8vw-22.5px),12px)] min-[344px]:text-[clamp(12.5px,3.6vw,15px)] min-[924px]:px-[clamp(12px,1.3vw,18px)]";
+// La misma barra sin interruptor (el panel de administración): como antes.
+const PILDORA_DE_LA_BARRA_SIN_INTERRUPTOR =
   "flex h-11 items-center whitespace-nowrap rounded-full px-[clamp(6px,2.4vw,12px)] text-[clamp(12.5px,4vw,15px)] font-semibold transition-[background-color] duration-[180ms] motion-reduce:transition-none min-[924px]:px-[clamp(12px,1.3vw,18px)]";
 
 const BOTON_DEL_MENU =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-white text-bosque hover:border-borde-hover hover:bg-hoja-hover md:hidden";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-papel text-tinta hover:border-borde-hover hover:bg-hoja-hover md:hidden";
 const RENGLON_DEL_MENU = "flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold";
+
+const NOMBRE = "whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em]";
+const NOMBRE_DESDE_600 = "hidden whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em] min-[600px]:inline";
+
+// Dónde va cada cosa, según la variante y si los links van en fila o en menú.
+// - Escenario con los links en fila: en el celular la marca y el interruptor
+//   van en el primer renglón y los links en el segundo; desde 640 px, todo en
+//   un renglón (marca, links, interruptor). El orden en el HTML es siempre el
+//   de la compu, que es el que recorre el Tab.
+//   Con menos no entran: marca, links e interruptor piden 530 px, y a 600 px
+//   de pantalla con barra de scroll quedan 528.
+const FILA_DEL_ESCENARIO = "order-3 flex basis-full flex-wrap items-center gap-1 sm:order-2 sm:ml-auto sm:basis-auto";
+const INTERRUPTOR_DEL_ESCENARIO = "order-2 ml-auto sm:order-3 sm:-ml-3";
+// - Escenario con menú: marca, (links desde 768 px), interruptor y botón del menú.
+const FILA_DEL_ESCENARIO_CON_MENU = "hidden items-center gap-1 md:ml-auto md:flex";
+const INTERRUPTOR_DEL_ESCENARIO_CON_MENU = "ml-auto md:-ml-3";
+// - Barra: los links, el interruptor y el botón del menú van juntos a la derecha.
+const DERECHA_DE_LA_BARRA = "flex min-w-0 items-center gap-1.5 min-[520px]:gap-3";
+const FILA_DE_LA_BARRA = "flex min-w-0 items-center gap-0.5 min-[520px]:gap-1";
+const FILA_DE_LA_BARRA_CON_MENU = "hidden items-center gap-1 md:flex";
+// Con los tres links en fila, por debajo de 344 px el interruptor no entra
+// (`max-[344px]` es "menos de 344": el complemento exacto del `min-[344px]`
+// de las píldoras).
+const INTERRUPTOR_DE_LA_BARRA = "max-[344px]:hidden";
 
 /**
  * @param variante  "barra" (la de todo el sitio) o "escenario" (la de la portada).
@@ -67,6 +117,8 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
   const enEscenario = variante === "escenario";
   // Con 4 links o más, en el celular van en un menú que se despliega.
   const conMenu = links.length > LINKS_EN_FILA;
+  // El panel de administración se ve siempre de día: no lleva interruptor.
+  const conInterruptor = !sinModoNoche(pathname);
 
   // El menú del celular se despliega adentro de la barra, que va pegada
   // arriba: abierto, seguía tapando la página mientras se la desplazaba (con el
@@ -86,30 +138,22 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
     };
   }, [open]);
 
-  // En la barra pegada del celular, con los links en fila, la marca es sólo el
-  // isotipo: el nombre vuelve cuando hay lugar (desde 520 px de pantalla).
+  // En la barra pegada, con los links en fila, la marca es sólo el isotipo: el
+  // nombre vuelve cuando hay lugar (desde 600 px de pantalla).
   const nombreSiempre = enEscenario || conMenu;
   const marca = (
     <Link
       href="/"
       aria-label="LiquidAR, inicio"
-      className={`flex min-h-12 shrink-0 items-center gap-2.5 rounded-[10px] text-bosque ${FOCO}`}
+      className={`flex min-h-12 shrink-0 items-center gap-2.5 rounded-[10px] text-tinta ${FOCO}`}
     >
       <span
         aria-hidden="true"
-        className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-bosque text-[15px] font-extrabold tracking-[.02em] text-menta"
+        className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-principal text-[15px] font-extrabold tracking-[.02em] text-menta noche:text-bosque"
       >
         AR
       </span>
-      <span
-        className={
-          nombreSiempre
-            ? "whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em]"
-            : "hidden whitespace-nowrap text-[23px] font-extrabold tracking-[-0.02em] min-[520px]:inline"
-        }
-      >
-        LiquidAR
-      </span>
+      <span className={nombreSiempre ? NOMBRE : NOMBRE_DESDE_600}>LiquidAR</span>
     </Link>
   );
 
@@ -119,7 +163,7 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
       onClick={() => setOpen(!open)}
       aria-expanded={open}
       aria-controls="mobile-menu"
-      className={`${BOTON_DEL_MENU} ${FOCO}`}
+      className={enEscenario ? `${BOTON_DEL_MENU} -ml-3 ${FOCO}` : `${BOTON_DEL_MENU} ${FOCO}`}
     >
       <span className="sr-only">{open ? "Cerrar menú" : "Abrir menú"}</span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -134,18 +178,20 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
 
   // Los links salen de lib/herramientas.js. Antes estaban escritos dos veces,
   // una acá y otra en el panel móvil, y había que acordarse de tocar las dos.
-  const pildora = enEscenario ? PILDORA_DEL_ESCENARIO : PILDORA_DE_LA_BARRA;
+  const pildora = enEscenario
+    ? PILDORA_DEL_ESCENARIO
+    : conInterruptor && !conMenu
+    ? PILDORA_DE_LA_BARRA
+    : PILDORA_DE_LA_BARRA_SIN_INTERRUPTOR;
+  const claseDeLaFila = enEscenario
+    ? conMenu
+      ? FILA_DEL_ESCENARIO_CON_MENU
+      : FILA_DEL_ESCENARIO
+    : conMenu
+    ? FILA_DE_LA_BARRA_CON_MENU
+    : FILA_DE_LA_BARRA;
   const fila = (
-    <nav
-      aria-label="Principal"
-      className={
-        conMenu
-          ? "hidden items-center gap-1 md:flex"
-          : enEscenario
-          ? "flex flex-wrap items-center gap-1"
-          : "flex min-w-0 items-center gap-0.5 min-[520px]:gap-1"
-      }
-    >
+    <nav aria-label="Principal" className={claseDeLaFila}>
       {links.map((l) => {
         const activo = esActivo(l.href, pathname);
         return (
@@ -161,6 +207,15 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
       })}
     </nav>
   );
+
+  const claseDelInterruptor = enEscenario
+    ? conMenu
+      ? INTERRUPTOR_DEL_ESCENARIO_CON_MENU
+      : INTERRUPTOR_DEL_ESCENARIO
+    : conMenu
+    ? ""
+    : INTERRUPTOR_DE_LA_BARRA;
+  const interruptor = conInterruptor ? <InterruptorDeNoche className={claseDelInterruptor} /> : null;
 
   // Plegado queda inerte: con max-height 0 los links seguían recibiendo el
   // foco y el Tab "desaparecía" dos veces.
@@ -199,8 +254,9 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
         className="relative col-start-1 row-start-1 mx-auto flex w-full max-w-[1232px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-[clamp(18px,3.4vw,40px)] pt-[18px] print:hidden"
       >
         {marca}
-        {botonDelMenu}
         {fila}
+        {interruptor}
+        {botonDelMenu}
         {menu}
       </header>
     );
@@ -209,14 +265,20 @@ export default function Header({ variante = "barra", links = LINKS_NAVEGACION })
   return (
     <header
       data-variante="barra"
-      className="sticky top-0 z-20 border-b border-linea bg-white shadow-[0_1px_2px_rgba(11,61,46,0.04)] print:hidden"
+      // El fondo es el de la página y no el de las tarjetas: a la derecha de
+      // la barra queda la franja de la barra de scroll, que es de la página,
+      // y de noche se notaba el corte.
+      className="sticky top-0 z-20 border-b border-linea bg-fondo shadow-[0_1px_2px_rgba(11,61,46,0.04)] print:hidden"
     >
       {/* El mismo tope que el contenido (1600 px), para que la marca y el menú queden alineados con él. */}
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-[var(--h-header)] items-center justify-between gap-2 min-[520px]:gap-6">
           {marca}
-          {botonDelMenu}
-          {fila}
+          <div className={DERECHA_DE_LA_BARRA}>
+            {fila}
+            {interruptor}
+            {botonDelMenu}
+          </div>
         </div>
         {menu}
       </div>

@@ -36,15 +36,38 @@ describe("los colores de la marca", () => {
   it.each(Object.entries(COLORES))("%s es %s", (nombre, valor) => {
     expect(cssLimpio).toMatch(new RegExp(`--color-${nombre}:\\s*${valor};`, "i"));
   });
+
+  // Desde el modo noche (29/11/2026) las pantallas nombran los colores por su
+  // función. De día valen lo mismo que eligió el dueño; los de noche y sus
+  // contrastes están en test/modoNoche.test.js.
+  const POR_FUNCION = {
+    fondo: "#FFFFFF",
+    papel: "#FFFFFF",
+    tinta: COLORES.bosque,
+    "tinta-suave": COLORES.musgo,
+    principal: COLORES.bosque,
+    "principal-hover": COLORES["bosque-hover"],
+    "sobre-principal": "#FFFFFF",
+    escenario: COLORES.menta,
+    "escenario-luz": COLORES["menta-luz"],
+    "sobre-escenario": COLORES["bosque-suave"],
+  };
+  const tema = /@theme\s*\{([\s\S]*?)\n\}/.exec(cssLimpio.replace(/\r/g, ""))?.[1] ?? "";
+
+  it.each(Object.entries(POR_FUNCION))("de día, %s es %s", (nombre, valor) => {
+    expect(tema).toMatch(new RegExp(`--color-${nombre}:\\s*${valor};`, "i"));
+  });
 });
 
 describe("la letra y el fondo", () => {
   const cuerpo = /(^|\})\s*body\s*\{([^}]*)\}/.exec(cssLimpio)?.[2] ?? "";
 
-  it("el body es blanco liso, con el texto en bosque", () => {
-    expect(cuerpo).toMatch(/background:\s*#fff;/);
-    expect(cuerpo).toMatch(/color:\s*var\(--color-bosque\);/);
+  it("el body es liso, con el fondo y el texto de los colores por función (blanco y bosque, de día)", () => {
+    expect(cuerpo).toMatch(/background:\s*var\(--color-fondo\);/);
+    expect(cuerpo).toMatch(/color:\s*var\(--color-tinta\);/);
     expect(cuerpo).not.toMatch(/gradient/);
+    // Ningún color escrito a mano: de noche tiene que poder cambiar.
+    expect(cuerpo).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
   it("las cifras son de ancho fijo en todo el sitio: Figtree las trae proporcionales", () => {
@@ -100,6 +123,8 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "components/Marco.jsx",
     "components/Header.jsx",
     "components/Portada.jsx",
+    // El interruptor del modo noche, que va en la barra (29/11/2026).
+    "components/InterruptorDeNoche.jsx",
     // El botón flotante "¿Te sirvió este cálculo?" (29/11/2026).
     "components/calculadora/CalificarExperiencia.jsx",
     "components/calculadora/calificacion/piezas.jsx",
@@ -121,7 +146,7 @@ describe("las pantallas que ya tienen la piel nueva", () => {
   it("el único degradé de la portada es la luz del escenario", () => {
     const portada = sinComentarios(leer("components/Portada.jsx"));
     expect(portada.match(/bg-radial/g)).toHaveLength(1);
-    expect(portada).toMatch(/bg-radial-\[closest-side\] from-menta-luz\/95 to-menta-luz\/0/);
+    expect(portada).toMatch(/bg-radial-\[closest-side\] from-escenario-luz\/95 to-escenario-luz\/0/);
   });
 
   it.each(["components/Header.jsx", "components/Portada.jsx"])("%s no recorta texto: nada de truncate ni line-clamp", (ruta) => {

@@ -63,9 +63,12 @@ export default function Login() {
             />
           </div>
 
-          <button 
+          {/* Con el mouse encima iba a negro. El negro es lo único que el modo
+              noche no cambia (es el velo de los modales), así que de noche el
+              botón claro quedaba negro con la letra oscura (29/11/2026). */}
+          <button
             type="submit"
-            className="w-full bg-slate-900 hover:bg-black text-white font-bold rounded-lg py-3 transition-colors mt-4"
+            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg py-3 transition-colors mt-4"
           >
             Ingresar al Panel
           </button>

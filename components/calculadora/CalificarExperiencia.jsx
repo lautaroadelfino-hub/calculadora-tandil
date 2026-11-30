@@ -64,6 +64,13 @@
 // LiquidAR se vuelve un tilde y queda "¡Gracias por ayudar a mejorar!", que a
 // los 4,5 s se apoya al pie.
 //
+// DE NOCHE (29/11/2026). Con el modo noche prendido el botón se ve igual que
+// de día: es bosque, con el texto en blanco. Lleva data-de-dia, que hace que
+// adentro sigan valiendo de día los colores que afuera cambian (el blanco, los
+// bordes, el ámbar de las estrellas, el rosa del error): app/globals.css. Lo
+// único propio de la noche es un filo de 1 px, porque el bosque casi no se
+// despega del fondo oscuro de la página.
+//
 // Qué se guarda, y por qué no hay un cartel: lib/calificaciones.js.
 
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
@@ -709,6 +716,7 @@ export default function CalificarExperiencia({
           ref={seccion}
           aria-label="Calificá este cálculo"
           data-achicada={enLinea ? "" : undefined}
+          data-de-dia=""
           inert={!mostrada}
           style={tapa.libre !== null ? { maxHeight: `min(${tapa.libre}px, 26rem)` } : undefined}
           onPointerDownCapture={(e) => {
@@ -721,7 +729,7 @@ export default function CalificarExperiencia({
           }}
           // En una fila es una píldora que mide lo que su contenido; abierto,
           // una tarjeta de hasta 26 rem que crece hacia arriba desde la misma esquina.
-          className={`relative flex max-h-[min(60dvh,26rem)] flex-col bg-bosque px-3 text-white transition-[opacity,translate,box-shadow,border-radius] duration-300 ease-out motion-reduce:transition-opacity @md:px-4 ${
+          className={`relative flex max-h-[min(60dvh,26rem)] flex-col bg-bosque px-3 text-white transition-[opacity,translate,box-shadow,border-radius] duration-300 ease-out motion-reduce:transition-opacity noche:ring-1 noche:ring-musgo @md:px-4 ${
             unaFila ? "w-fit max-w-full rounded-[26px]" : "w-full max-w-[26rem] rounded-[22px]"
           } ${filaAlta ? "pt-1" : "pt-3"} ${unaFila ? "pb-1" : "pb-3"} ${pegada ? "shadow-tarjeta-arriba" : "shadow-none"} ${visibilidad}`}
         >

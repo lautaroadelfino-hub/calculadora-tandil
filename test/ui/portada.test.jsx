@@ -111,6 +111,11 @@ function tamaño() {
   return [...new Set([...deTarjetas, deGrilla, deMarco])].join("+");
 }
 /** Cualquier cosa en la que se pueda escribir: la portada no tiene ninguna. */
+// Los dibujos de la página. El único que hay es el del interruptor del modo
+// noche (el sol y la luna, en la barra): es su rótulo, no un adorno, y lo
+// prueba test/ui/interruptorDeNoche.test.jsx.
+const dibujos = (contenedor) =>
+  [...contenedor.querySelectorAll("img, svg, picture, canvas")].filter((d) => !d.closest('[role="switch"]'));
 const camposParaEscribir = () => [...screen.queryAllByRole("searchbox"), ...screen.queryAllByRole("textbox"), ...screen.queryAllByRole("combobox")];
 const estado = () => document.querySelector("[aria-live='polite']").textContent;
 
@@ -166,9 +171,11 @@ describe("con los tres convenios de hoy", () => {
     expect(tamaño()).toBe("grande");
   });
 
-  it("no hay dibujos: ni imágenes ni íconos", () => {
+  it("no hay dibujos: ni imágenes ni íconos (salvo el sol y la luna del interruptor del modo noche)", () => {
     const { container } = render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
-    expect(container.querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
+    expect(dibujos(container)).toHaveLength(0);
+    // Y el contenido, sin excepción: ni en el título ni en las tarjetas.
+    expect(screen.getByRole("main").querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
   });
 });
 
@@ -241,7 +248,8 @@ describe("con muchos convenios", () => {
 
   it("con muchos tampoco hay dibujos ni íconos: la lupa se fue con el buscador", () => {
     const { container } = render(<Portada convenios={convenios(14)} />);
-    expect(container.querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
+    expect(dibujos(container)).toHaveLength(0);
+    expect(screen.getByRole("main").querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
   });
 
   it("los únicos botones son \"Reportar error / sugerencia\": nada de \"Ver los M convenios\" ni \"Pedir este convenio\"", () => {
@@ -293,7 +301,7 @@ describe("el marco de la portada", () => {
     const escondidos = container.querySelectorAll("div[aria-hidden='true']");
     expect(escondidos).toHaveLength(1);
     const escenario = escondidos[0];
-    expect(clases(escenario)).toContain("bg-menta");
+    expect(clases(escenario)).toContain("bg-escenario");
     expect(escenario.textContent).toBe("");
     // Va en la misma grilla que la barra y el contenido, y no adentro de ninguno.
     expect(escenario.parentElement).toBe(marco());

@@ -12,12 +12,36 @@
 //   estaba en app/layout.js.
 // En los dos casos queda UN solo <main id="contenido">, que es adonde lleva
 // "Saltar al contenido".
+//
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): también cuida el modo noche (lib/tema.js),
+// porque es lo único que está en todas las páginas y sabe la ruta.
+// - Al cambiar de página vuelve a aplicar lo elegido: el panel de
+//   administración se ve siempre de día, así que al entrar ahí el modo noche
+//   se apaga y al salir vuelve. Va antes del pintado (useLayoutEffect) para
+//   que no se vea un cuadro con los colores equivocados.
+// - Si la persona lo cambia en otra pestaña, ésta la sigue.
 "use client";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import Header from "./Header";
+import { CLAVE_DEL_TEMA, aplicarTema, temaElegido } from "@/lib/tema";
 
 export default function Marco({ children }) {
   const pathname = usePathname() || "/";
+
+  useLayoutEffect(() => {
+    aplicarTema(temaElegido(), pathname);
+  }, [pathname]);
+
+  useEffect(() => {
+    // `key` es null cuando se borra todo lo guardado del sitio.
+    const alCambiarEnOtraPestaña = (e) => {
+      if (e.key === null || e.key === CLAVE_DEL_TEMA) aplicarTema(temaElegido());
+    };
+    window.addEventListener("storage", alCambiarEnOtraPestaña);
+    return () => window.removeEventListener("storage", alCambiarEnOtraPestaña);
+  }, []);
+
   if (pathname === "/") return children;
 
   return (

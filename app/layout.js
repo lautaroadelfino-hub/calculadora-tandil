@@ -6,6 +6,7 @@ import AuthNavFloating from "../components/AuthNavFloating";
 import Marco from "../components/Marco";
 import Analitica from "../components/Analitica";
 import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
+import { COLOR_DEL_NAVEGADOR, GUION_DEL_TEMA } from "../lib/tema";
 
 // El sitio vive detrás de Cloudflare, así que carga rápido, que es algo que
 // Google premia. Lo que faltaba era decirle DE QUÉ se trata: el título era
@@ -69,19 +70,32 @@ export const metadata = {
 
 // 👇 Next 16: themeColor va en viewport, no en metadata
 // Blanco, como el fondo de la página: el verde de antes (#10B981) ya no es el
-// de la marca (28/11/2026).
+// de la marca (28/11/2026). De noche lo cambia lib/tema.js por el del fondo
+// oscuro (29/11/2026).
 export const viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: COLOR_DEL_NAVEGADOR.dia,
 };
 
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): modo noche (lib/tema.js). El servidor no
+// sabe qué eligió cada persona (queda guardado en su navegador), así que
+// manda siempre la página de día y un guion mínimo en el <head> que, si
+// corresponde, le pone data-tema="noche" al <html> ANTES de que el navegador
+// pinte nada: sin eso, quien lo tiene prendido vería un fogonazo blanco en
+// cada carga. Por ese atributo que React no escribió, el <html> lleva
+// suppressHydrationWarning (es lo que indica la guía de Next,
+// "preventing flash before hydration"). El guion va con dangerouslySetInnerHTML
+// porque es texto nuestro, fijo, sin nada que venga de afuera.
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={figtree.variable}>
+    <html lang="es" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GUION_DEL_TEMA }} />
+      </head>
       <body className="font-sans antialiased min-h-screen overflow-x-hidden">
         {/* Primera parada del tabulador: saltar la barra e ir al contenido. */}
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2.5 focus:font-semibold focus:text-bosque focus:shadow-buscador focus:outline-[3px] focus:outline-offset-[3px] focus:outline-bosque"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-full focus:bg-papel focus:px-4 focus:py-2.5 focus:font-semibold focus:text-tinta focus:shadow-buscador focus:outline-[3px] focus:outline-offset-[3px] focus:outline-principal"
         >
           Saltar al contenido
         </a>

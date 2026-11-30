@@ -630,10 +630,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
             >
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print:shadow-none print:border-0">
 
-              <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 print:hidden">
+              {/* De noche los grises se dan vuelta y esta franja oscura quedaba
+                  como un bloque claro, lo más brillante de la pantalla: ahí va
+                  un tono apenas más claro que la tarjeta, con la letra clara
+                  (las clases `noche:`, 29/11/2026). */}
+              <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3 print:hidden noche:bg-slate-100 noche:text-slate-900">
                 <div>
                   <h2 ref={tituloReciboRef} tabIndex={-1} className="font-bold outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded">Simulación de recibo</h2>
-                  <p className="text-xs text-slate-300 mt-0.5">{convenio.nombre} · {periodoUsadoNombre}</p>
+                  <p className="text-xs text-slate-300 mt-0.5 noche:text-slate-600">{convenio.nombre} · {periodoUsadoNombre}</p>
                   <p role="status" aria-live="polite" className="sr-only">
                     Recibo calculado para {periodoUsadoNombre}. Neto a cobrar {money(resultadoLiquidacion.totales.neto)}.
                   </p>

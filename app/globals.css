@@ -1,26 +1,74 @@
 /* Carga Tailwind para que puedas usar utilidades en el markup */
 @import "tailwindcss";
 
+/* ===== El modo noche =====
+   QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): el dueño pidió un interruptor arriba para
+   prender y apagar el modo noche (components/InterruptorDeNoche.jsx,
+   lib/tema.js). De noche el <html> lleva data-tema="noche" y de ese atributo
+   cuelga todo: ninguna pantalla pregunta por el tema.
+   - `noche:` delante de una clase la aplica sólo de noche (`noche:text-bosque`).
+     Es para lo poco que no se resuelve cambiando un color.
+   - Los colores de noche están más abajo, en "Los colores de noche".
+   - Todo es sólo de pantalla (`@media screen`): el recibo se imprime siempre
+     con los colores de día. */
+@custom-variant noche {
+  @media screen {
+    &:where([data-tema="noche"] *) {
+      @slot;
+    }
+  }
+}
+
 /* ===== Fundamentos del diseño =====
    QUÉ CAMBIÓ Y POR QUÉ (28/11/2026): el dueño eligió la dirección "Portada D"
    (docs/diseno.md): un escenario verde menta, tarjetas blancas, todo en
    píldoras y un solo color de marca. Estos son sus colores, radios, sombras y
-   movimientos, con nombre: `bg-menta`, `text-bosque`, `border-linea`,
+   movimientos, con nombre: `bg-escenario`, `text-tinta`, `border-linea`,
    `rounded-tarjeta`, `shadow-tarjeta`, `ease-suave`, `animate-subir`. Las
    pantallas públicas usan estos nombres y no la paleta de Tailwind (`slate-`,
    `emerald-`). Los colores con significado de la calculadora (índigo, celeste,
    rosa, ámbar) siguen siendo los de Tailwind.
 
-   Contrastes medidos (WCAG): bosque sobre menta 8,5; bosque sobre blanco 12,2;
-   bosque-suave sobre menta 5,6; musgo sobre blanco 6,5. Sobre menta el texto
-   va en bosque o en bosque-suave: musgo ahí queda en el límite y no se usa. */
+   QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): con el modo noche hay dos clases de
+   colores.
+   - Los de la MARCA no cambian nunca: `menta`, `menta-luz`, `bosque`,
+     `bosque-hover`, `bosque-suave`, `musgo`. Se usan donde el color es ese y
+     no otro (el botón de la calificación, que es siempre bosque).
+   - Los que se nombran por su FUNCIÓN cambian de noche: `fondo` (la página),
+     `papel` (tarjetas y barra), `tinta` y `tinta-suave` (el texto),
+     `principal` y `sobre-principal` (el botón lleno y su texto, la píldora
+     activa, el foco), `escenario`, `escenario-luz` y `sobre-escenario` (el
+     verde de la portada y lo que va escrito encima), `linea`, `borde-pildora`,
+     `borde-hover`, `hoja` y `hoja-hover`. Las pantallas usan éstos: antes
+     decían `text-bosque` o `bg-white`, que de noche no pueden valer lo mismo
+     para un texto, para un botón y para un fondo.
+   De día valen lo que eligió el dueño; de noche, lo de "Los colores de noche".
+
+   Contrastes medidos de día (WCAG): bosque sobre menta 8,5; bosque sobre
+   blanco 12,2; bosque-suave sobre menta 5,6; musgo sobre blanco 6,5. Sobre el
+   escenario el texto va en `tinta` o en `sobre-escenario`: `tinta-suave` ahí
+   queda en el límite y no se usa. Los de noche los comprueba
+   test/modoNoche.test.js. */
 @theme {
+  /* La marca: no cambian nunca. */
   --color-menta: #9FE8B0;
   --color-menta-luz: #E2FDE8;
   --color-bosque: #0B3D2E;
   --color-bosque-hover: #14523F;
   --color-bosque-suave: #1D5A46;
   --color-musgo: #3F6657;
+
+  /* Por función: éstos son los valores de día. */
+  --color-fondo: #FFFFFF;
+  --color-papel: #FFFFFF;
+  --color-tinta: #0B3D2E;
+  --color-tinta-suave: #3F6657;
+  --color-principal: #0B3D2E;
+  --color-principal-hover: #14523F;
+  --color-sobre-principal: #FFFFFF;
+  --color-escenario: #9FE8B0;
+  --color-escenario-luz: #E2FDE8;
+  --color-sobre-escenario: #1D5A46;
   --color-linea: #E3EFE7;
   --color-borde-pildora: #CFE6D7;
   --color-borde-hover: #9FD9B1;
@@ -29,11 +77,6 @@
 
   --radius-tarjeta: 24px;
   --radius-tarjeta-compacta: 22px;
-
-  --shadow-tarjeta: 0 1px 2px rgba(11, 61, 46, .06), 0 22px 44px -22px rgba(11, 61, 46, .35);
-  --shadow-tarjeta-compacta: 0 1px 2px rgba(11, 61, 46, .05), 0 18px 36px -22px rgba(11, 61, 46, .3);
-  --shadow-tarjeta-arriba: 0 2px 4px rgba(11, 61, 46, .06), 0 34px 60px -24px rgba(11, 61, 46, .45);
-  --shadow-buscador: 0 1px 2px rgba(11, 61, 46, .08), 0 14px 28px -18px rgba(11, 61, 46, .45);
 
   --ease-suave: cubic-bezier(.2, .8, .2, 1);
 
@@ -49,6 +92,124 @@
 /* La fuente llega como variable desde el layout: por eso va con "inline". */
 @theme inline {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Las sombras también van con "inline" y por una variable (29/11/2026): así
+     `shadow-tarjeta` queda escrita como var(--sombra-tarjeta) y de noche puede
+     valer otra cosa. Escritas directo en el tema, Tailwind copia el valor en
+     cada clase y no hay cómo cambiarlo después. */
+  --shadow-tarjeta: var(--sombra-tarjeta);
+  --shadow-tarjeta-compacta: var(--sombra-tarjeta-compacta);
+  --shadow-tarjeta-arriba: var(--sombra-tarjeta-arriba);
+  --shadow-buscador: var(--sombra-buscador);
+}
+
+/* Las sombras de día: dos capas teñidas de verde. */
+:root {
+  --sombra-tarjeta: 0 1px 2px rgba(11, 61, 46, .06), 0 22px 44px -22px rgba(11, 61, 46, .35);
+  --sombra-tarjeta-compacta: 0 1px 2px rgba(11, 61, 46, .05), 0 18px 36px -22px rgba(11, 61, 46, .3);
+  --sombra-tarjeta-arriba: 0 2px 4px rgba(11, 61, 46, .06), 0 34px 60px -24px rgba(11, 61, 46, .45);
+  --sombra-buscador: 0 1px 2px rgba(11, 61, 46, .08), 0 14px 28px -18px rgba(11, 61, 46, .45);
+}
+
+/* ===== Los colores de noche =====
+   Sólo de pantalla, y sólo si el <html> lleva data-tema="noche".
+
+   1. Los colores por función, con sus valores de noche. El fondo es un verde
+      casi negro y las tarjetas, un tono más claro; el texto es la menta más
+      clara de la marca; lo principal (el botón lleno, la píldora activa, el
+      foco) pasa a ser la menta, con el texto en bosque: el isotipo y los
+      botones quedan en espejo de los de día.
+   2. Las sombras: sobre un fondo oscuro una sombra no se ve, así que las
+      tarjetas se separan con un filo de 1 px.
+   3. Las paletas de Tailwind que todavía usan las pantallas sin la piel nueva
+      y los colores con significado de la calculadora. No se tocó cada
+      pantalla: se cambia lo que vale cada tono. La regla es el tono ESPEJO de
+      la misma paleta (50 con 950, 100 con 900, 200 con 800, 300 con 700, 400
+      con 600; el 500 queda): un fondo claro pasa a ser el oscuro de ese color
+      y su texto oscuro, el claro, así que cada color sigue diciendo lo mismo
+      (índigo empleador, celeste no remunerativo, rosa descuentos y errores,
+      ámbar avisos). Los grises (slate, gray) no se espejan: van a una rampa
+      verdosa que comparte valores con los colores por función. El blanco pasa
+      a ser el papel de noche. Si una pantalla usa un tono que no está acá,
+      test/modoNoche.test.js lo dice: se agrega con su espejo (los valores
+      están en node_modules/tailwindcss/theme.css).
+   El negro no cambia: es el velo de los modales. */
+@media screen {
+  :root[data-tema="noche"] {
+    color-scheme: dark;
+
+    --color-fondo: #07130E;
+    --color-papel: #0F231B;
+    --color-tinta: #E6F8EA;
+    --color-tinta-suave: #9FBFAE;
+    --color-principal: #9FE8B0;
+    --color-principal-hover: #B8F0C4;
+    --color-sobre-principal: #0B3D2E;
+    --color-escenario: #0E3B2C;
+    --color-escenario-luz: #1A5E45;
+    --color-sobre-escenario: #A8DABB;
+    --color-linea: #1E3A2F;
+    --color-borde-pildora: #2B5444;
+    --color-borde-hover: #4B8369;
+    --color-hoja: #17372A;
+    --color-hoja-hover: #1A3F30;
+
+    --sombra-tarjeta: 0 0 0 1px var(--color-linea), 0 22px 44px -22px rgba(0, 0, 0, .6);
+    --sombra-tarjeta-compacta: 0 18px 36px -22px rgba(0, 0, 0, .55);
+    --sombra-tarjeta-arriba: 0 0 0 1px var(--color-borde-hover), 0 34px 60px -24px rgba(0, 0, 0, .7);
+    --sombra-buscador: 0 0 0 1px var(--color-borde-pildora), 0 14px 28px -18px rgba(0, 0, 0, .7);
+
+    --color-white: var(--color-papel);
+    --color-slate-50: #13291F; --color-slate-100: #183227; --color-slate-200: var(--color-linea); --color-slate-300: var(--color-borde-pildora); --color-slate-400: #6E9383; --color-slate-500: #86AA99; --color-slate-600: var(--color-tinta-suave); --color-slate-700: #B9D5C7; --color-slate-800: #D0E8DB; --color-slate-900: var(--color-tinta);
+    --color-gray-50: #13291F; --color-gray-100: #183227; --color-gray-300: var(--color-borde-pildora); --color-gray-700: #B9D5C7; --color-gray-800: #D0E8DB; --color-gray-900: var(--color-tinta);
+    --color-red-50: #460809; --color-red-100: #82181A; --color-red-700: #FFA3A4;
+    --color-orange-200: #9F2D00; --color-orange-400: #EC5600; --color-orange-700: #FFB970;
+    --color-amber-50: #461901; --color-amber-200: #953D00; --color-amber-300: #B55200; --color-amber-400: #DA7700; --color-amber-600: #FABC00; --color-amber-700: #FFD237; --color-amber-800: #FEE685; --color-amber-900: #FEF3C6;
+    --color-lime-200: #3C6300; --color-lime-400: #64A300; --color-lime-700: #BBF451;
+    --color-green-700: #7BF1A8;
+    --color-emerald-50: #002C22; --color-emerald-100: #004E3B; --color-emerald-200: #005F46; --color-emerald-300: #007857; --color-emerald-400: #009669; --color-emerald-500: #00B980; --color-emerald-600: #00D294; --color-emerald-700: #5EE9B5; --color-emerald-800: #A4F4CF; --color-emerald-900: #D0FAE5;
+    --color-teal-200: #005F5A; --color-teal-400: #009488; --color-teal-700: #46ECD5;
+    --color-sky-50: #052F4A; --color-sky-200: #005987; --color-sky-400: #0084C8; --color-sky-600: #00BBFD; --color-sky-700: #78D4FF; --color-sky-800: #B8E6FE;
+    --color-blue-500: #3280FF; --color-blue-600: #56A2FF; --color-blue-700: #91C5FF;
+    --color-indigo-50: #1E1A4D; --color-indigo-100: #312C85; --color-indigo-200: #372AAC; --color-indigo-700: #A4B4FF; --color-indigo-900: #E0E7FF;
+    --color-violet-50: #2F0D68; --color-violet-200: #5D0EC0; --color-violet-400: #7F22FE; --color-violet-700: #C4B4FF; --color-violet-800: #DDD6FF;
+    --color-rose-50: #4D0218; --color-rose-100: #8B0836; --color-rose-300: #C1003A; --color-rose-400: #E60044; --color-rose-500: #FF2357; --color-rose-700: #FFA3AE; --color-rose-800: #FFCCD3; --color-rose-900: #FFE4E6; --color-rose-950: #FFF1F2;
+  }
+
+  /* Lo que es siempre igual, de día y de noche: el botón "¿Te sirvió este
+     cálculo?", que es bosque con el texto en blanco (lleva data-de-dia).
+     Adentro vuelven a valer los colores de día: los que cambian por función,
+     las sombras, el blanco y los tonos de Tailwind que usa (el ámbar de las
+     estrellas, el rosa del error). Si algo que lleva data-de-dia usa otro
+     tono, test/modoNoche.test.js lo dice. */
+  :root[data-tema="noche"] [data-de-dia] {
+    color-scheme: light;
+
+    --color-fondo: #FFFFFF;
+    --color-papel: #FFFFFF;
+    --color-tinta: #0B3D2E;
+    --color-tinta-suave: #3F6657;
+    --color-principal: #0B3D2E;
+    --color-principal-hover: #14523F;
+    --color-sobre-principal: #FFFFFF;
+    --color-escenario: #9FE8B0;
+    --color-escenario-luz: #E2FDE8;
+    --color-sobre-escenario: #1D5A46;
+    --color-linea: #E3EFE7;
+    --color-borde-pildora: #CFE6D7;
+    --color-borde-hover: #9FD9B1;
+    --color-hoja: #E6F8EA;
+    --color-hoja-hover: #EFFAF2;
+
+    --sombra-tarjeta: 0 1px 2px rgba(11, 61, 46, .06), 0 22px 44px -22px rgba(11, 61, 46, .35);
+    --sombra-tarjeta-compacta: 0 1px 2px rgba(11, 61, 46, .05), 0 18px 36px -22px rgba(11, 61, 46, .3);
+    --sombra-tarjeta-arriba: 0 2px 4px rgba(11, 61, 46, .06), 0 34px 60px -24px rgba(11, 61, 46, .45);
+    --sombra-buscador: 0 1px 2px rgba(11, 61, 46, .08), 0 14px 28px -18px rgba(11, 61, 46, .45);
+
+    --color-white: #FFFFFF;
+    --color-amber-300: #FFD237; --color-amber-400: #FABC00;
+    --color-rose-300: #FFA3AE;
+  }
 }
 
 /* ===== Fondo y tipografía base (sin @apply) =====
@@ -64,13 +225,14 @@ body {
   /* La familia no se fija acá: la pone `font-sans` en el body (app/layout.js),
      que desde el 28/11/2026 es Figtree (--font-sans, arriba). Antes acá había
      una lista de fuentes del sistema que le ganaba a cualquier otra. */
-  color: var(--color-bosque);
-  /* El fondo de TODAS las páginas vive acá, y es blanco liso (28/11/2026).
+  color: var(--color-tinta);
+  /* El fondo de TODAS las páginas vive acá, y es liso: blanco de día
+     (28/11/2026) y un verde casi negro de noche (29/11/2026).
      Antes era un degradé gris; y antes de eso la portada y la calculadora
      pintaban el suyo adentro del margen del layout, y en los 16 a 32 px del
      borde se veía este fondo, distinto: una franja clara a lo largo del
      costado (lo marcó el dueño el 10/10/2026). */
-  background: #fff;
+  background: var(--color-fondo);
   /* Figtree trae las cifras proporcionales: con esto todo importe y toda fecha
      del sitio queda con cifras de ancho fijo, y las columnas se alinean. */
   font-variant-numeric: tabular-nums;

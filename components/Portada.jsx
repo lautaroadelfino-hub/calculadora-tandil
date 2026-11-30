@@ -5,6 +5,13 @@
 // navegador no trae el SDK de Firebase (antes la grilla aparecía casi dos
 // segundos después que la página).
 //
+// QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): modo noche. La portada no pregunta por
+// el tema: sus colores se nombran por su función (`papel`, `tinta`,
+// `principal`, `escenario`; app/globals.css) y son ésos los que cambian de
+// valor de noche. Las sombras de las tarjetas, que de noche no se ven, pasan
+// a ser un filo de 1 px (también desde globals.css). El interruptor está en la
+// barra (components/Header.jsx).
+//
 // QUÉ CAMBIÓ Y POR QUÉ (29/11/2026): sin buscador. Al ver la portada nueva
 // con muchos convenios el dueño decidió que no lleva barra de búsqueda: se
 // muestran todos siempre, en la misma grilla. Con el buscador se fueron el
@@ -66,7 +73,7 @@ const APP_VERSION = "v1.5.0";
 /** El ancho del contenido: 1232 px como máximo, centrado, con su margen. */
 const ANCHO = "relative mx-auto w-full max-w-[1232px] px-[clamp(18px,3.4vw,40px)]";
 
-const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-bosque";
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 
 // El escenario y las tarjetas comparten una grilla de cuatro filas: la barra,
 // el título, la franja en la que las tarjetas pisan el verde y el resto. El
@@ -84,10 +91,10 @@ const GRILLA_COMPACTA = "grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%)
 const ENTRADA =
   "motion-safe:animate-subir nth-2:[animation-delay:80ms] nth-3:[animation-delay:160ms] nth-4:[animation-delay:240ms]";
 
-const TARJETA = "flex min-w-0 flex-col bg-white transition-[translate,box-shadow] duration-[280ms] ease-suave hover:-translate-y-[6px] hover:shadow-tarjeta-arriba motion-reduce:transition-none";
+const TARJETA = "flex min-w-0 flex-col bg-papel transition-[translate,box-shadow] duration-[280ms] ease-suave hover:-translate-y-[6px] hover:shadow-tarjeta-arriba motion-reduce:transition-none";
 const PILDORA = "flex cursor-pointer items-center justify-center rounded-full [transition:background-color_.18s,border-color_.18s,scale_.12s] active:scale-[.98] motion-reduce:transition-none";
-const PRINCIPAL = "bg-bosque font-bold text-white hover:bg-bosque-hover group-hover/cuerpo:bg-bosque-hover";
-const SUAVE = "border-[1.5px] border-borde-pildora bg-white font-semibold text-bosque hover:border-borde-hover hover:bg-hoja-hover";
+const PRINCIPAL = "bg-principal font-bold text-sobre-principal hover:bg-principal-hover group-hover/cuerpo:bg-principal-hover";
+const SUAVE = "border-[1.5px] border-borde-pildora bg-papel font-semibold text-tinta hover:border-borde-hover hover:bg-hoja-hover";
 const NOMBRE = "font-bold [overflow-wrap:anywhere] first:mt-0";
 const CHIP = "self-start rounded-full bg-hoja font-bold [overflow-wrap:anywhere]";
 const RENGLON = "flex justify-between border-t border-linea";
@@ -102,7 +109,7 @@ const PIEZAS = {
     principal: `${PILDORA} ${PRINCIPAL} mt-4 h-[50px] text-[16px]`,
     dos: "mt-2.5 grid grid-cols-2 gap-2.5",
     suave: `${PILDORA} ${SUAVE} h-11 text-[14px]`,
-    descripcion: "mt-2 text-[15px] text-musgo [overflow-wrap:anywhere]",
+    descripcion: "mt-2 text-[15px] text-tinta-suave [overflow-wrap:anywhere]",
   },
   compacta: {
     tarjeta: `${TARJETA} rounded-tarjeta-compacta border border-linea p-[22px] shadow-tarjeta-compacta`,
@@ -116,12 +123,12 @@ const PIEZAS = {
     // más: se ven de 40, y un borde invisible de 2 px arriba y abajo (el
     // `after`) completa los 44 de la zona que se toca.
     suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']`,
-    descripcion: "mt-2 text-[14px] text-musgo [overflow-wrap:anywhere]",
+    descripcion: "mt-2 text-[14px] text-tinta-suave [overflow-wrap:anywhere]",
   },
 };
 
 /** El recuadro blanco de los avisos: sin resultados y sin convenios. */
-const AVISO = "rounded-tarjeta-compacta border border-linea bg-white p-[26px] text-[16px] shadow-tarjeta-compacta";
+const AVISO = "rounded-tarjeta-compacta border border-linea bg-papel p-[26px] text-[16px] shadow-tarjeta-compacta";
 
 /**
  * Tarjeta de convenio. El nombre es el título. Ningún texto se trunca:
@@ -147,13 +154,13 @@ function TarjetaConvenio({ convenio, ultimoAcuerdo, piezas }) {
         <div className={piezas.datos}>
           {convenio.ultimo_periodo_nombre ? (
             <div className={piezas.renglon}>
-              <span className="text-musgo">Escalas hasta</span>
+              <span className="text-tinta-suave">Escalas hasta</span>
               <span className="whitespace-nowrap font-semibold">{convenio.ultimo_periodo_nombre}</span>
             </div>
           ) : null}
           {ultimoAcuerdo ? (
             <div className={piezas.renglon}>
-              <span className="text-musgo">Último acuerdo</span>
+              <span className="text-tinta-suave">Último acuerdo</span>
               <span className="whitespace-nowrap font-semibold">{fechaCorta(ultimoAcuerdo)}</span>
             </div>
           ) : null}
@@ -231,17 +238,17 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
   const estado = fallo ? "No pudimos cargar el listado." : "";
 
   return (
-    // Sin fondo propio: el blanco lo pone el body (app/globals.css). El margen
-    // es mínimo a propósito: el escenario llega casi hasta el borde.
+    // Sin fondo propio: lo pone el body (app/globals.css), blanco de día. El
+    // margen es mínimo a propósito: el escenario llega casi hasta el borde.
     <div className="flex min-h-dvh flex-col p-[clamp(8px,1.2vw,16px)] leading-[normal]">
       <div className={compacta ? MARCO_COMPACTO : MARCO_GRANDE}>
         {/* El escenario: sólo el fondo verde y su luz. Es un dibujo, no
             contenido: la barra y el título van encima, en la misma grilla. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none relative col-start-1 row-start-1 row-end-4 overflow-hidden rounded-[clamp(20px,2.4vw,32px)] bg-menta"
+          className="pointer-events-none relative col-start-1 row-start-1 row-end-4 overflow-hidden rounded-[clamp(20px,2.4vw,32px)] bg-escenario"
         >
-          <div className="absolute -top-[45%] -right-[12%] h-[120%] w-[70%] bg-radial-[closest-side] from-menta-luz/95 to-menta-luz/0 motion-safe:animate-deriva" />
+          <div className="absolute -top-[45%] -right-[12%] h-[120%] w-[70%] bg-radial-[closest-side] from-escenario-luz/95 to-escenario-luz/0 motion-safe:animate-deriva" />
         </div>
 
         <Header variante="escenario" />
@@ -262,10 +269,10 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
             </h1>
 
             <div className="mt-[clamp(22px,2.6vw,34px)]">
-              <h2 id="titulo-convenios" className="text-[20px] font-semibold text-bosque-suave">
+              <h2 id="titulo-convenios" className="text-[20px] font-semibold text-sobre-escenario">
                 Elegí tu convenio
               </h2>
-              <p className="mt-1 min-h-5 text-[15px] text-bosque-suave" aria-live="polite">
+              <p className="mt-1 min-h-5 text-[15px] text-sobre-escenario" aria-live="polite">
                 {estado}
               </p>
             </div>
@@ -338,7 +345,7 @@ export default function Portada({ convenios = [], ultimosAcuerdos = {}, fallo = 
       </div>
 
       <footer className={`${ANCHO} mt-auto`}>
-        <div className="flex flex-wrap gap-x-[22px] gap-y-2 border-t border-linea pt-[14px] pb-2.5 text-[14px] text-musgo">
+        <div className="flex flex-wrap gap-x-[22px] gap-y-2 border-t border-linea pt-[14px] pb-2.5 text-[14px] text-tinta-suave">
           <span>© {new Date().getFullYear()} LiquidAR.ar.</span>
           <span>Versión {APP_VERSION}</span>
           <Link href="/acuerdos" className={`underline ${FOCO}`}>Acuerdos y escalas</Link>
