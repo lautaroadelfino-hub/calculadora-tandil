@@ -124,6 +124,9 @@ describe("se lee: los contrastes, de día y de noche (WCAG)", () => {
     ["tinta", "hoja-hover", 4.5],
     ["tinta-suave", "fondo", 4.5],
     ["tinta-suave", "papel", 4.5],
+    // El rótulo "este mes" y las aclaraciones de las tablas de escalas, y el de "Bruto + no remunerativo" del recibo.
+    ["tinta-suave", "hoja", 4.5],
+    ["tinta-suave", "hoja-hover", 4.5],
     ["sobre-escenario", "escenario", 4.5],
     ["sobre-principal", "principal", 4.5],
     ["sobre-principal", "principal-hover", 4.5],
@@ -252,7 +255,10 @@ describe("las pantallas que todavía usan la paleta de Tailwind", () => {
     expect(usados.size).toBeGreaterThan(40);
     expect(usados.get("slate-900")).toContain("components/calculadora/ReciboOficial.jsx");
     expect(usados.get("amber-400")).toContain("components/calculadora/calificacion/piezas.jsx");
-    expect(usados.get("slate-200")).toContain("components/EscalaDeAcuerdo.jsx");
+    expect(usados.get("slate-200")).toContain("components/calculadora/ReciboOficial.jsx");
+    // Un tono usado por su variable también cuenta. Lo hacía la raya de las
+    // tablas de escalas, hasta que pasó a `var(--color-linea)` (1/12/2026).
+    expect([..."shadow-[1px_0_0_0_var(--color-slate-200)]".matchAll(TONO_EN_VARIABLE)].map((m) => `${m[1]}-${m[2]}`)).toEqual(["slate-200"]);
     expect([...usados.values()].flat().some((ruta) => ruta.includes("admin/"))).toBe(false);
   });
 
@@ -393,6 +399,13 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
     "components/calculadora/CalculadoraConvenio.jsx",
     "components/calculadora/TextoDeCalculadora.jsx",
     "components/EncabezadoConvenio.jsx",
+    "components/piel.js",
+    "app/acuerdos/page.jsx",
+    "app/acuerdos/[convenioId]/page.jsx",
+    "app/acuerdos/[convenioId]/[slug]/page.jsx",
+    "components/ListaAcuerdos.jsx",
+    "components/EscalaDeAcuerdo.jsx",
+    "components/SinDatos.jsx",
   ];
   const DE_MARCA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|decoration|placeholder|divide)-(?:white|black|bosque|bosque-hover|bosque-suave|menta|menta-luz|musgo)(?![\w-])/g;
 

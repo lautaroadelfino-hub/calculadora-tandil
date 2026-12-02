@@ -11,8 +11,17 @@
 // columna, importes a la derecha con los dígitos alineados. Con muchos meses
 // en el celular la tabla se desliza y la categoría queda fija. Los importes
 // van sin "$": el pie de la tabla dice que son pesos.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (1/12/2026): la piel del rediseño "Portada D" (Fase 4
+// del plan, docs/diseno.md). Los colores pasan a nombrarse por su función (de
+// noche cambian solos): el mes en curso y las zonas van sobre `hoja`, el verde
+// claro de los chips, y la fila con el mouse encima sobre `hoja-hover`. La
+// letra de la tabla sube de 14 a 15 px en la compu (en el celular sigue en 13:
+// es lo que deja entrar tres meses sin deslizar). No cambian la forma de la
+// planilla, los textos ni los números.
 import Link from "next/link";
 import { nombreDeLosMeses } from "@/lib/escalasDeAcuerdo";
+import { FOCO, LINK_DE_TEXTO } from "@/components/piel";
 
 const numero = (minimo, maximo = minimo) => (n) =>
   n === null || n === undefined ? "—" : Number(n).toLocaleString("es-AR", { minimumFractionDigits: minimo, maximumFractionDigits: maximo });
@@ -20,7 +29,9 @@ const numero = (minimo, maximo = minimo) => (n) =>
 /** "Personal Auxiliar A": la última palabra corta no se queda sola en el renglón de abajo. */
 const sinHuerfana = (texto) => String(texto).replace(/ (\S{1,3})$/, "\u00a0$1");
 
-const LINK = "font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-4 hover:decoration-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500";
+const LINK = `${LINK_DE_TEXTO} ${FOCO}`;
+/** El título de la sección ("Básicos de noviembre de 2026"). */
+const TITULO_DE_SECCION = "text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-tinta";
 
 /**
  * Una tabla con una fila por concepto y una columna por mes.
@@ -36,19 +47,19 @@ const LINK = "font-medium text-emerald-700 underline decoration-emerald-300 unde
 function Planilla({ titulo, descripcion, encabezado, columnas, grupos, formato, periodoEnCurso }) {
   // La raya vertical sólo hace falta cuando la tabla puede deslizarse: separa
   // la categoría fija de los importes que pasan por debajo. Es del color de
-  // los bordes (slate-200) y lo toma de su variable: escrito en hexadecimal,
-  // de noche quedaba una raya clara sobre la tabla oscura (30/11/2026).
-  const fija = columnas.length > 3 ? " shadow-[1px_0_0_0_var(--color-slate-200)]" : "";
+  // las líneas y lo toma de su variable: escrito en hexadecimal, de noche
+  // quedaba una raya clara sobre la tabla oscura (30/11/2026).
+  const fija = columnas.length > 3 ? " shadow-[1px_0_0_0_var(--color-linea)]" : "";
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-tarjeta-compacta border border-linea bg-papel">
       {/* El título va adentro del recuadro: así dos tablas lado a lado empiezan a la misma altura. */}
-      {titulo ? <h3 className="border-b border-slate-200 px-2 py-2.5 text-sm font-semibold text-slate-900 sm:px-4">{titulo}</h3> : null}
+      {titulo ? <h3 className="border-b border-linea px-2 py-3 text-[15px] font-semibold text-tinta sm:px-[18px]">{titulo}</h3> : null}
       <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[13px] sm:text-sm">
+      <table className="w-full border-collapse text-[13px] sm:text-[15px]">
         <caption className="sr-only">{descripcion}</caption>
         <thead>
-          <tr className="border-b border-slate-300 text-xs text-slate-600">
-            <th scope="col" className={`sticky left-0 z-10 min-w-[6.75rem] bg-white px-2 py-2.5 text-left font-semibold sm:px-4${fija}`}>
+          <tr className="border-b border-borde-pildora text-[13px] text-tinta-suave">
+            <th scope="col" className={`sticky left-0 z-10 min-w-[6.75rem] bg-papel px-2 py-3 text-left align-bottom font-semibold sm:px-[18px]${fija}`}>
               {encabezado}
             </th>
             {columnas.map((c) => (
@@ -57,10 +68,10 @@ function Planilla({ titulo, descripcion, encabezado, columnas, grupos, formato, 
                 scope="col"
                 // El nombre del mes puede partirse en dos renglones ("Noviembre" / "2026"):
                 // en el celular es lo que deja entrar tres meses sin deslizar.
-                className={`px-2 py-2.5 text-right align-bottom font-semibold sm:px-4 sm:whitespace-nowrap ${c.id === periodoEnCurso ? "bg-emerald-50 text-emerald-900" : ""}`}
+                className={`px-2 py-3 text-right align-bottom font-semibold sm:px-[18px] sm:whitespace-nowrap ${c.id === periodoEnCurso ? "bg-hoja text-tinta" : ""}`}
               >
                 {c.nombre}
-                {c.id === periodoEnCurso ? <span className="block text-[11px] font-medium text-emerald-700">este mes</span> : null}
+                {c.id === periodoEnCurso ? <span className="block text-[12px] font-medium text-tinta-suave">este mes</span> : null}
               </th>
             ))}
           </tr>
@@ -69,22 +80,22 @@ function Planilla({ titulo, descripcion, encabezado, columnas, grupos, formato, 
           <tbody key={g.zona || "todas"}>
             {g.zona ? (
               <tr>
-                <th scope="rowgroup" colSpan={columnas.length + 1} className="border-b border-slate-200 bg-slate-50 px-2 py-1.5 text-left text-xs font-semibold text-slate-700 sm:px-4">
+                <th scope="rowgroup" colSpan={columnas.length + 1} className="border-b border-linea bg-hoja px-2 py-2 text-left text-[13px] font-bold text-tinta sm:px-[18px]">
                   {g.zona}
                 </th>
               </tr>
             ) : null}
             {g.filas.map((f) => (
-              <tr key={f.nombre} className="group border-b border-slate-100 last:border-b-0">
-                <th scope="row" className={`sticky left-0 bg-white px-2 py-2 text-left font-normal text-slate-800 group-hover:bg-slate-50 sm:px-4${fija}`}>
+              <tr key={f.nombre} className="group border-b border-linea last:border-b-0">
+                <th scope="row" className={`sticky left-0 bg-papel px-2 py-2 text-left font-normal text-tinta group-hover:bg-hoja-hover sm:px-[18px]${fija}`}>
                   {sinHuerfana(f.nombre)}
-                  {f.aclaracion ? <span className="block text-xs text-slate-500">{f.aclaracion}</span> : null}
+                  {f.aclaracion ? <span className="block text-[13px] text-tinta-suave">{f.aclaracion}</span> : null}
                 </th>
                 {f.valores.map((v, i) => (
                   <td
                     key={columnas[i].id}
-                    className={`px-2 py-2 text-right tabular-nums whitespace-nowrap text-slate-900 sm:px-4 ${
-                      columnas[i].id === periodoEnCurso ? "bg-emerald-50/70 font-medium" : "group-hover:bg-slate-50"
+                    className={`px-2 py-2 text-right tabular-nums whitespace-nowrap text-tinta sm:px-[18px] ${
+                      columnas[i].id === periodoEnCurso ? "bg-hoja font-semibold" : "group-hover:bg-hoja-hover"
                     }`}
                   >
                     {formato(v)}
@@ -112,7 +123,7 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
   const deConvenio = convenio && convenio.nombre ? ` de ${convenio.nombre}` : "";
   const otrosMeses = nombreDeLosMeses(enOtraPagina.flatMap((o) => o.periodos).sort());
   const otros = enOtraPagina.length ? (
-    <ul className="mt-2 space-y-1.5 text-sm">
+    <ul className="mt-2 space-y-2 text-[15px]">
       {enOtraPagina.map(({ acuerdo }) => (
         <li key={acuerdo.id}>
           <Link href={`/acuerdos/${id}/${acuerdo.slug}`} className={LINK}>{acuerdo.titulo}</Link>
@@ -123,9 +134,9 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
 
   if (!vista) {
     return (
-      <section aria-labelledby="escalas-del-acuerdo" className="mt-6">
-        <h2 id="escalas-del-acuerdo" className="text-lg font-semibold text-slate-900">Dónde están los básicos</h2>
-        <p className="mt-1 text-sm text-slate-600">Los de {otrosMeses} están en:</p>
+      <section aria-labelledby="escalas-del-acuerdo" className="mt-8">
+        <h2 id="escalas-del-acuerdo" className={TITULO_DE_SECCION}>Dónde están los básicos</h2>
+        <p className="mt-1.5 text-[15px] text-tinta-suave">Los de {otrosMeses} están en:</p>
         {otros}
       </section>
     );
@@ -140,11 +151,11 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
   // números, que es a lo que se viene. Con uno solo es un renglón y va arriba.
   const mesPorMes = !unMes && conFrases.length ? (
     <div>
-      <h3 className="text-base font-semibold text-slate-900">Mes por mes</h3>
-      <ul className="mt-2 max-w-prose space-y-2 text-sm leading-relaxed text-slate-600">
+      <h3 className="text-[17px] font-semibold text-tinta">Mes por mes</h3>
+      <ul className="mt-2 max-w-prose space-y-2.5 text-[15px] leading-relaxed text-tinta-suave">
         {conFrases.map((r) => (
           <li key={r.periodo}>
-            <span className="font-semibold text-slate-800">{r.nombre}.</span> {r.frases.join(" ")}
+            <span className="font-semibold text-tinta">{r.nombre}.</span> {r.frases.join(" ")}
           </li>
         ))}
       </ul>
@@ -167,11 +178,11 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
   const alCostado = tabla.periodos.length <= 4 && (mesPorMes || viaticos);
 
   return (
-    <section aria-labelledby="escalas-del-acuerdo" className="mt-6">
-      <h2 id="escalas-del-acuerdo" className="text-lg font-semibold text-slate-900">Básicos de {vista.meses}</h2>
-      {unMes && conFrases.length ? <p className="mt-1 max-w-prose text-sm text-slate-600">{conFrases[0].frases.join(" ")}</p> : null}
+    <section aria-labelledby="escalas-del-acuerdo" className="mt-8">
+      <h2 id="escalas-del-acuerdo" className={TITULO_DE_SECCION}>Básicos de {vista.meses}</h2>
+      {unMes && conFrases.length ? <p className="mt-1.5 max-w-prose text-[15px] text-tinta-suave">{conFrases[0].frases.join(" ")}</p> : null}
 
-      <div className={alCostado ? "mt-3 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start" : "mt-3 space-y-6"}>
+      <div className={alCostado ? "mt-4 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start" : "mt-4 space-y-6"}>
         <div className={`space-y-6 ${!alCostado && tabla.periodos.length <= 2 ? "max-w-2xl" : ""}`}>
           <div>
             <Planilla
@@ -182,7 +193,7 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
               formato={numero(tabla.decimales)}
               periodoEnCurso={periodoEnCurso}
             />
-            <p className="mt-2 max-w-prose text-xs leading-relaxed text-slate-500">
+            <p className="mt-2.5 max-w-prose text-[13px] leading-relaxed text-tinta-suave">
               Básico mensual de jornada completa, en pesos. Son los importes con los que liquida la calculadora: pueden diferir en centavos del documento
               por redondeo y, ante una diferencia, vale el documento.
             </p>
@@ -213,8 +224,8 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
       </div>
 
       {otros ? (
-        <div className="mt-5">
-          <p className="text-sm text-slate-600">Los básicos de {otrosMeses} están en:</p>
+        <div className="mt-6">
+          <p className="text-[15px] text-tinta-suave">Los básicos de {otrosMeses} están en:</p>
           {otros}
         </div>
       ) : null}

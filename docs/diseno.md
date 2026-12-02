@@ -27,6 +27,9 @@ Tiene modo noche, que se prende con el interruptor de la barra (ver abajo).
 - Movimiento: `cubic-bezier(.2,.8,.2,1)`; las tarjetas suben 6 px con el mouse;
   las entradas se animan solo con `transform`; con animaciones reducidas, nada.
 - Foco: contorno de 3 px del color principal (bosque de día, menta de noche).
+- Las piezas que se repiten de una pantalla a otra (el ancho de la página, el
+  título, la tarjeta, el chip, los dos botones en píldora, el link de texto y
+  el foco) están en `components/piel.js`. Una pantalla nueva las toma de ahí.
 
 ## Modo noche
 Lo pidió el dueño el 29/11/2026: un interruptor arriba para prenderlo y apagarlo.
@@ -87,12 +90,31 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   enlaza: no hay botón.
 - Sólo se marcan los avisos, en ámbar.
 
+## Acuerdos
+La piel de la Fase 4 (1/12/2026): `app/acuerdos/`, `components/ListaAcuerdos.jsx`
+y `components/EscalaDeAcuerdo.jsx`.
+- Las tres páginas van al ancho de la barra de arriba, como la calculadora y
+  las novedades: el encabezado del convenio no cambia de lugar al pasar de
+  "Calcular" a "Acuerdos".
+- El índice: una tarjeta por convenio, sin el color del sector (un solo color
+  de marca, como en la portada). Cada acuerdo lleva la fecha arriba del título
+  y la descarga en un botón redondo de 44 px.
+- Los acuerdos de un convenio: tarjetas iguales en una grilla que usa todo el
+  ancho, como las de novedades. El tipo va en un chip de un solo color.
+- La página de un acuerdo: la tarjeta del documento, con "Descargar" como
+  botón lleno, y las tablas. En las tablas el mes en curso y las zonas van
+  sobre `hoja`, y la fila con el mouse encima sobre `hoja-hover`; la letra es
+  de 15 px en la compu y de 13 en el celular, que es lo que deja entrar tres
+  meses sin deslizar.
+- Ningún botón lleva una flecha escrita. "Anterior" y "siguiente" llevan una
+  punta dibujada, que dice para qué lado se va.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
   rótulo), las estrellas y la flecha de la calificación, el ícono de descarga
-  de /acuerdos, el del menú del celular (con 4 links o más) y la torta del
-  recibo.
+  de /acuerdos, las puntas de "anterior" y "siguiente" de un acuerdo, el del
+  menú del celular (con 4 links o más) y la torta del recibo.
 - Degradés (salvo las luces del escenario), vidrio esmerilado, fondos semitransparentes.
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
