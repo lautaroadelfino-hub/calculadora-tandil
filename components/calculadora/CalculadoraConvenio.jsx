@@ -44,12 +44,12 @@
 //   hacía parpadear en la esquina con cada cambio. Cada recibo se sigue
 //   pudiendo calificar, y lo calificado no se pega al recibo que sigue.
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
 import { regimenPredeterminado } from "@/lib/contribucionesForm";
-import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, CAMPOS_ENTEROS } from "@/lib/validacionEntradas";
+import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, cantidadesAtadas, CAMPOS_ENTEROS } from "@/lib/validacionEntradas";
 import { DIVISORES } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
@@ -108,6 +108,8 @@ const AVISO = "rounded-[14px] border border-amber-300 bg-amber-50 px-3 py-2.5 te
 const GRILLA_DEL_PUESTO = "grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-y-0 sm:mb-1";
 const CELDA = "flex flex-col sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:pb-4";
 const ETIQUETA_DE_CELDA = `${ETIQUETA} mb-1.5 font-medium sm:self-end`;
+/** Cómo se nombra, al lado de su campo, la unidad de una cantidad atada a una casilla. */
+const UNIDAD_DE_CANTIDAD = { km: "km", dia: "días", viaje: "viajes" };
 /** Las acciones de abajo del recibo: píldoras con borde. */
 const ACCION =
   "inline-flex min-h-10 items-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 text-[14px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
@@ -515,6 +517,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // El aviso "Cambiaste datos" queda para cuando no pudo recalcular sola.
   const avisoDeCambios = desactualizado && recalculoFallido;
   const hayErrores = Object.keys(errores).length > 0;
+  // ¿El sueldo del recibo llega a pagar Ganancias? Recién ahí se muestran sus opciones.
+  const llegaAGanancias = resultadoLiquidacion?.metodo?.llegaAGanancias === true;
   // ¿Las tablas de Ganancias son de otro SEMESTRE? Se cargan por semestre
   // (2026-07 vale de julio a diciembre): que sean de otro mes no dice nada.
   // Antes se comparaba el mes y noviembre avisaba "de otro semestre" con la
@@ -586,6 +590,13 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // formato: por eso van en la grilla de los datos del puesto y no con las
   // opciones de simulación, y la aclaración es una sola para los dos, abajo,
   // para que los dos campos queden a la misma altura.
+  // Las cantidades atadas a una pregunta de sí o no (los km de Camioneros, que
+  // sólo se pagan al chofer de larga distancia) van en el mismo recuadro que
+  // su pregunta, al costado de la casilla, y bloqueadas hasta que se tilda (el
+  // dueño, 2/12/2026). Antes eran un campo suelto más abajo: quien cargaba
+  // 5.000 km sin tildar la casilla no veía ni un peso ni un aviso.
+  const atadas = cantidadesAtadas(convenio);
+  const cantidadesDe = (idPregunta) => (convenio.inputs_requeridos || []).filter((i) => atadas[i.id]?.pregunta === idPregunta);
   const despuesDe = campoAntesDeLosFeriados(convenio);
   const celdaDeFeriados = (id, etiqueta) => (
     <div key={id} className={CELDA}>
@@ -651,8 +662,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
               <div className={GRILLA_DEL_PUESTO}>
                 {despuesDe === null && camposDeFeriados}
-                {(convenio.inputs_requeridos || []).flatMap((input) => [
-                  <div key={input.id} className={`${CELDA} ${input.tipo === "select" ? "sm:col-span-2" : ""}`}>
+                {(convenio.inputs_requeridos || []).filter((input) => !atadas[input.id]).flatMap((input) => [
+                  <div key={input.id} className={`${CELDA} ${input.tipo === "select" || cantidadesDe(input.id).length > 0 ? "sm:col-span-2" : ""}`}>
                     <label htmlFor={input.id} className={ETIQUETA_DE_CELDA}>{input.label}</label>
 
                     {/* Las opciones van en el orden en que las cargó el convenio (el
@@ -665,9 +676,31 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     )}
                     {input.tipo === "number" && campoNumero(input.id, "w-full", "", CAMPOS_ENTEROS.includes(input.id))}
                     {input.tipo === "boolean" && (
-                      <span className="flex min-h-12 items-center gap-2.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none">
-                        <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-[18px] w-[18px] cursor-pointer accent-principal" />
-                        <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
+                      <span className={`flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none ${cantidadesDe(input.id).length > 0 ? "py-1" : ""}`}>
+                        <span className="flex min-h-10 items-center gap-2.5">
+                          <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-[18px] w-[18px] cursor-pointer accent-principal" />
+                          <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
+                        </span>
+                        {/* La cantidad de esa pregunta, al costado: se escribe recién con la casilla tildada. */}
+                        {cantidadesDe(input.id).map((cantidad) => (
+                          <span key={cantidad.id} className="ml-auto flex items-center gap-2">
+                            <input
+                              id={cantidad.id}
+                              type="text"
+                              inputMode="decimal"
+                              autoComplete="off"
+                              name={cantidad.id}
+                              aria-label={cantidad.label}
+                              disabled={!valoresUsuario[input.id]}
+                              value={valoresUsuario[cantidad.id] ?? ""}
+                              onChange={handleChange}
+                              aria-invalid={errores[cantidad.id] ? "true" : undefined}
+                              aria-describedby={errores[cantidad.id] ? `${cantidad.id}-error` : undefined}
+                              className={`h-10 w-28 rounded-[10px] border-[1.5px] px-2.5 text-right text-[16px] text-tinta transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:border-linea disabled:bg-hoja disabled:text-tinta-suave ${errores[cantidad.id] ? CAMPO_MAL : CAMPO_BIEN}`}
+                            />
+                            <span className={`text-[15px] ${valoresUsuario[input.id] ? "text-tinta" : "text-tinta-suave"}`}>{UNIDAD_DE_CANTIDAD[atadas[cantidad.id].unidad] || ""}</span>
+                          </span>
+                        ))}
                       </span>
                     )}
                     {pieDeCelda(input.id, input.tipo === "select" ? (
@@ -680,7 +713,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         )}
                       </>
                     ) : (
-                      descartaDecimales === input.id && <span role="status" className={`${ACLARACION} mt-1.5`}>Van años enteros.</span>
+                      <>
+                        {descartaDecimales === input.id && <span role="status" className={`${ACLARACION} mt-1.5`}>Van años enteros.</span>}
+                        {cantidadesDe(input.id).map((cantidad) => <Fragment key={cantidad.id}>{mensajeError(cantidad.id)}</Fragment>)}
+                      </>
                     ))}
                   </div>,
                   ...(input.id === despuesDe ? camposDeFeriados : []),
@@ -759,7 +795,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 </div>
               </details>
 
-              {/* SITUACIÓN FAMILIAR (afecta el Impuesto a las Ganancias) */}
+              {/* SITUACIÓN FAMILIAR (afecta el Impuesto a las Ganancias). Aparece
+                  sólo cuando el sueldo del recibo llega a pagar el impuesto
+                  (el dueño, 2/12/2026: "si el monto no llega a ganancias... que
+                  no aparezca el panel"). Casi ningún sueldo de convenio llega,
+                  y eran cuatro campos entre la persona y el botón de calcular.
+                  El motor lo mira sin cónyuge ni hijos: si con ellos el
+                  impuesto queda en cero, el bloque sigue a la vista. */}
+              {llegaAGanancias && (
               <details open={familiaAbierta} onToggle={(e) => setFamiliaAbierta(e.currentTarget.open)} className={`${PARTE} p-4 space-y-3`}>
                 <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] [&::-webkit-details-marker]:hidden ${FOCO}`}>
                   <h2 className={TITULO_DE_PARTE}>Ganancias</h2>
@@ -801,6 +844,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   <div className="flex flex-col items-end">{campoNumero("hijos_incapacitados", "w-24 text-center")}{mensajeError("hijos_incapacitados")}</div>
                 </div>
               </details>
+              )}
 
               {(hayErrores || errorCalculo) && (
                 <div role="alert" className="rounded-[18px] border border-rose-300 bg-rose-50 px-4 py-3 text-[15px] text-rose-800">
@@ -976,6 +1020,17 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 {resultadoLiquidacion.ganancias?.aplica && (
                   <p className="text-[13px] text-amber-700">
                     El Impuesto a las Ganancias es una <b>estimación mensual</b>.
+                  </p>
+                )}
+                {/* Las opciones de Ganancias aparecen en el formulario recién
+                    con este recibo: se dice dónde, y el botón lleva. */}
+                {llegaAGanancias && (
+                  <p className={`${ACLARACION} print:hidden`}>
+                    ¿Cónyuge o hijos a cargo? Se cargan en{" "}
+                    <button type="button" onClick={() => enfocarCampo("ganancias_sac")} className={`rounded-[6px] font-semibold text-tinta underline underline-offset-2 ${FOCO}`}>
+                      Ganancias
+                    </button>
+                    .
                   </p>
                 )}
 
