@@ -52,6 +52,20 @@ const SOLO_ANCHO = "hidden sm:table-cell";
 /** Una casilla del encabezado que la simulación no tiene: en blanco, y el lector de pantalla lo dice. */
 const SinCompletar = () => <span className="sr-only">sin completar</span>;
 
+// La cantidad corta que cierra un concepto, entre paréntesis: "(1 día)",
+// "(10 hs)", "(11%)". En el celular, "Feriado trabajado No Remunerativo (1
+// día)" se partía justo ahí, con el "(1" arriba y el "día)" abajo. Hasta diez
+// caracteres: una aclaración larga ("(15%, ítems 5.3.3 / 5.3.6 / 5.3.8)") sí
+// tiene que poder partirse, o se sale de la columna.
+const CANTIDAD_AL_FINAL = /^(.*\S) (\([^()]{1,10}\))$/;
+
+/** El concepto de un renglón, con esa cantidad del final sin partir. El texto es el mismo. */
+function Concepto({ texto }) {
+  const partes = CANTIDAD_AL_FINAL.exec(String(texto || ""));
+  if (!partes) return texto;
+  return <>{partes[1]} <span className="whitespace-nowrap">{partes[2]}</span></>;
+}
+
 /** Una franja gris de total: título centrado en negrita e importe a la derecha, como en el modelo. */
 function Franja({ titulo, importe, grande = false }) {
   return (
@@ -100,7 +114,7 @@ function Tabla({ filas, titulo, vacio }) {
           return (
             <tr key={i} className={tono}>
               <td className={`${CELDA} [overflow-wrap:anywhere]`} title={f.explicacion || undefined}>
-                {linea.concepto}
+                <Concepto texto={linea.concepto} />
                 {/* "no rem." no se parte en dos renglones: con un concepto largo
                     ("Feriado trabajado No Remunerativo") quedaba "NO" arriba y "REM." abajo. */}
                 {linea.tipo === "no_remunerativo" && (
