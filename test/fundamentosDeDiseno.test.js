@@ -147,6 +147,9 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "components/ListaAcuerdos.jsx",
     "components/EscalaDeAcuerdo.jsx",
     "components/SinDatos.jsx",
+    // La página que no existe y la silueta de carga de la calculadora (1/12/2026).
+    "app/not-found.js",
+    "app/calcular/[convenioId]/loading.js",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 
