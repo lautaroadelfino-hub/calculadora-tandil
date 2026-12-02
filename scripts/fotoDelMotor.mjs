@@ -148,6 +148,9 @@ function variantesDePrueba(produccion) {
     // regla donde las sumas no generan adicionales (el SAC es la mitad de la suma sola).
     variante("nr-genera-sac", comercio, (r) => { r.no_remunerativo_genera_sac = true; }),
     variante("nr-genera-sac-sin-adicionales", comercio, (r) => { r.no_remunerativo_genera_sac = true; r.no_remunerativo_genera_adicionales = false; }),
+    // Las horas extras y las vacaciones de esas sumas (2/12/2026): solas, y con el SAC.
+    variante("nr-genera-horas-y-vacaciones", comercio, (r) => { r.no_remunerativo_genera_horas_extras = true; r.no_remunerativo_genera_vacaciones = true; }),
+    variante("nr-genera-todo", comercio, (r) => { r.no_remunerativo_genera_sac = true; r.no_remunerativo_genera_horas_extras = true; r.no_remunerativo_genera_vacaciones = true; }),
     variante("jornada-44-192", comercio, (r) => { r.jornada = { horas_semanales_completas: 44, divisor_horas_mensuales: 192 }; }),
     variante("antiguedad-diferida-presentismo-basico", comercio, (r) => {
       r.antiguedad.aplica_sobre = "basico_mas_adicionales";
@@ -222,6 +225,7 @@ function variantesDePrueba(produccion) {
     ),
     variante("nr-genera-adicionales", gastronomicos, (r) => { delete r.no_remunerativo_genera_adicionales; }),
     variante("nr-genera-sac", gastronomicos, (r) => { r.no_remunerativo_genera_sac = true; }),
+    variante("nr-genera-horas-y-vacaciones", gastronomicos, (r) => { r.no_remunerativo_genera_horas_extras = true; r.no_remunerativo_genera_vacaciones = true; }),
     variante("antiguedad-lineal", gastronomicos, (r) => { r.antiguedad = { porcentaje_por_año: 0.01 }; }),
     variante("presentismo", gastronomicos, (r) => { r.presentismo = { porcentaje: 0.08333, aplica_sobre: "basico_mas_antiguedad" }; }),
     // Sueldos que pasan el tope del art. 9 y entran fuerte en Ganancias.

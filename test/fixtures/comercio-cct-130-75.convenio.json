@@ -6,6 +6,8 @@
   "id": "comercio-cct-130-75",
   "reglas_calculo": {
     "no_remunerativo_genera_sac": true,
+    "no_remunerativo_genera_horas_extras": true,
+    "no_remunerativo_genera_vacaciones": true,
     "art": {
       "alicuota_tipica": 0.05
     },

@@ -238,6 +238,8 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
     "lineal, sobre el básico": {
       ...comunes,
       no_remunerativo_genera_sac: true,
+      no_remunerativo_genera_horas_extras: true,
+      no_remunerativo_genera_vacaciones: true,
       antiguedad: { porcentaje_por_año: 0.01 },
       adicionales_remunerativos: { ad_y: { label: "Ad Y", porcentaje: 0.05, aplica_sobre: "basico_mas_antiguedad" } },
     },

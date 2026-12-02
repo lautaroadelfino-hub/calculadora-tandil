@@ -972,7 +972,39 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para el aguinaldo: su mitad ($68.249,79) va aparte, en «SAC No Remunerativo»."
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para el aguinaldo ($68.249,79): va aparte, como no remunerativo."
+    );
+  });
+
+  it("con horas extras y vacaciones: sus renglones no remunerativos, con la cuenta de cada uno", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.change(screen.getByLabelText("Horas Extras al 50%"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Días de vacaciones"), { target: { value: "14" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+
+    // Las de siempre, sobre lo remunerativo, no cambian.
+    expect(filaDelTrabajador("Horas Extras 50% (10 hs)").cells[3].textContent).toBe("$ 104.622,58");
+    expect(filaDelTrabajador("Plus vacacional (14 días)").cells[3].textContent).toBe("$ 130.196,98");
+    // Y aparte, la parte de los $120.000 con su antigüedad y su presentismo ($136.499,58).
+    const horasNR = filaDelTrabajador("Horas Extras 50% No Remunerativo (10 hs)");
+    expect(horasNR.cells[3].textContent).toBe("$ 10.237,47");
+    expect(horasNR.cells[0].textContent).toContain("no rem.");
+    expect(horasNR.cells[0].getAttribute("title")).toBe("10 horas × $682,50 × 1,5 · valor hora: $136.499,58 / 200 hs");
+    const plusNR = filaDelTrabajador("Plus vacacional No Remunerativo (14 días)");
+    expect(plusNR.cells[3].textContent).toBe("$ 12.739,96");
+    expect(plusNR.cells[0].textContent).toContain("no rem.");
+    expect(plusNR.cells[0].getAttribute("title")).toBe("14 días × $910,00 (las sumas no remunerativas del mes / 150)");
+    // Van con las demás sumas no remunerativas: las horas antes que el plus.
+    const conceptos = Array.from(horasNR.parentElement.rows).map((tr) => tr.cells[0].textContent);
+    const lugar = (empieza) => conceptos.findIndex((c) => c.startsWith(empieza));
+    expect(lugar("Horas Extras 50% No Remunerativo")).toBeGreaterThan(lugar("Presentismo No Remunerativo"));
+    expect(lugar("Plus vacacional No Remunerativo")).toBeGreaterThan(lugar("Horas Extras 50% No Remunerativo"));
+
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { horas_extras_50: 10, dias_vacaciones: 14 })));
+    const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
+    expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para las horas extras (su hora vale $682,50) y las vacaciones ($12.739,96): va aparte, como no remunerativo."
     );
   });
 });

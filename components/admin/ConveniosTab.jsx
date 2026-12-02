@@ -16,7 +16,7 @@ import { ESCALAS_ANTIGUEDAD, tramosParaElFormulario } from "@/lib/escalasAntigue
 const VACIO = {
   id: "", nombre: "", cct: "", activo: true, sector: "privado",
   jornadaHoras: "", jornadaDivisor: "", jornadaDivisorDias: "",
-  nrGeneraAdicionales: true, nrGeneraSac: false,
+  nrGeneraAdicionales: true, nrGeneraSac: false, nrGeneraHorasExtras: false, nrGeneraVacaciones: false,
   antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
   porUnidad: [],
   presentismoPct: "", presentismoBase: "basico_mas_antiguedad",
@@ -295,6 +295,37 @@ export default function ConveniosTab({ onConveniosChanged }) {
                   aparte, «SAC No Remunerativo»: la mitad de las sumas no remunerativas del mes,
                   con su antigüedad, su presentismo y sus adicionales. Los acuerdos de Comercio
                   las cuentan para el aguinaldo.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer mt-3">
+              <input
+                type="checkbox"
+                checked={form.nrGeneraHorasExtras === true}
+                onChange={(e) => set("nrGeneraHorasExtras", e.target.checked)}
+                className="h-4 w-4 accent-purple-600 mt-0.5"
+              />
+              <span>
+                Las sumas no remunerativas cuentan para las horas extras
+                <span className="block text-[11px] text-slate-400 font-normal">
+                  Si lo tildás, cada hora extra suma además su parte sobre esas sumas, en un
+                  renglón no remunerativo aparte («Horas Extras 50% No Remunerativo»), con el
+                  mismo divisor y el mismo recargo.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer mt-3">
+              <input
+                type="checkbox"
+                checked={form.nrGeneraVacaciones === true}
+                onChange={(e) => set("nrGeneraVacaciones", e.target.checked)}
+                className="h-4 w-4 accent-purple-600 mt-0.5"
+              />
+              <span>
+                Las sumas no remunerativas cuentan para las vacaciones
+                <span className="block text-[11px] text-slate-400 font-normal">
+                  Si lo tildás, con días de vacaciones cargados el recibo suma «Plus vacacional No
+                  Remunerativo»: la misma cuenta del plus, sobre esas sumas.
                 </span>
               </span>
             </label>
