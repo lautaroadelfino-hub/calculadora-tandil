@@ -20,7 +20,7 @@ import { TARJETA, FOCO } from "@/components/piel";
 
 /** Los campos, como los de la calculadora. */
 const CAMPO =
-  "min-h-12 w-full rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 text-[16px] text-tinta outline-none transition-[border-color] duration-[180ms] placeholder:text-tinta-suave hover:border-borde-hover focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-principal motion-reduce:transition-none";
+  "min-h-12 w-full rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 text-[16px] text-tinta transition-[border-color] duration-[180ms] placeholder:text-tinta-suave hover:border-borde-hover focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-principal motion-reduce:transition-none";
 const ETIQUETA = "mb-1.5 block text-[15px] font-medium text-tinta";
 /** El botón lleno del sitio, a todo el ancho y con la altura de los campos. */
 const BOTON =
