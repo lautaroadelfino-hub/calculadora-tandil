@@ -248,7 +248,9 @@ unos $431.000, el triple de la base mínima.
 **Valor de la hora extra, decidido el 5/10/2026:** básico + antigüedad +
 presentismo + adicionales remunerativos, sin los no remunerativos. Desde el
 15/10/2026, con los adicionales fijos por mes y sin la antigüedad que sale de
-los km.
+los km. Desde el 2/12/2026 un convenio puede declarar que sus sumas no
+remunerativas también pagan horas extras, aparte y como no remunerativo
+(Comercio lo declara; está más abajo).
 
 **Obra social, decidido el 5/10/2026.** El 3% del trabajador y el 6% del
 empleador van siempre sobre la jornada completa de la categoría (art. 92 ter
@@ -355,10 +357,36 @@ sólo pagaba el SAC de lo remunerativo.
   dice que el SAC no paga contribuciones, éste tampoco. En el tope del art. 9,
   el SAC de la base de la obra social es el remunerativo más éste. No entra en
   Ganancias, como el resto de lo no remunerativo.
-- **Lo que no se tocó**: las mismas fuentes dicen que esas sumas cuentan
-  también para las vacaciones y las horas extras. La hora extra va sin no
-  remunerativos por decisión del dueño (5/10/2026), y el plus vacacional
-  tampoco las cuenta. Se le dijo ese día.
+- Las mismas fuentes dicen que esas sumas cuentan también para las vacaciones
+  y las horas extras. Se le dijo ese día, y las sumó (el punto que sigue).
+
+**Las horas extras y las vacaciones de las sumas no remunerativas, decidido el
+2/12/2026.** Se le preguntó si las sumaba a las dos, con el ejemplo en pesos, y
+contestó "sí". Antes de tocar el motor se leyó el acta: el acuerdo de Comercio
+del 26/3/2026 (FAECYS con CAC, CAME y UDECA), cláusula tercera, en la
+transcripción de jorgevega.com.ar, manda tomar los incrementos no remunerativos
+en cuenta para el sueldo anual complementario, las indemnizaciones por despido
+sin causa, las "horas extraordinarias" y la licencia ordinaria por vacaciones,
+además del presentismo (art. 40) y la antigüedad (art. 24). El acuerdo del
+5/12/2025 dice lo mismo. Ninguno nombra los feriados, y ninguno dice con qué
+naturaleza se pagan esos conceptos; sí que las sumas sólo aportan a OSECAC y a
+los arts. 100 y 101 del convenio.
+
+- **Cada una la declara el convenio**: `no_remunerativo_genera_horas_extras` y
+  `no_remunerativo_genera_vacaciones`, dos casillas de /admin. Por defecto no.
+  Comercio tiene las dos tildadas. Esto cambia, para Comercio, la decisión del
+  5/10/2026 (la hora extra sin no remunerativos): la hora remunerativa sigue
+  igual y se suma, aparte, la de las sumas.
+- **La base** es lo no remunerativo fijo del mes, la misma del SAC de esas
+  sumas. **Las horas**: el mismo divisor y los mismos recargos, en un renglón
+  por recargo ("Horas Extras 50% No Remunerativo"). **Las vacaciones**: la
+  cuenta del plus (dividido 150), en "Plus vacacional No Remunerativo".
+- **Van como no remunerativo con incidencia**, igual que el feriado y el SAC
+  de esas sumas: pagan obra social, los aportes del gremio que van sobre lo no
+  remunerativo y contribuciones. Son variables: no entran en el SAC, en el
+  feriado ni en el ajuste de la obra social a jornada completa.
+- **El feriado trabajado no remunerativo de Comercio** queda como lo decidió el
+  dueño el 1/12/2026: el acta no lo nombra.
 
 ---
 

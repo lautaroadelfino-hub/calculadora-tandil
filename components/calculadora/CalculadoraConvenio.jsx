@@ -1025,9 +1025,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         <li>
                           Las sumas no remunerativas de la escala {metodo.noRemunerativoGeneraAdicionales ? "generan" : "no generan"} antigüedad,
                           presentismo y adicionales, y pagan obra social, sindicales y contribuciones.
-                          {/* El SAC de esas sumas (el dueño, 2/12/2026): sólo donde el convenio lo declara, y con el SAC incluido. */}
-                          {metodo.sacNoRemunerativo > 0 &&
-                            ` En este convenio también cuentan para el aguinaldo: su mitad (${money(metodo.sacNoRemunerativo)}) va aparte, en «SAC No Remunerativo».`}
+                          {/* Lo que esas sumas pagan además, donde el convenio lo declara (el dueño, 2/12/2026):
+                              sus horas extras, su aguinaldo y sus vacaciones. Se nombra sólo lo que hay en este recibo. */}
+                          {(() => {
+                            const tambien = [
+                              metodo.horasExtrasNoRemunerativas > 0 && `las horas extras (su hora vale ${money(metodo.valorHoraNoRemunerativo)})`,
+                              metodo.sacNoRemunerativo > 0 && `el aguinaldo (${money(metodo.sacNoRemunerativo)})`,
+                              metodo.plusVacacionalNoRemunerativo > 0 && `las vacaciones (${money(metodo.plusVacacionalNoRemunerativo)})`,
+                            ].filter(Boolean);
+                            if (!tambien.length) return null;
+                            const lista = tambien.length > 1 ? `${tambien.slice(0, -1).join(", ")} y ${tambien[tambien.length - 1]}` : tambien[0];
+                            return ` En este convenio también cuentan para ${lista}: va aparte, como no remunerativo.`;
+                          })()}
                         </li>
                       )}
                       {metodo.noRemunerativoSinIncidencia > 0 && (
