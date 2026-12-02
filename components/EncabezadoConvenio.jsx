@@ -38,7 +38,8 @@ export default function EncabezadoConvenio({ convenio, convenioId, seccion, acti
     <header className="mb-6 print:hidden">
       {seccion ? <p className="text-[15px] font-semibold text-tinta-suave">{seccion}</p> : null}
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.025em] text-tinta [overflow-wrap:anywhere]">{titulo || convenio.nombre}</h1>
+        {/* text-balance: un título de dos renglones (el de un acuerdo) no deja una palabra sola en el de abajo. */}
+        <h1 className="text-balance text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.025em] text-tinta [overflow-wrap:anywhere]">{titulo || convenio.nombre}</h1>
         {convenio.cct ? (
           <span className="whitespace-nowrap rounded-full bg-hoja px-[11px] py-[5px] text-[13px] font-bold text-tinta">CCT {convenio.cct}</span>
         ) : null}

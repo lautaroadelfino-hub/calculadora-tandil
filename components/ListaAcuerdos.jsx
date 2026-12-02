@@ -1,59 +1,56 @@
 // components/ListaAcuerdos.jsx
-// La lista de acuerdos de un convenio: fecha, tipo, título (link a la página
-// del acuerdo), vigencia y los links para bajar el archivo y ver la fuente.
-// Componente de servidor; la usa /acuerdos/<convenio>.
+// Los acuerdos de un convenio, del más nuevo al más viejo: tipo, fecha, título
+// (link a la página del acuerdo), vigencia y los botones para bajar el archivo
+// y ver la fuente. Componente de servidor; la usa /acuerdos/<convenio>.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (1/12/2026): la piel del rediseño "Portada D" (Fase 4
+// del plan, docs/diseno.md). Era una columna de 1024 px en el medio de la
+// pantalla, con un renglón por acuerdo; ahora son tarjetas iguales en una
+// grilla que usa todo el ancho, como las de novedades (el dueño, de aquellas:
+// "no aprovecha todo el espacio de la pantalla, queda todo en el medio"). En
+// una compu de 1440 px entran cuatro por fila y los 14 de Camioneros se ven
+// en una pantalla y media, no en dos y media. El tipo va en un chip de un solo
+// color (antes, uno por tipo), "Descargar" es el botón lleno y "Fuente" el de
+// borde. No cambian los textos ni adónde lleva cada cosa.
 import Link from "next/link";
 import { fechaLarga } from "@/lib/fechas";
 import { etiquetaDeTipo, etiquetaDeFormato } from "@/lib/acuerdosPublicados";
-
-const CHIP_DE_TIPO = {
-  escala: "bg-emerald-50 text-emerald-800",
-  acuerdo: "bg-sky-50 text-sky-800",
-  homologacion: "bg-violet-50 text-violet-800",
-  otro: "bg-slate-100 text-slate-700",
-};
+import { TARJETA, CHIP, BOTON_PRINCIPAL, BOTON_SUAVE, FOCO } from "@/components/piel";
 
 /** @param acuerdos ya con `slug` resuelto (lib/acuerdosPublicados.js) */
 export default function ListaAcuerdos({ acuerdos, convenioId }) {
   const id = encodeURIComponent(convenioId);
   return (
-    <ul className="space-y-3">
+    // Tantas columnas de 300 px o más como entren: una en el celular, cuatro en
+    // una compu de 1440 px. Las tarjetas de una fila miden lo mismo y los
+    // botones quedan abajo en todas.
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-[18px]">
       {acuerdos.map((a) => {
         const formato = etiquetaDeFormato(a.archivoTipo);
         return (
-          <li key={a.id} className="rounded-xl border border-slate-200 bg-white/80 p-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>{fechaLarga(a.fecha)}</span>
-              <span className={`rounded-md px-2 py-0.5 font-medium ${CHIP_DE_TIPO[a.tipo] || CHIP_DE_TIPO.otro}`}>
-                {etiquetaDeTipo(a.tipo)}
-              </span>
-              {a.vigencia ? <span className="[overflow-wrap:anywhere]">Vigencia: {a.vigencia}</span> : null}
+          <li key={a.id} className={`flex min-w-0 flex-col p-[22px] ${TARJETA}`}>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <span className={CHIP}>{etiquetaDeTipo(a.tipo)}</span>
+              <time dateTime={a.fecha} className="whitespace-nowrap text-[14px] text-tinta-suave">
+                {fechaLarga(a.fecha)}
+              </time>
             </div>
-            <h3 className="mt-1 text-base font-semibold text-slate-900 [overflow-wrap:anywhere]">
-              <Link href={`/acuerdos/${id}/${a.slug}`} className="hover:underline">{a.titulo}</Link>
-            </h3>
+            <h2 className="mt-3.5 text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
+              <Link href={`/acuerdos/${id}/${a.slug}`} className={`rounded-[4px] underline-offset-4 hover:underline ${FOCO}`}>{a.titulo}</Link>
+            </h2>
+            {a.vigencia ? <p className="mt-1.5 text-[15px] leading-normal text-tinta-suave [overflow-wrap:anywhere]">Vigencia: {a.vigencia}</p> : null}
             {a.archivoUrl || a.fuenteUrl ? (
-              <div className="mt-3 flex flex-wrap gap-2 text-sm">
+              <div className="mt-auto flex flex-wrap gap-2 pt-4">
                 {a.archivoUrl ? (
                   // Abre en otra pestaña y el navegador decide si muestra o
                   // guarda: el atributo `download` no funciona con un archivo
                   // de otro dominio (Storage).
-                  <a
-                    href={a.archivoUrl}
-                    target="_blank"
-                    rel="noopener"
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-                  >
+                  <a href={a.archivoUrl} target="_blank" rel="noopener" className={`${BOTON_PRINCIPAL} ${FOCO}`}>
                     Descargar{formato ? ` ${formato}` : ""}
                   </a>
                 ) : null}
                 {a.fuenteUrl ? (
-                  <a
-                    href={a.fuenteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-                  >
+                  <a href={a.fuenteUrl} target="_blank" rel="noopener noreferrer" className={`${BOTON_SUAVE} ${FOCO}`}>
                     Fuente
                   </a>
                 ) : null}

@@ -14,6 +14,15 @@
 //
 // La escala es un agregado: si su lectura falla, la página sale igual, con el
 // documento y sin la tabla. Lo imprescindible sigue siendo el acuerdo.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (1/12/2026): la piel del rediseño "Portada D" (Fase 4
+// del plan, docs/diseno.md). La página va al ancho de la barra de arriba, como
+// la calculadora. La tarjeta del documento lleva el tipo en un chip y, en la
+// compu, los botones a la derecha: "Descargar" es el lleno y los otros dos van
+// con borde. Se fueron las flechas escritas en los botones ("→" pegado a un
+// link es de lo que no va); en "anterior y siguiente" quedan dibujadas, porque
+// ahí dicen para qué lado se va, y un lector de pantalla oye "Anterior" y
+// "Siguiente" en vez de "flecha izquierda".
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { convenioCacheado, acuerdosCacheados, cargarEscalasDeAcuerdo, esIdDeConvenio } from "@/lib/datosCalculadora";
@@ -25,10 +34,28 @@ import EncabezadoConvenio from "@/components/EncabezadoConvenio";
 import EscalaDeAcuerdo from "@/components/EscalaDeAcuerdo";
 import JsonLd from "@/components/JsonLd";
 import SinDatos from "@/components/SinDatos";
+import { ANCHO_DE_PAGINA, TARJETA, CHIP, BOTON_PRINCIPAL, BOTON_SUAVE, FOCO } from "@/components/piel";
 
 export const runtime = "edge";
 
 const esRutaValida = (convenioId, slug) => esIdDeConvenio(convenioId) && ES_SLUG.test(String(slug || ""));
+
+/**
+ * El paso al acuerdo anterior o al siguiente: el título puede ocupar varios
+ * renglones, así que no es una píldora. En el celular van uno debajo del
+ * otro, a todo el ancho; en la compu, cada uno en su punta.
+ */
+const VECINO =
+  "flex min-h-11 w-full max-w-full items-center gap-2 rounded-[18px] border-[1.5px] border-borde-pildora bg-papel px-4 py-2.5 text-[15px] font-semibold leading-snug text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none sm:w-auto [overflow-wrap:anywhere]";
+
+/** La punta de flecha de "anterior" y "siguiente": dice para qué lado se va. */
+function Punta({ hacia }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-tinta-suave">
+      <path d={hacia === "atras" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
+  );
+}
 
 /** Las escalas de la página, o nada si no se pudieron leer: no tumban la página del acuerdo. */
 async function escalasDe(convenio, convenioId, acuerdo, acuerdos) {
@@ -86,11 +113,10 @@ export default async function PaginaAcuerdo({ params }) {
   const formato = etiquetaDeFormato(acuerdo.archivoTipo);
   const descripcion = descripcionDe(acuerdo, convenio);
   const activo = convenio.activo !== false;
-  const linkVecino = "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 [overflow-wrap:anywhere]";
   const { vista, enOtraPagina } = await escalasDe(convenio, convenioId, acuerdo, acuerdos);
 
   return (
-    <div className="max-w-5xl mx-auto py-8 min-h-[calc(100svh-var(--h-header))]">
+    <div className={ANCHO_DE_PAGINA}>
       <JsonLd
         datos={jsonLdMigas([
           { nombre: "Inicio", url: "/" },
@@ -109,37 +135,31 @@ export default async function PaginaAcuerdo({ params }) {
         titulo={acuerdo.titulo}
       />
 
-      <article className="rounded-2xl border border-slate-200 bg-white/80 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">{etiquetaDeTipo(acuerdo.tipo)}</span>
-          <span>{fechaLarga(acuerdo.fecha)}</span>
-          {acuerdo.vigencia ? <span>Vigencia: {acuerdo.vigencia}</span> : null}
+      {/* En la compu, lo que dice el documento a la izquierda y sus botones a
+          la derecha; en el celular, uno debajo del otro. */}
+      <article className={`p-[22px] sm:p-7 lg:flex lg:items-center lg:justify-between lg:gap-8 ${TARJETA}`}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-tinta-suave">
+            <span className={CHIP}>{etiquetaDeTipo(acuerdo.tipo)}</span>
+            <span>{fechaLarga(acuerdo.fecha)}</span>
+            {acuerdo.vigencia ? <span>Vigencia: {acuerdo.vigencia}</span> : null}
+          </div>
+          <p className="mt-3 max-w-prose text-[15px] leading-normal text-tinta-suave">{descripcion}</p>
         </div>
-        <p className="mt-2 text-sm text-slate-600">{descripcion}</p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        <div className="mt-4 flex flex-wrap gap-2 lg:mt-0 lg:shrink-0 lg:justify-end">
           {acuerdo.archivoUrl ? (
-            <a
-              href={acuerdo.archivoUrl}
-              target="_blank"
-              rel="noopener"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-            >
+            <a href={acuerdo.archivoUrl} target="_blank" rel="noopener" className={`${BOTON_PRINCIPAL} ${FOCO}`}>
               Descargar{formato ? ` ${formato}` : ""}
             </a>
           ) : null}
           {acuerdo.fuenteUrl ? (
-            <a
-              href={acuerdo.fuenteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <a href={acuerdo.fuenteUrl} target="_blank" rel="noopener noreferrer" className={`${BOTON_SUAVE} ${FOCO}`}>
               Fuente
             </a>
           ) : null}
           {activo ? (
-            <Link href={`/calcular/${id}`} className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 font-medium text-emerald-700 hover:bg-emerald-100">
-              Calcular el sueldo con esta escala →
+            <Link href={`/calcular/${id}`} className={`${BOTON_SUAVE} ${FOCO}`}>
+              Calcular el sueldo con esta escala
             </Link>
           ) : null}
         </div>
@@ -148,15 +168,23 @@ export default async function PaginaAcuerdo({ params }) {
       <EscalaDeAcuerdo vista={vista} enOtraPagina={enOtraPagina} convenio={convenio} convenioId={convenioId} />
 
       {anterior || siguiente ? (
-        <nav aria-label="Otros acuerdos del convenio" className="mt-6 flex flex-wrap justify-between gap-2">
+        <nav aria-label="Otros acuerdos del convenio" className="mt-8 flex flex-wrap justify-between gap-2.5">
           {anterior ? (
-            <Link href={`/acuerdos/${id}/${anterior.slug}`} className={linkVecino}>
-              ← {anterior.titulo}
+            <Link href={`/acuerdos/${id}/${anterior.slug}`} className={`${VECINO} ${FOCO}`}>
+              <Punta hacia="atras" />
+              <span>
+                <span className="sr-only">Anterior: </span>
+                {anterior.titulo}
+              </span>
             </Link>
           ) : <span />}
           {siguiente ? (
-            <Link href={`/acuerdos/${id}/${siguiente.slug}`} className={linkVecino}>
-              {siguiente.titulo} →
+            <Link href={`/acuerdos/${id}/${siguiente.slug}`} className={`${VECINO} justify-between sm:text-right ${FOCO}`}>
+              <span>
+                <span className="sr-only">Siguiente: </span>
+                {siguiente.titulo}
+              </span>
+              <Punta hacia="adelante" />
             </Link>
           ) : null}
         </nav>

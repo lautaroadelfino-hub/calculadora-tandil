@@ -139,6 +139,14 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "components/calculadora/CalculadoraConvenio.jsx",
     "components/calculadora/TextoDeCalculadora.jsx",
     "components/EncabezadoConvenio.jsx",
+    // Los acuerdos: Fase 4 (1/12/2026). Con ellos, las piezas de la piel que se repiten y la pantalla de "sin datos".
+    "components/piel.js",
+    "app/acuerdos/page.jsx",
+    "app/acuerdos/[convenioId]/page.jsx",
+    "app/acuerdos/[convenioId]/[slug]/page.jsx",
+    "components/ListaAcuerdos.jsx",
+    "components/EscalaDeAcuerdo.jsx",
+    "components/SinDatos.jsx",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 
@@ -169,5 +177,32 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     const portada = sinComentarios(leer("components/Portada.jsx"));
     expect(portada).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     expect(portada).not.toMatch(/[→←↗»›]/);
+  });
+
+  // Los acuerdos tenían "Ver los 14 acuerdos →" y "← Escala salarial…" (1/12/2026).
+  const DE_ACUERDOS = ["app/acuerdos/page.jsx", "app/acuerdos/[convenioId]/page.jsx", "app/acuerdos/[convenioId]/[slug]/page.jsx", "components/ListaAcuerdos.jsx", "components/EscalaDeAcuerdo.jsx"];
+
+  it.each(DE_ACUERDOS)("%s no tiene emojis, flechas escritas, vidrio esmerilado ni fondos semitransparentes", (ruta) => {
+    const fuente = sinComentarios(leer(ruta));
+    expect(fuente).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    expect(fuente).not.toMatch(/[→←↗»›]/);
+    expect(fuente).not.toMatch(/backdrop-blur/);
+    // Ni `bg-white/80` ni `bg-hoja/70`: el color entero, que de noche tiene su par.
+    expect(fuente).not.toMatch(/\bbg-[a-z-]+\/\d/);
+    expect(fuente).not.toMatch(/\btruncate\b|line-clamp/);
+  });
+
+  it("las piezas que se repiten (components/piel.js) son cadenas enteras, con el movimiento apagable", () => {
+    const piel = sinComentarios(leer("components/piel.js"));
+    // Tailwind encuentra las clases leyendo el texto: ninguna se arma con una variable adentro.
+    expect(piel).not.toMatch(/\$\{/);
+    for (const pieza of ["BOTON_PRINCIPAL", "BOTON_SUAVE"]) {
+      const cadena = new RegExp(`export const ${pieza} =\\s*"([^"]*)"`).exec(piel)?.[1] ?? "";
+      expect(cadena, pieza).toContain("rounded-full");
+      // 44 px o más: lo que pide un dedo.
+      expect(cadena, pieza).toContain("min-h-11");
+      expect(cadena, pieza).toContain("motion-reduce:transition-none");
+    }
+    expect(piel).toMatch(/export const FOCO = "[^"]*focus-visible:outline-\[3px\][^"]*focus-visible:outline-principal[^"]*"/);
   });
 });

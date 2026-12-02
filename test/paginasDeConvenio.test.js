@@ -375,3 +375,74 @@ describe("/novedades (todas)", () => {
     expect(vacia).toContain('<meta name="robots" content="noindex, follow"/>');
   });
 });
+
+describe("los acuerdos, con la piel del rediseño (1/12/2026)", () => {
+  const params2 = (convenioId, slug) => ({ params: Promise.resolve({ convenioId, slug }) });
+
+  it("las tres páginas van al ancho de la barra de arriba, no en una columna en el medio", async () => {
+    // Como la calculadora y las novedades: el encabezado del convenio no salta de lugar al pasar de una a otra.
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const paginas = [
+      await html(IndiceAcuerdos()),
+      await html(PaginaAcuerdos(params("camioneros-cct-40-89"))),
+      await html(PaginaAcuerdo(params2("camioneros-cct-40-89", "escala-salarial-agosto-2026"))),
+    ];
+    for (const h of paginas) {
+      expect(h).toContain("max-w-[1536px]");
+      expect(h).not.toContain("max-w-5xl");
+    }
+  });
+
+  it("ningún link lleva una flecha escrita; «anterior» y «siguiente» se dicen con palabras a quien no ve la punta", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado());
+    const indice = await html(IndiceAcuerdos());
+    expect(indice).not.toMatch(/[→←]/);
+    expect(indice).toContain(">Ver los 2 acuerdos</a>");
+    expect(indice).toContain(">Ver el acuerdo</a>");
+    // De mayo, el más viejo, se pasa a agosto; de agosto se vuelve a mayo.
+    const mayo = await html(PaginaAcuerdo(params2("camioneros-cct-40-89", "acta-acuerdo-mayo-2026")));
+    expect(mayo).not.toMatch(/[→←]/);
+    expect(mayo).toMatch(/<a [^>]*href="\/acuerdos\/camioneros-cct-40-89\/escala-salarial-agosto-2026"[^>]*><span><span class="sr-only">Siguiente: <\/span>Escala salarial agosto 2026<\/span><svg[^>]*aria-hidden="true"/);
+    expect(mayo).not.toContain("Anterior: ");
+    expect(mayo).toContain(">Calcular el sueldo con esta escala</a>");
+    const agosto = await html(PaginaAcuerdo(params2("camioneros-cct-40-89", "escala-salarial-agosto-2026")));
+    expect(agosto).toMatch(/<\/svg><span><span class="sr-only">Anterior: <\/span>Acta acuerdo mayo 2026<\/span><\/a>/);
+    expect(agosto).not.toContain("Siguiente: ");
+  });
+
+  it("el índice: las tarjetas no llevan el color del sector y la descarga es un botón de 44 px que dice qué baja", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado());
+    const indice = await html(IndiceAcuerdos());
+    // Un solo color de marca, como en la portada.
+    expect(indice).not.toMatch(/(?:border|text)-(?:sky|amber|lime|orange|violet|teal)-\d/);
+    const boton = /<a [^>]*aria-label="Descargar PDF: Escala salarial agosto 2026"[^>]*>/.exec(indice)?.[0] ?? "";
+    expect(boton).toContain('href="https://storage/a1.pdf"');
+    expect(boton).toContain("h-11 w-11");
+    // El CCT va en un chip, al lado del nombre.
+    expect(indice).toMatch(/<span class="[^"]*bg-hoja[^"]*">CCT 40\/89<\/span>/);
+  });
+
+  it("la lista de un convenio: tarjetas iguales en una grilla, con el tipo en un chip de un solo color", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado());
+    const lista = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(lista).toContain("grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]");
+    expect(lista).toMatch(/<span class="[^"]*bg-hoja[^"]*">Escala salarial<\/span>/);
+    expect(lista).toMatch(/<span class="[^"]*bg-hoja[^"]*">Acuerdo paritario<\/span>/);
+    // Antes cada tipo tenía su color (esmeralda, celeste, violeta).
+    expect(lista).not.toMatch(/bg-(?:emerald|sky|violet|slate)-\d/);
+    expect(lista).toMatch(/<time date[tT]ime="2026-08-03"/);
+    // Cada título es un h2, debajo del h1 del convenio, y lleva a la página del acuerdo.
+    expect(lista).toMatch(/<h2[^>]*><a [^>]*href="\/acuerdos\/camioneros-cct-40-89\/escala-salarial-agosto-2026"[^>]*>Escala salarial agosto 2026<\/a><\/h2>/);
+  });
+
+  it("la tabla de una escala nombra los colores por su función: de noche cambian solos", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const h = await html(PaginaAcuerdo(params2("camioneros-cct-40-89", "escala-salarial-agosto-2026")));
+    const tabla = h.slice(h.indexOf("<table"), h.indexOf("</table>"));
+    expect(tabla.length).toBeGreaterThan(500);
+    expect(tabla).not.toMatch(/(?:slate|emerald|gray)-\d/);
+    expect(tabla).not.toContain("bg-white");
+    expect(tabla).toContain("bg-papel");
+    expect(tabla).toContain("text-tinta");
+  });
+});
