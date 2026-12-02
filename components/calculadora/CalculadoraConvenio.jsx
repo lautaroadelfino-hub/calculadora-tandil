@@ -81,7 +81,7 @@ const num = (n) => Number(n || 0).toLocaleString("es-AR", { maximumFractionDigit
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 /** Un campo o un desplegable, sin borde ni fondo: esos van en BIEN o en MAL. */
 const CAMPO =
-  "min-h-12 rounded-[14px] border-[1.5px] px-3.5 text-[16px] text-tinta outline-none transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2";
+  "min-h-12 rounded-[14px] border-[1.5px] px-3.5 text-[16px] text-tinta transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2";
 const CAMPO_BIEN = "border-borde-pildora bg-papel hover:border-borde-hover focus-visible:outline-principal";
 const CAMPO_MAL = "border-rose-400 bg-rose-50 focus-visible:outline-rose-400";
 /** La tarjeta del formulario y la del recibo. */
@@ -460,6 +460,12 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // El borde y el fondo van aparte del resto (BIEN o MAL) y nunca juntos: con
   // los dos, el gris le ganaba al rosa por el orden de la hoja de estilos y un
   // campo con error sólo se veía rosa mientras tenía el foco.
+  // Sin `outline-none` (2/12/2026): en Tailwind v4 esa clase deja el estilo del
+  // contorno en "none" con una variable, y `focus-visible:outline-[3px]` usa la
+  // misma variable. Juntas, el contorno del foco quedaba con su ancho y su color
+  // pero sin dibujarse: desde el 1/12 los campos no mostraban dónde estaba el
+  // foco. El contorno por defecto del navegador sólo aparece con :focus-visible,
+  // que es justo cuando lo reemplaza el nuestro: no hace falta apagarlo.
   const inputBase = `${CAMPO} ${CAMPO_BIEN}`;
 
   // Las líneas del recibo; el formato oficial las dibuja ReciboOficial.
@@ -841,7 +847,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   `noche:`): con los colores por función ya no hace falta. */}
               <div className="flex items-center justify-between gap-3 border-b border-linea bg-hoja px-5 py-4 print:hidden">
                 <div>
-                  <h2 ref={tituloReciboRef} tabIndex={-1} className="rounded-[6px] text-[17px] font-semibold text-tinta outline-none focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal">Simulación de recibo</h2>
+                  <h2 ref={tituloReciboRef} tabIndex={-1} className="rounded-[6px] text-[17px] font-semibold text-tinta focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal">Simulación de recibo</h2>
                   <p className="mt-0.5 text-[14px] text-tinta-suave">{convenio.nombre} · {periodoUsadoNombre}</p>
                   <p role="status" aria-live="polite" className="sr-only">
                     Recibo calculado para {periodoUsadoNombre}. Neto a cobrar {money(resultadoLiquidacion.totales.neto)}.
