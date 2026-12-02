@@ -65,7 +65,7 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
     expect(he.unidad).toBe("10 hs × 1,5");
     expect(he.base).toMatch(/^\$ /);
     expect(he.baseNota).toMatch(/^valor hora: \$ .* \/ 100 hs$/);
-    expect(celdasDeLinea(linea(rComercio, "SAC"))).toMatchObject({ unidad: "50%", baseNota: "la remuneración habitual del mes" });
+    expect(celdasDeLinea(linea(rComercio, "SAC"))).toMatchObject({ unidad: "50%", baseNota: "todo lo remunerativo del mes" });
     expect(celdasDeLinea(linea(rComercio, "Plus vacacional"))).toMatchObject({ unidad: "7 días" });
   });
 

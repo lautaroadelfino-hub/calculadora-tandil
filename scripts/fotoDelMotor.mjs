@@ -151,7 +151,31 @@ function variantesDePrueba(produccion) {
     // Las horas extras y las vacaciones de esas sumas (2/12/2026): solas, y con el SAC.
     variante("nr-genera-horas-y-vacaciones", comercio, (r) => { r.no_remunerativo_genera_horas_extras = true; r.no_remunerativo_genera_vacaciones = true; }),
     variante("nr-genera-todo", comercio, (r) => { r.no_remunerativo_genera_sac = true; r.no_remunerativo_genera_horas_extras = true; r.no_remunerativo_genera_vacaciones = true; }),
-    variante("jornada-44-192", comercio, (r) => { r.jornada = { horas_semanales_completas: 44, divisor_horas_mensuales: 192 }; }),
+    // La pregunta de las horas arranca en la jornada completa del convenio:
+    // desde el 2/12/2026 más horas que ésa no se liquidan, y con el 48 de
+    // Comercio esta variante frenaba entera.
+    variante("jornada-44-192", comercio, (r, c) => {
+      r.jornada = { horas_semanales_completas: 44, divisor_horas_mensuales: 192 };
+      c.inputs_requeridos.find((i) => i.id === "carga_horaria").default = 44;
+    }),
+    // Lo decidido el 2/12/2026 después de la auditoría de las fórmulas. Van acá
+    // y con nombre propio para que las fotos anteriores sigan comparando caso
+    // por caso: el presentismo que se puede perder (la variante de entrada
+    // "cobra_presentismo-false" lo saca), la doceava parte exacta, el divisor
+    // de días del convenio en las vacaciones y lo que se paga por día de vacaciones.
+    variante("presentismo-con-pregunta", comercio, (r, c) => {
+      r.presentismo.depende_de = "cobra_presentismo";
+      c.inputs_requeridos.push({ id: "cobra_presentismo", tipo: "boolean", label: "¿Cobra el presentismo este mes?", default: true, origen: "presentismo" });
+    }),
+    variante("presentismo-doceava-parte", comercio, (r) => { r.presentismo.porcentaje = 1 / 12; }),
+    variante("divisor-de-dias-24", camioneros, (r) => { r.jornada = { ...r.jornada, divisor_dias_mensuales: 24 }; }),
+    variante("adicional-por-dia-de-vacaciones", camioneros, (r) => {
+      r.jornada = { ...r.jornada, divisor_dias_mensuales: 24 };
+      r.adicionales_por_unidad = {
+        ...r.adicionales_por_unidad,
+        plus_vacacional: { label: "Adicional por vacaciones (ítem 3.3.2)", valor: "plus_vacacional_dia", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_vacaciones" },
+      };
+    }),
     variante("antiguedad-diferida-presentismo-basico", comercio, (r) => {
       r.antiguedad.aplica_sobre = "basico_mas_adicionales";
       r.presentismo.aplica_sobre = "basico";

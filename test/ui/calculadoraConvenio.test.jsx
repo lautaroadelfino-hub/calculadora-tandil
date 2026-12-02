@@ -13,7 +13,7 @@
 // compartido y el recibo se arma solo.
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { render, screen, within, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, within, fireEvent, cleanup, waitFor } from "@testing-library/react";
 
 // El módulo que habla con Firestore se reemplaza entero: nada sale a la red.
 vi.mock("@/lib/firestoreRest", async () => {
@@ -330,7 +330,7 @@ describe("la calculadora de Comercio", () => {
 
     // Un dato que no sirve: no puede recalcular sola, sale el aviso y el recibo
     // queda atenuado. La calificación no se atenúa con él.
-    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "siete" } });
+    fireEvent.change(screen.getByLabelText("Horas Extras al 50%"), { target: { value: "siete" } });
     expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
     expect(columna.querySelector("[data-resumen]").closest(".opacity-50")).toBeTruthy();
     expect(region.closest(".opacity-50")).toBeNull();
@@ -791,7 +791,7 @@ describe("los feriados", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Feriado trabajado: un día más por cada uno/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido 25 (el de ley, arts. 169 y 155 LCT): $55.798,71. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional. Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."
+      "Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido 25 (el de ley, arts. 169 y 155 LCT): $55.798,71. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."
     );
     expect(filaDelTrabajador("Feriado trabajado (2 días)").cells[3].textContent).toBe("$ 111.597,42");
   });
@@ -862,7 +862,7 @@ describe("los feriados", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Feriado no trabajado: el sueldo ya trae ese día pago/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Feriado no trabajado: el sueldo ya trae ese día pago, dividido 30. Se suma la diferencia con el día dividido 25 (el de ley, arts. 169 y 155 LCT): $9.299,78 por feriado. Es el plus feriado, que no todos los empleadores liquidan. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional. Las sumas no remunerativas no pagan este plus."
+      "Feriado no trabajado: el sueldo ya trae ese día pago, dividido 30. Se suma la diferencia con el día dividido 25 (el de ley, arts. 169 y 155 LCT): $9.299,78 por feriado. Es el plus feriado, que no todos los empleadores liquidan. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas no pagan este plus."
     );
     // Sin feriados trabajados, del día de más no se dice nada.
     expect(screen.queryByText(/^Feriado trabajado: un día más por cada uno/)).toBeNull();
@@ -995,16 +995,119 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     expect(plusNR.cells[3].textContent).toBe("$ 12.739,96");
     expect(plusNR.cells[0].textContent).toContain("no rem.");
     expect(plusNR.cells[0].getAttribute("title")).toBe("14 días × $910,00 (las sumas no remunerativas del mes / 150)");
+    // Las horas extras del mes van a las vacaciones como promedio (2/12/2026):
+    // divididas 25, por cada día. Lo remunerativo y lo no remunerativo, cada uno en su renglón.
+    const extras = filaDelTrabajador("Horas extras en vacaciones (14 días)");
+    expect(extras.cells[3].textContent).toBe("$ 58.588,64");
+    expect(extras.cells[0].getAttribute("title")).toBe("14 días × $4.184,90 (las horas extras del mes / 25)");
+    const extrasNR = filaDelTrabajador("Horas extras en vacaciones No Remunerativo (14 días)");
+    expect(extrasNR.cells[3].textContent).toBe("$ 5.732,98");
+    expect(extrasNR.cells[0].textContent).toContain("no rem.");
+    expect(extrasNR.cells[0].getAttribute("title")).toBe("14 días × $409,50 (las horas extras no remunerativas del mes / 25)");
     // Van con las demás sumas no remunerativas: las horas antes que el plus.
     const conceptos = Array.from(horasNR.parentElement.rows).map((tr) => tr.cells[0].textContent);
     const lugar = (empieza) => conceptos.findIndex((c) => c.startsWith(empieza));
     expect(lugar("Horas Extras 50% No Remunerativo")).toBeGreaterThan(lugar("Presentismo No Remunerativo"));
     expect(lugar("Plus vacacional No Remunerativo")).toBeGreaterThan(lugar("Horas Extras 50% No Remunerativo"));
+    expect(lugar("Horas extras en vacaciones No Remunerativo")).toBeGreaterThan(lugar("Plus vacacional No Remunerativo"));
+    expect(lugar("Horas extras en vacaciones (")).toBeGreaterThan(lugar("Plus vacacional ("));
 
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { horas_extras_50: 10, dias_vacaciones: 14 })));
     const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para las horas extras (su hora vale $682,50) y las vacaciones ($12.739,96): va aparte, como no remunerativo."
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para las horas extras (su hora vale $682,50) y las vacaciones ($18.472,94): va aparte, como no remunerativo."
     );
+    const vacaciones = screen.getByText(/^Vacaciones: el plus es lo fijo del mes/);
+    expect(vacaciones.textContent.replace(/\s+/g, " ").trim()).toBe(
+      "Vacaciones: el plus es lo fijo del mes dividido 150 por día (el día dividido 25, art. 155 LCT, menos el dividido 30 que ya está en el sueldo). Las horas extras de este mes se toman como el promedio de los últimos meses."
+    );
+  });
+
+  it("el aguinaldo es la mitad de todo lo remunerativo del mes: las horas extras lo suben (2/12/2026)", async () => {
+    await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const sinHoras = filaDelTrabajador("SAC (medio aguinaldo)");
+    expect(sinHoras.cells[3].textContent).toBe("$ 697.483,85");
+    expect(sinHoras.cells[0].getAttribute("title")).toBe("50% de $1.394.967,70 (todo lo remunerativo del mes)");
+
+    fireEvent.change(screen.getByLabelText("Horas Extras al 50%"), { target: { value: "10" } });
+    fireEvent.click(botonCalcular());
+    await waitFor(() => expect(filaDelTrabajador("Horas Extras 50% (10 hs)")).toBeTruthy());
+    // La mitad de $1.394.967,70 + $104.622,58.
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 749.795,14");
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[0].getAttribute("title")).toBe("50% de $1.499.590,27 (todo lo remunerativo del mes)");
+  });
+});
+
+describe("la jornada completa es el máximo, y los años van enteros (el dueño, 2/12/2026)", () => {
+  const filaDelTrabajador = (empieza) =>
+    Array.from(screen.getByRole("table", { name: "Haberes y descuentos del trabajador" }).querySelectorAll("tbody tr"))
+      .find((tr) => tr.cells[0].textContent.startsWith(empieza));
+  async function canarioCargado() {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-09" } });
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
+    return inicial;
+  }
+
+  it("con más horas que la jornada completa no calcula, y lo dice corto", async () => {
+    await canarioCargado();
+    fireEvent.change(screen.getByLabelText(/^Horas Semanales/), { target: { value: "54" } });
+    fireEvent.click(botonCalcular());
+    const campo = screen.getByLabelText(/^Horas Semanales/);
+    await waitFor(() => expect(campo.getAttribute("aria-invalid")).toBe("true"));
+    expect(document.getElementById("carga_horaria-error").textContent).toBe("El máximo es 48 hs, la jornada completa.");
+    expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
+    // Con 48 calcula.
+    fireEvent.change(campo, { target: { value: "48" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+  });
+
+  it("el campo de los años no deja escribir decimales: de '4,7' queda 4, no 47", async () => {
+    await canarioCargado();
+    const años = screen.getByLabelText("Años de Antigüedad");
+    expect(años.getAttribute("inputmode")).toBe("numeric");
+    // Tecla por tecla: el 4, la coma (no se escribe) y el 7 (son los decimales: tampoco).
+    fireEvent.change(años, { target: { value: "4" } });
+    fireEvent.change(años, { target: { value: "4," } });
+    expect(años.value).toBe("4");
+    expect(screen.getByText("Van años enteros.")).toBeTruthy();
+    fireEvent.change(años, { target: { value: "47" } });
+    expect(años.value).toBe("4");
+    // Borra y escribe de nuevo: ya se puede.
+    fireEvent.change(años, { target: { value: "" } });
+    fireEvent.change(años, { target: { value: "1" } });
+    fireEvent.change(años, { target: { value: "12" } });
+    expect(años.value).toBe("12");
+    expect(screen.queryByText("Van años enteros.")).toBeNull();
+    // Pegado de una, o con punto: queda la parte entera.
+    fireEvent.change(años, { target: { value: "4.7" } });
+    expect(años.value).toBe("4");
+    // Al salir del campo deja de descartar: lo que se escriba después es otra cosa.
+    fireEvent.blur(años);
+    expect(screen.queryByText("Van años enteros.")).toBeNull();
+    fireEvent.change(años, { target: { value: "45" } });
+    expect(años.value).toBe("45");
+    // Los otros campos siguen aceptando decimales.
+    const horas = screen.getByLabelText("Horas Extras al 50%");
+    fireEvent.change(horas, { target: { value: "7,5" } });
+    expect(horas.value).toBe("7,5");
+    expect(horas.getAttribute("inputmode")).toBe("decimal");
+  });
+
+  it("los decimales del nombre de un renglón van con coma, y un día es 'día'", async () => {
+    await canarioCargado();
+    fireEvent.change(screen.getByLabelText("Horas Extras al 50%"), { target: { value: "7,5" } });
+    fireEvent.change(screen.getByLabelText("Días de vacaciones"), { target: { value: "1" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(filaDelTrabajador("Horas Extras 50% (7,5 hs)")).toBeTruthy();
+    expect(filaDelTrabajador("Plus vacacional (1 día)")).toBeTruthy();
+    expect(filaDelTrabajador("Plus vacacional No Remunerativo (1 día)")).toBeTruthy();
   });
 });

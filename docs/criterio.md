@@ -139,7 +139,8 @@ Otro caso mixto, del 1/12/2026: los **feriados** son universales (los paga la
 ley, art. 166 LCT), pero **por cuánto se divide el mes para sacar el día**
 puede decirlo el convenio (`jornada.divisor_dias_mensuales`, en `/admin`). Si no
 lo dice vale el de ley, y el recibo muestra cuál se usó. Vale para los dos
-campos: el día de más del feriado trabajado y el plus del no trabajado.
+campos (el día de más del feriado trabajado y el plus del no trabajado) y,
+desde el 2/12/2026, para el día de las vacaciones.
 
 La lista completa está en `lib/vocabularioConvenios.js`.
 
@@ -213,7 +214,10 @@ de 2026).
 contribuciones del empleador no se topean.
 
 **SAC, decidido el 5/10/2026:** la mitad del sueldo del mes simulado, no la
-mejor remuneración del semestre.
+mejor remuneración del semestre. Desde el 2/12/2026 "el sueldo del mes" es
+todo lo remunerativo del mes, con las horas extras, los feriados y las
+vacaciones (está más abajo, en "La auditoría de las fórmulas"); hasta ese día
+era sólo lo fijo.
 
 **SAC en Ganancias, decidido el 5/10/2026:** la persona elige (RG 5531/2024):
 1/12 por mes, que es el default, o entero cuando se cobra. Los viáticos de
@@ -305,8 +309,12 @@ convenios con calculadora, y aprobó seis propuestas. Al día siguiente cambió 
    mes dividido 150: la misma cuenta del plus vacacional. Va en su renglón,
    "Plus feriado no trabajado (n días)". **Las sumas no remunerativas no pagan
    este plus**, tampoco en Comercio: según las fuentes de práctica del informe,
-   el acuerdo las cuenta para el feriado trabajado y no para el no trabajado, y
-   en la calculadora tampoco pagan el plus de las vacaciones. Es una práctica
+   el acuerdo las cuenta para el feriado trabajado y no para el no trabajado.
+   (Hasta el 2/12/2026 acá decía además que "tampoco pagan el plus de las
+   vacaciones": dejó de ser cierto ese mismo día, cuando el dueño sumó las
+   vacaciones de esas sumas. Se le mostró la diferencia, $910 por feriado en
+   Vendedor B, y contestó "dejarlo así": el acuerdo nombra las vacaciones y
+   no los feriados.) Es una práctica
    discutida (el informe la da como minoritaria), y por eso "Cómo se hizo esta
    cuenta" dice que no todos los empleadores lo liquidan.
 
@@ -319,13 +327,15 @@ salen en ese orden (`ordenDePantalla` en `lib/validacionEntradas.js`).
 Cómo van en el recibo: el día de más del trabajado y el plus del no trabajado
 son **remunerativos y variables, como las horas
 extras**. Pagan aportes y contribuciones y entran en Ganancias, pero no son
-remuneración habitual: no entran en el SAC, el plus vacacional, el valor hora,
+remuneración habitual: no entran en el plus vacacional, el valor hora,
 el ajuste de la obra social a jornada completa ni en lo que se descuenta sobre
 `remunerativo_habitual` (la solidaria de Camioneros y de Gastronómicos). En
 Comercio el solidario y FAECyS sí los alcanzan, porque van sobre todo lo
 remunerativo y lo no remunerativo mientras rija la cautelar. La parte no
 remunerativa del feriado trabajado va con las demás sumas con incidencia: paga obra social,
-sindicales y contribuciones. El divisor es dato del convenio
+sindicales y contribuciones. En el SAC entran desde el 2/12/2026, cuando
+el dueño decidió que el aguinaldo es la mitad de todo lo remunerativo del mes
+(antes, tampoco). El divisor es dato del convenio
 (`jornada.divisor_dias_mensuales`), con el de ley por defecto
 (`DIVISORES.diaDeFeriado`), y "Cómo se hizo esta cuenta" dice cuál se usó,
 cuánto vale el día y cuánto es el plus de cada feriado no trabajado.
@@ -346,10 +356,11 @@ sólo pagaba el SAC de lo remunerativo.
 - **Lo declara el convenio**: `no_remunerativo_genera_sac`, la casilla "Las
   sumas no remunerativas generan aguinaldo (SAC)" de /admin. Por defecto no,
   que es lo que el motor hacía. Comercio la tiene tildada.
-- **La cuenta es la del SAC**: la mitad de lo fijo del mes. Acá, lo no
-  remunerativo con incidencia: la suma de la escala con su antigüedad, su
-  presentismo y sus adicionales. No entran la suma sin incidencia, lo que se
-  paga por unidad ni el feriado.
+- **La cuenta es la del SAC**, del lado no remunerativo: la mitad de lo no
+  remunerativo con incidencia del mes. La suma de la escala con su antigüedad,
+  su presentismo y sus adicionales y, desde que el SAC es la mitad de todo lo
+  del mes (2/12/2026, más abajo), sus horas extras, su feriado y sus
+  vacaciones. No entran la suma sin incidencia ni lo que se paga por unidad.
 - **Va en un renglón aparte, "SAC No Remunerativo"**, y sólo cuando la persona
   incluye el SAC. Es no remunerativo con incidencia, como la suma de la que
   sale: paga obra social, los aportes del gremio que van sobre lo no
@@ -380,13 +391,84 @@ los arts. 100 y 101 del convenio.
 - **La base** es lo no remunerativo fijo del mes, la misma del SAC de esas
   sumas. **Las horas**: el mismo divisor y los mismos recargos, en un renglón
   por recargo ("Horas Extras 50% No Remunerativo"). **Las vacaciones**: la
-  cuenta del plus (dividido 150), en "Plus vacacional No Remunerativo".
+  cuenta del plus (dividido 150), en "Plus vacacional No Remunerativo", y
+  desde que las horas extras del mes van a las vacaciones como promedio
+  (2/12/2026, más abajo), también las de estas sumas, en "Horas extras en
+  vacaciones No Remunerativo".
 - **Van como no remunerativo con incidencia**, igual que el feriado y el SAC
   de esas sumas: pagan obra social, los aportes del gremio que van sobre lo no
-  remunerativo y contribuciones. Son variables: no entran en el SAC, en el
-  feriado ni en el ajuste de la obra social a jornada completa.
+  remunerativo y contribuciones. Son variables: no entran en el feriado ni
+  en el ajuste de la obra social a jornada completa. En el SAC no remunerativo
+  entran desde que es la mitad de todo lo del mes.
 - **El feriado trabajado no remunerativo de Comercio** queda como lo decidió el
   dueño el 1/12/2026: el acta no lo nombra.
+
+**La auditoría de las fórmulas, decidida el 2/12/2026.** El dueño pidió "una
+auditoría de las fórmulas que calculan cada remuneración" y que sólo se le
+informara. Se armaron 13.829 recibos con los datos de producción: ninguna suma
+daba mal, y salieron catorce cosas de criterio o que faltaban. Las contestó una
+por una. Lo que cambió:
+
+- **El aguinaldo es la mitad de todo lo remunerativo del mes** ("contar todo
+  lo del mes"): lo fijo, las horas extras, los feriados y las vacaciones. Es
+  lo que dice el art. 122 LCT, "la mayor remuneración mensual devengada por
+  todo concepto" (el texto vigente se leyó ese día en Infoleg: la Ley 27.802
+  no lo tocó). Hasta ahí era la mitad de lo fijo. **Siguen afuera** lo que se
+  paga por km, día o viaje y la antigüedad que sale de eso (5 y 15/10/2026):
+  se le dijo en la pregunta y lo mantuvo. El SAC de las sumas no remunerativas
+  sigue la misma cuenta de su lado.
+- **Las vacaciones usan el divisor de días del convenio** ("24, como el
+  feriado"): el plus es el día dividido por ese divisor menos el dividido 30.
+  Con 25, el de ley, sigue siendo lo fijo dividido 150; con el 24 de
+  Camioneros, dividido 120. Antes el 150 era fijo, y el mismo recibo de
+  Camioneros pagaba el día de feriado con 24 y el de vacaciones con 25.
+- **Las horas extras del mes van a las vacaciones como promedio** ("usar las
+  extras del mes"). La ley suma el promedio de lo variable del año o de los
+  últimos seis meses (art. 155 incs. c y d LCT); la calculadora ve un solo
+  mes y se le ofreció dejarlo como estaba. Eligió tomar las de ese mes: su
+  importe dividido por el divisor de días, por cada día de vacaciones, en el
+  renglón "Horas extras en vacaciones". No es la cuenta del plus (en
+  vacaciones no se hacen horas extras: va el día entero). Las horas por km de
+  Camioneros y los feriados no entran.
+- **Camioneros paga el adicional por día de vacaciones del ítem 3.3.2**
+  ("sumarlo, con aportes"). El importe venía en la escala de cada mes
+  (`plus_vacacional_dia`) y ninguna regla lo usaba. Es un adicional por
+  unidad cuya cantidad sale de los días de vacaciones, que la calculadora
+  pregunta siempre (`CANTIDADES_UNIVERSALES`). Va con las vacaciones, es
+  remunerativo, lleva antigüedad como todo lo remunerativo de ese convenio
+  (ítem 6.1.5) y cuenta para el aguinaldo. El texto del 3.3.2 no dice si lleva
+  aportes; no está entre los no remunerativos del 4.2.11, y por eso se le
+  recomendó con aportes.
+- **El presentismo de Comercio se puede perder** ("agregar la pregunta"): el
+  art. 40 lo quita con más de una falta, y el recibo lo pagaba siempre. El
+  presentismo ahora puede colgarse de una pregunta (`presentismo.depende_de`),
+  como un adicional. Y es **la doceava parte exacta** ("corregirlo"): el
+  panel acepta "1/12"; con 8,333% pagaba unos cuatro pesos de menos por mes.
+- **Nunca más horas que la jornada completa** (escribió: "bloquea el maximo es
+  48, nunca puede superar la jornada completa, pero no sumes texto de relleno
+  como hace la ia"). Era un aviso que prometía "el resto como horas extras" y
+  no sumaba ninguna. Ahora es un error corto, en la pantalla y en el motor.
+- **Los años de antigüedad, enteros** (escribió: "solo año entero y no dejes
+  que se complete con decimales solo numeros enteros"). Con 4,7 años se pagaba
+  4,7%. El campo no deja escribir decimales (de "4,7" queda 4) y el motor no
+  liquida una fracción.
+- **Los renglones, siempre en el mismo orden** ("sí, orden fijo"): los
+  descuentos del sindicato, los adicionales, lo que se paga por unidad y lo
+  que paga el empleador van por nombre. Firestore devuelve esos mapas en un
+  orden distinto en cada lectura. El panel muestra sus listas igual.
+- **Con "1/12 por mes", cobrar el aguinaldo no mueve Ganancias** ("arreglalo"):
+  los descuentos del mes sin el aguinaldo se calculan, no se estiman en
+  proporción. Y las opciones de Ganancias de la pantalla aparecen sólo si el
+  sueldo llega a pagar (`metodo.llegaAGanancias`, mirado sin cónyuge ni
+  hijos y con las dos formas de tomar el aguinaldo).
+- **Los textos**: "(1 día)" en singular y los decimales con coma ("7,5 hs").
+
+Lo que quedó como estaba, porque así lo contestó: los centavos (el motor no
+redondea cada renglón: sumar los renglones impresos puede dar hasta tres
+centavos distinto del total), la suma "por única vez" de Camioneros de
+septiembre de 2026 (genera antigüedad, adicionales y feriado) y el plus de
+feriado no trabajado de las sumas no remunerativas de Comercio (no lo pagan).
+Lo no remunerativo sigue sin entrar en Ganancias.
 
 ---
 
@@ -397,7 +479,7 @@ una regla que nadie sigue.
 
 | Qué | Contra qué regla va |
 |---|---|
-| Los recargos de la hora extra (1,5 y 2,0), el aguinaldo (50%), el plus vacacional (/150) y los aportes de ley (11%, 3%, 3%) son constantes con nombre en `parametrosLaborales.js`, pero **un convenio no puede declarar otros**. Hay convenios con el sábado al 100% y hay actividades con caja propia | Modelo incompleto |
+| Los recargos de la hora extra (1,5 y 2,0), el aguinaldo (50%) y los aportes de ley (11%, 3%, 3%) son constantes con nombre en `parametrosLaborales.js`, pero **un convenio no puede declarar otros**. (El plus vacacional dejó de serlo el 2/12/2026: sale del divisor de días del convenio.) Hay convenios con el sábado al 100% y hay actividades con caja propia | Modelo incompleto |
 | La obra social va siempre sobre la jornada completa (decisión del 5/10/2026, art. 92 ter inc. 4 LCT); que su base **incluya el no remunerativo** sigue fijo. Los dos motores viejos lo tenían como opción y Comercio y Gastronómicos elegían valores **distintos** | Regla 2 |
 | El feriado trabajado paga siempre **un día más** (`FERIADO_TRABAJADO.diasAdicionales`) y su parte no remunerativa cuelga de `no_remunerativo_genera_adicionales`: un convenio no puede declarar otra cosa. Quedó sin resolver, dicho al dueño el 1/12/2026: los kilómetros recorridos en feriado de Camioneros (ítem 4.2.3, al 100%), el 15/12 de Camioneros cuando cae sábado o domingo (ítem 3.3.3, 200%) y la lectura de "dos días" del 2/8 de Gastronómicos (art. 12.3). El art. 8.5 del 389/04 (feriado pagado "en forma ordinaria" con franco) tampoco está. Y del plus del no trabajado (2/12/2026): se paga sólo por los no trabajados y sólo sobre lo remunerativo. Quien liquida el plus también en el feriado trabajado (dos días a 25 y el descuento a 30), o sobre las sumas no remunerativas, no lo puede reproducir; se le dijo al dueño ese día | Modelo incompleto |
 | Los adicionales de importe fijo van como "por unidad" con unidad `mes` y el importe en la escala del período; lo que todavía no existe es un adicional porcentual sobre otro adicional ("15% sobre el valor comida", ítem 5.3.11 del 40/89) ni los coeficientes zonales del sur (1,20 y 1,40) | Modelo incompleto |

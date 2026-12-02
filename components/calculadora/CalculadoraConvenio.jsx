@@ -49,7 +49,7 @@ import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
 import { regimenPredeterminado } from "@/lib/contribucionesForm";
-import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados } from "@/lib/validacionEntradas";
+import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, CAMPOS_ENTEROS } from "@/lib/validacionEntradas";
 import { DIVISORES } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
@@ -139,6 +139,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // navegador frenaba solo, sin mensaje, un 36,5 en horas semanales.
   const [errores, setErrores] = useState({});
   const [errorCalculo, setErrorCalculo] = useState(null);
+  // El campo de números enteros donde alguien acaba de tipear una coma o un
+  // punto: hasta que borre o salga del campo, lo que sigue son decimales y no
+  // se escribe (más abajo, en handleChange). El campo lo dice.
+  const [descartaDecimales, setDescartaDecimales] = useState("");
   const formRef = useRef(null);
   // En el celular, los bloques del empleador y de Ganancias arrancan plegados:
   // son ocho campos con valores por defecto razonables que estaban entre la
@@ -321,11 +325,24 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   };
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, type, checked } = e.target;
     // Los numéricos se guardan tal como se escriben ("36,5") y se convierten
     // al calcular, con normalizarEntradas: así coma y punto valen igual y un
     // valor inválido se explica en vez de dejar el botón mudo. Un número
     // borrado queda vacío: para la ART, vacío significa "no la sé".
+    // Los campos de números enteros (los años de antigüedad) no dejan
+    // escribir otra cosa que cifras. Lo que viene después de una coma o un
+    // punto se descarta: quien tipea "4,7" se queda con 4, los años cumplidos.
+    // Sacando sólo la coma quedaba 47.
+    let value = e.target.value;
+    if (e.target.dataset?.entero !== undefined) {
+      const antes = String(valoresUsuario[name] ?? "");
+      const traeOtraCosa = /\D/.test(value);
+      const sonLosDecimales = !traeOtraCosa && descartaDecimales === name && value.length > antes.length && value.startsWith(antes);
+      if (traeOtraCosa) setDescartaDecimales(name);
+      else if (!sonLosDecimales) setDescartaDecimales("");
+      value = sonLosDecimales ? antes : value.replace(/\D.*$/, "");
+    }
     setValoresUsuario((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
     // Para recalcular sola: al escribir se espera más que al elegir, y un
     // cambio nuevo le da otra oportunidad al recibo que no se pudo recalcular.
@@ -526,7 +543,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // Lo que quedó marcado en el formulario y suma plata (asistencia perfecta,
   // larga distancia): se lista entre los supuestos para que no pase callado.
   const supuestos = (convenio.inputs_requeridos || [])
-    .filter((i) => i.tipo === "boolean" && (i.origen === "adicional" || i.origen === "por_unidad") && entradasUsadas?.[i.id])
+    .filter((i) => i.tipo === "boolean" && ["adicional", "por_unidad", "presentismo"].includes(i.origen) && entradasUsadas?.[i.id])
     .map((i) => i.label.replace(/[¿?]/g, "").trim());
   const claseCampo = (id, extra = "") => `${CAMPO} ${errores[id] ? CAMPO_MAL : CAMPO_BIEN} ${extra}`;
   const mensajeError = (id) =>
@@ -540,12 +557,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   );
   // Un campo numérico es un campo de texto con teclado decimal: acepta "36,5"
   // y "36.5", y no deja que el navegador frene el envío sin explicar por qué.
-  // `ayuda` es el id de la aclaración que lo acompaña, si tiene una.
-  const campoNumero = (id, extra = "w-full", ayuda = "") => (
+  // `ayuda` es el id de la aclaración que lo acompaña, si tiene una. `entero`:
+  // sólo cifras (los años de antigüedad; el dueño, 2/12/2026: "no dejes que
+  // se complete con decimales, sólo números enteros"): teclado sin coma, y lo
+  // que no sea una cifra no se escribe.
+  const campoNumero = (id, extra = "w-full", ayuda = "", entero = false) => (
     <input
       id={id}
       type="text"
-      inputMode="decimal"
+      inputMode={entero ? "numeric" : "decimal"}
+      pattern={entero ? "[0-9]*" : undefined}
+      data-entero={entero ? "" : undefined}
+      onBlur={entero ? () => setDescartaDecimales("") : undefined}
       autoComplete="off"
       name={id}
       value={valoresUsuario[id] ?? ""}
@@ -640,14 +663,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         {input.opciones.map(op => <option key={op} value={op}>{op}</option>)}
                       </select>
                     )}
-                    {input.tipo === "number" && campoNumero(input.id)}
+                    {input.tipo === "number" && campoNumero(input.id, "w-full", "", CAMPOS_ENTEROS.includes(input.id))}
                     {input.tipo === "boolean" && (
                       <span className="flex min-h-12 items-center gap-2.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none">
                         <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-[18px] w-[18px] cursor-pointer accent-principal" />
                         <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
                       </span>
                     )}
-                    {pieDeCelda(input.id, input.tipo === "select" && (
+                    {pieDeCelda(input.id, input.tipo === "select" ? (
                       <>
                         {String(valoresUsuario[input.id] || "").length > 28 && (
                           <span className={`${ACLARACION} mt-1.5 sm:hidden`}>Elegida: {valoresUsuario[input.id]}</span>
@@ -656,6 +679,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                           <span className={`${ACLARACION} mt-1.5`}>Según la localidad del establecimiento.</span>
                         )}
                       </>
+                    ) : (
+                      descartaDecimales === input.id && <span role="status" className={`${ACLARACION} mt-1.5`}>Van años enteros.</span>
                     ))}
                   </div>,
                   ...(input.id === despuesDe ? camposDeFeriados : []),
@@ -1011,7 +1036,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                               (va sobre todo lo remunerativo) y en los otros no; lo dice la base de su renglón. */}
                           Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido {num(metodo.divisorDiasMensuales)}
                           {metodo.divisorDiasLoDeclaraElConvenio ? " (lo declara el convenio)" : " (el de ley, arts. 169 y 155 LCT)"}: {money(metodo.valorDiaFeriado)}.
-                          Paga aportes, pero no cuenta para el SAC ni para el plus vacacional.
+                          Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no.
                           {lineas.some((l) => l.tipo === "no_remunerativo" && l.detalle?.tipo === "feriado") &&
                             " Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."}
                         </li>
@@ -1023,8 +1048,17 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                               con su recibo tiene que saberlo. */}
                           Feriado no trabajado: el sueldo ya trae ese día pago, dividido {num(DIVISORES.diaYaPagoEnElSueldo)}. Se suma la diferencia con el día dividido {num(metodo.divisorDiasMensuales)}
                           {metodo.divisorDiasLoDeclaraElConvenio ? " (lo declara el convenio)" : " (el de ley, arts. 169 y 155 LCT)"}: {money(metodo.plusPorFeriadoNoTrabajado)} por feriado.
-                          Es el plus feriado, que no todos los empleadores liquidan. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional.
+                          Es el plus feriado, que no todos los empleadores liquidan. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no.
                           {metodo.noRemunerativoConIncidencia > 0 && metodo.noRemunerativoGeneraAdicionales && " Las sumas no remunerativas no pagan este plus."}
+                        </li>
+                      )}
+                      {metodo.divisorPlusVacacional != null && (
+                        <li>
+                          {/* Las vacaciones (el dueño, 2/12/2026): el divisor del día es el mismo
+                              de los feriados, y las horas extras del mes van como promedio. */}
+                          Vacaciones: el plus es lo fijo del mes dividido {num(metodo.divisorPlusVacacional)} por día (el día dividido {num(metodo.divisorDiasMensuales)}
+                          {metodo.divisorDiasLoDeclaraElConvenio ? ", que declara el convenio," : ", art. 155 LCT,"} menos el dividido {num(DIVISORES.diaYaPagoEnElSueldo)} que ya está en el sueldo).
+                          {metodo.horasExtrasEnVacaciones > 0 && " Las horas extras de este mes se toman como el promedio de los últimos meses."}
                         </li>
                       )}
                       {metodo.noRemunerativoConIncidencia > 0 && (

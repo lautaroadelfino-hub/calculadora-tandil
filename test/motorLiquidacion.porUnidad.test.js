@@ -192,19 +192,28 @@ describe("lo variable y su antigüedad, y el importe fijo por mes (decidido con 
     // La antigüedad (6.1.5) también va sobre el premio, y esa parte es habitual.
     expect(r.metodo.antiguedadSobreVariables).toBe(0);
     const habitual = (basico / 2 + 30000) * 1.1;
-    expect(money(linea(r, "SAC").detalle.base)).toBe(money(habitual));
     expect(money(linea(r, "Solidaria").monto)).toBe(money(habitual * 0.02));
     expect(money(r.metodo.valorHora)).toBe(money(habitual / 100)); // 200 hs × 24/48
     // Y la plata, no sólo las bases que el recibo declara: la auditoría del
     // 15/10/2026 sacó el premio del SAC, del plus y de la obra social sin que
     // fallara ningún test.
-    expect(money(linea(r, "SAC").monto)).toBe(money(habitual / 2));
-    expect(money(linea(r, "Plus vacacional").monto)).toBe(money((habitual / 150) * 14));
+    const horasExtras = (habitual / 100) * 1.5 * 4;
+    const plus = (habitual / 150) * 14;
+    const extrasEnVacaciones = (horasExtras / 25) * 14;
+    expect(money(linea(r, "Horas Extras 50%").monto)).toBe(money(horasExtras));
+    expect(money(linea(r, "Plus vacacional").monto)).toBe(money(plus));
+    expect(money(linea(r, "Horas extras en vacaciones").monto)).toBe(money(extrasEnVacaciones));
+    // El aguinaldo (2/12/2026) es la mitad de todo lo remunerativo del mes: lo
+    // fijo, con el premio y su antigüedad, más las horas extras y las vacaciones.
+    const paraElSac = habitual + horasExtras + plus + extrasEnVacaciones;
+    expect(money(linea(r, "SAC").detalle.base)).toBe(money(paraElSac));
+    expect(money(linea(r, "SAC").monto)).toBe(money(paraElSac / 2));
     // La obra social: lo cobrado más lo que le falta a lo fijo para las 48 hs.
     expect(money(linea(r, "Obra Social (3%)").detalle.base)).toBe(money(r.totales.bruto + habitual));
     // El premio entra al bruto y paga aportes: el número, clavado.
-    expect(money(r.totales.bruto)).toBe(1018462.69);
-    expect(money(linea(r, "Jubilación").detalle.base)).toBe(1018462.69);
+    expect(money(r.totales.bruto)).toBe(money(paraElSac * 1.5));
+    expect(money(r.totales.bruto)).toBe(1096736.48);
+    expect(money(linea(r, "Jubilación").detalle.base)).toBe(1096736.48);
   });
 
   it("con la antigüedad sobre el básico (Comercio, Gastronómicos): se proporciona, es habitual y no genera antigüedad ni presentismo", () => {
@@ -222,12 +231,15 @@ describe("lo variable y su antigüedad, y el importe fijo por mes (decidido con 
     expect(linea(r, "Antigüedad").monto).toBe(linea(sinPremio, "Antigüedad").monto);
     expect(money(linea(r, "Antigüedad").monto)).toBe(money((basico / 2) * 0.1));
     expect(linea(r, "Presentismo").monto).toBe(linea(sinPremio, "Presentismo").monto);
-    // Pero sí es habitual: el SAC, la solidaria y el valor hora suben justo $30.000 de base.
-    const habitual = linea(sinPremio, "SAC").detalle.base + 30000;
-    expect(money(linea(r, "SAC").detalle.base)).toBe(money(habitual));
-    expect(money(linea(r, "SAC").monto)).toBe(money(habitual / 2));
+    // Pero sí es habitual: la solidaria y el valor hora suben justo $30.000 de base.
+    const habitual = linea(sinPremio, "Solidaria").detalle.base + 30000;
+    expect(money(linea(r, "Solidaria").detalle.base)).toBe(money(habitual));
     expect(money(linea(r, "Solidaria").monto)).toBe(money(habitual * 0.02));
     expect(money(r.metodo.valorHora)).toBe(money(habitual / 100));
+    // Y el aguinaldo (2/12/2026: la mitad de todo lo remunerativo del mes) lo
+    // cuenta, con las horas extras que salen de él: 4 hs al 50% son el 6% de lo fijo.
+    expect(money(linea(r, "SAC").detalle.base)).toBe(money(habitual * 1.06));
+    expect(money(linea(r, "SAC").monto)).toBe(money((habitual * 1.06) / 2));
   });
 
   it("premio por mes y kilómetros a la vez: la antigüedad se parte en la del fijo (habitual) y la de los km (variable)", () => {
@@ -238,7 +250,9 @@ describe("lo variable y su antigüedad, y el importe fijo por mes (decidido con 
     const habitual = (basico / 2 + 30000) * 1.1;
     expect(money(linea(r, "Antigüedad").monto)).toBe(money((basico / 2 + 30000 + km) * 0.1));
     expect(money(r.metodo.antiguedadSobreVariables)).toBe(money(km * 0.1));
-    expect(money(linea(r, "SAC").detalle.base)).toBe(money(habitual));
+    // El aguinaldo cuenta lo fijo y las horas extras (el 6% de lo fijo); los km y su antigüedad siguen afuera.
+    expect(money(linea(r, "SAC").detalle.base)).toBe(money(habitual * 1.06));
+    expect(linea(r, "SAC").detalle.baseLabel).toBe("todo lo remunerativo del mes, sin lo que se paga por km, día o viaje");
     expect(money(linea(r, "Solidaria").monto)).toBe(money(habitual * 0.02));
     expect(money(r.metodo.valorHora)).toBe(money(habitual / 100));
     // La obra social lleva a 48 hs sólo lo fijo (básico, premio y su antigüedad); los km y su antigüedad van como se cobraron.
