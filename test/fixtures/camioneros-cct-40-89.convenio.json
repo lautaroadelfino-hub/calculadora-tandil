@@ -98,7 +98,8 @@
     },
     "jornada": {
       "divisor_horas_mensuales": 192,
-      "horas_semanales_completas": 44
+      "horas_semanales_completas": 44,
+      "divisor_dias_mensuales": 24
     },
     "adicionales_remunerativos": {
       "materiales_peligrosos": {

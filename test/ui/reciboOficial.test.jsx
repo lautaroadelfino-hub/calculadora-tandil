@@ -126,6 +126,32 @@ describe("el recibo en pantalla", () => {
     expect(screen.getByText(/1 línea\(s\) que no están sumadas en los totales/).textContent).toContain("Plus misterioso (misterio)");
   });
 
+  it("en el concepto, la cantidad del final ('(1 día)') y 'no rem.' no se parten en dos renglones; una aclaración larga sí puede", () => {
+    // En el celular, "Feriado trabajado No Remunerativo (1 día) NO REM." se
+    // partía en "(1" / "día)" y en "NO" / "REM." (2/12/2026).
+    const conSuma = { mes_vigencia: "Prueba", categorias: { "Vendedor B": { basico: 1000000, no_remunerativo: 100000 } } };
+    const recibo = procesarRecibo(comercio, conSuma, { ...entradas, feriados_trabajados: 1, horas_extras_50: 10 }, null, {
+      periodo: "2026-07", tablaContribuciones: semilla, periodoContribuciones: "2026-07",
+    });
+    const larga = "Adicional recolección de residuos y barrido (15%, ítems 5.3.3 / 5.3.6 / 5.3.8)";
+    const conLarga = { ...recibo, detalle: [{ concepto: larga, tipo: "remunerativo", monto: 1 }, ...recibo.detalle] };
+    render(<ReciboOficial resultado={conLarga} convenio={comercio} entradas={entradas} periodoId="2026-07" />);
+    const tabla = screen.getByRole("table", { name: "Haberes y descuentos del trabajador" });
+    const celda = (empieza) => Array.from(tabla.querySelectorAll("tbody tr")).find((tr) => tr.cells[0].textContent.startsWith(empieza)).cells[0];
+    const sinPartir = (c) => Array.from(c.querySelectorAll("span.whitespace-nowrap")).map((s) => s.textContent);
+
+    expect(sinPartir(celda("Feriado trabajado (1 día)"))).toEqual(["(1 día)"]);
+    expect(sinPartir(celda("Feriado trabajado No Remunerativo (1 día)"))).toEqual(["(1 día)", "no rem."]);
+    expect(sinPartir(celda("Horas Extras 50% (10 hs)"))).toEqual(["(10 hs)"]);
+    expect(sinPartir(celda("Jubilación (11%)"))).toEqual(["(11%)"]);
+    expect(sinPartir(celda("Asignación No Remunerativa Base"))).toEqual(["no rem."]);
+    expect(sinPartir(celda("Sueldo Básico"))).toEqual([]);
+    expect(sinPartir(celda(larga))).toEqual([]);
+    // El texto que se lee es el mismo de siempre, con su espacio.
+    expect(celda("Feriado trabajado (1 día)").textContent).toMatch(/^Feriado trabajado \(1 día\)/);
+    expect(celda(larga).textContent).toBe(larga);
+  });
+
   it("nunca imprime 'undefined', 'NaN' ni 'null'", () => {
     const { container } = render(<ReciboOficial resultado={conTabla} convenio={comercio} entradas={entradas} periodoId="2026-07" />);
     expect(container.textContent).not.toMatch(/undefined|NaN|null/);

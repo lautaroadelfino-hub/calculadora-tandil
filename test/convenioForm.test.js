@@ -113,21 +113,81 @@ describe("abrir y guardar sin tocar nada, con los convenios de producción", () 
   // que conoce, así que lo que no conoce se pierde. Hasta acá la ida y vuelta
   // se probaba sólo con la foto congelada de Comercio.
   //
-  // Las preguntas se comparan sin mirar el orden: el formulario las vuelve a
-  // armar, y Camioneros sale de /admin con las preguntas en otro orden que el
-  // cargado en Firestore. Eso cambia el orden en pantalla, no la cuenta. Lo que
-  // no puede cambiar es cuáles son ni qué dicen.
-  const comparable = (doc) => {
-    const preguntas = Object.fromEntries((doc.inputs_requeridos || []).map((i) => [i.id, i]));
-    return sortDeep({ ...doc, inputs_requeridos: preguntas });
+  // Las reglas se comparan con las claves ordenadas: son mapas, y Firestore los
+  // devuelve en otro orden cada vez. Las preguntas no: son una lista, y su orden
+  // es el de la pantalla de la calculadora. Hasta el 2/12/2026 el formulario
+  // las volvía a armar en el orden de los mapas, y Camioneros salía de /admin
+  // con las preguntas en otro orden que el cargado.
+  const comparable = (doc) => sortDeep(doc);
+  const ids = (doc) => doc.inputs_requeridos.map((i) => i.id);
+  /** El mismo documento como lo devolvería Firestore otro día: los mapas de reglas, al revés. */
+  const conLosMapasAlReves = (doc) => {
+    const alReves = (mapa) => mapa && Object.fromEntries(Object.entries(mapa).reverse());
+    const r = doc.reglas_calculo;
+    return {
+      ...doc,
+      reglas_calculo: {
+        ...r,
+        ...(r.adicionales_remunerativos ? { adicionales_remunerativos: alReves(r.adicionales_remunerativos) } : {}),
+        ...(r.adicionales_por_unidad ? { adicionales_por_unidad: alReves(r.adicionales_por_unidad) } : {}),
+      },
+    };
   };
 
   it.each([
     ["Camioneros", camionerosVivo],
     ["Gastronómicos", gastronomicosVivo],
     ["Comercio", comercioVivo],
-  ])("%s: el documento guardado es el mismo que se abrió", (_, doc) => {
+  ])("%s: el documento guardado es el mismo que se abrió, con las preguntas en el mismo orden", (_, doc) => {
     const guardado = formToConvenio(convenioToForm(doc), doc);
     expect(comparable(guardado)).toEqual(comparable(doc));
+    expect(ids(guardado)).toEqual(ids(doc));
+  });
+
+  it.each([
+    ["Camioneros", camionerosVivo],
+    ["Gastronómicos", gastronomicosVivo],
+    ["Comercio", comercioVivo],
+  ])("%s: aunque Firestore devuelva las reglas en otro orden, las preguntas quedan donde estaban", (_, doc) => {
+    const otroDia = conLosMapasAlReves(doc);
+    const guardado = formToConvenio(convenioToForm(otroDia), otroDia);
+    expect(ids(guardado)).toEqual(ids(doc));
+    expect(comparable(guardado)).toEqual(comparable(doc));
+  });
+
+  it("Camioneros tiene las preguntas de sus adicionales en un orden que no es el de los mapas: el caso que se rompía", () => {
+    const regeneradas = camionerosVivo.inputs_requeridos.filter((i) => i.origen === "adicional" || i.origen === "por_unidad").map((i) => i.id);
+    expect(regeneradas.length).toBeGreaterThan(5);
+    const otroDia = conLosMapasAlReves(camionerosVivo);
+    expect(convenioToForm(otroDia).adicionales.map((a) => a.id)).not.toEqual(convenioToForm(camionerosVivo).adicionales.map((a) => a.id));
+  });
+
+  it("cargar un dato del convenio (el divisor de días) no mueve ninguna pregunta", () => {
+    const sinDivisor = JSON.parse(JSON.stringify(camionerosVivo));
+    delete sinDivisor.reglas_calculo.jornada.divisor_dias_mensuales;
+    const otroDia = conLosMapasAlReves(sinDivisor);
+    const guardado = formToConvenio({ ...convenioToForm(otroDia), jornadaDivisorDias: "24" }, otroDia);
+    expect(guardado.reglas_calculo.jornada.divisor_dias_mensuales).toBe(24);
+    expect(ids(guardado)).toEqual(ids(camionerosVivo));
+    expect(comparable(guardado)).toEqual(comparable(camionerosVivo));
+  });
+
+  it("una pregunta nueva va al final; la que deja de existir se va; las demás no se mueven", () => {
+    const form = convenioToForm(camionerosVivo);
+    const [primero, ...resto] = form.adicionales;
+    expect(primero.condicional).toBe(true);
+    const nuevo = { label: "Adicional de prueba", valorPct: 5, base: "basico", condicional: true, pregunta: "¿Adicional de prueba?", preguntaPorDefecto: false };
+    const guardado = formToConvenio({ ...form, adicionales: [nuevo, ...resto] }, camionerosVivo);
+    const esperado = ids(camionerosVivo).filter((id) => id !== primero.id);
+    expect(ids(guardado).slice(0, -1)).toEqual(esperado);
+    expect(guardado.inputs_requeridos.at(-1)).toMatchObject({ tipo: "boolean", label: "¿Adicional de prueba?", origen: "adicional", default: false });
+  });
+
+  it("cambiarle el texto a una pregunta no la mueve de lugar", () => {
+    const form = convenioToForm(camionerosVivo);
+    const adicionales = form.adicionales.map((a, n) => (n === 0 ? { ...a, pregunta: "¿Texto nuevo?" } : a));
+    const guardado = formToConvenio({ ...form, adicionales }, camionerosVivo);
+    expect(ids(guardado)).toEqual(ids(camionerosVivo));
+    expect(guardado.inputs_requeridos.find((i) => i.id === form.adicionales[0].id).label).toBe("¿Texto nuevo?");
   });
 });

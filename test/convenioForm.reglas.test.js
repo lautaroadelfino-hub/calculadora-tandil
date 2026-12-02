@@ -224,4 +224,34 @@ describe("la jornada completa del convenio", () => {
     expect(validarFormConvenio({ ...base, jornadaHoras: "cuarenta y cuatro" }))
       .toContainEqual(expect.objectContaining({ campo: "jornadaHoras" }));
   });
+
+  // El divisor del día, para el feriado trabajado (1/12/2026).
+  it("el divisor de días se guarda sólo si se carga: vacío es el de ley", () => {
+    expect(formToConvenio({ ...base, jornadaDivisorDias: "" }).reglas_calculo.jornada).toBeUndefined();
+    expect(formToConvenio({ ...base, jornadaDivisorDias: 24 }).reglas_calculo.jornada)
+      .toEqual({ divisor_dias_mensuales: 24 });
+    expect(formToConvenio({ ...base, jornadaHoras: 44, jornadaDivisor: 192, jornadaDivisorDias: "24" }).reglas_calculo.jornada)
+      .toEqual({ horas_semanales_completas: 44, divisor_horas_mensuales: 192, divisor_dias_mensuales: 24 });
+    // Cargar las horas no inventa un divisor de días.
+    expect(JSON.stringify(formToConvenio({ ...base, jornadaHoras: 44 }).reglas_calculo)).not.toContain("divisor_dias_mensuales");
+  });
+
+  it("el divisor de días va y vuelve sin perderse", () => {
+    const doc = formToConvenio({ ...base, jornadaHoras: 44, jornadaDivisor: 192, jornadaDivisorDias: 24 });
+    const form = convenioToForm(doc);
+    expect(form.jornadaDivisorDias).toBe(24);
+    expect(formToConvenio(form, doc).reglas_calculo.jornada).toEqual(doc.reglas_calculo.jornada);
+    // Un convenio que no lo declara abre con el campo vacío, no con un 25 inventado.
+    expect(convenioToForm(formToConvenio({ ...base, jornadaHoras: 44 })).jornadaDivisorDias).toBe("");
+  });
+
+  it("no acepta un divisor de días imposible ni ilegible", () => {
+    for (const valor of [0, -1, 32, "veinticuatro"]) {
+      expect(validarFormConvenio({ ...base, jornadaDivisorDias: valor }), String(valor))
+        .toContainEqual(expect.objectContaining({ campo: "jornadaDivisorDias" }));
+    }
+    for (const valor of ["", 24, 25, 30, "24"]) {
+      expect(validarFormConvenio({ ...base, jornadaDivisorDias: valor }).filter((e) => e.campo === "jornadaDivisorDias"), String(valor)).toEqual([]);
+    }
+  });
 });

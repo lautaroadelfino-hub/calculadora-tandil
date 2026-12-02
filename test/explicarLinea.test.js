@@ -29,4 +29,21 @@ describe("explicarLinea", () => {
     expect(explicarLinea({ detalle: { tipo: "suma_fija", baseLabel: "sólo afiliados" } })).toBe("Suma fija (sólo afiliados)");
     expect(explicarLinea({ detalle: { tipo: "ganancias", alicuota: 0.27, base: 250000 } })).toBe("Escala del 27% sobre una base imponible de $250.000,00");
   });
+
+  it("feriado trabajado: los días, el valor del día y de dónde sale (la base y el divisor)", () => {
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 1, valorDia: 55798.71, base: 1394967.7, divisor: 25, baseLabel: "lo fijo del mes" } }))
+      .toBe("1 día × $55.798,71 · valor del día: $1.394.967,70 / 25 (lo fijo del mes)");
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 2, valorDia: 50106.61, base: 1202558.64, divisor: 24 } }))
+      .toBe("2 días × $50.106,61 · valor del día: $1.202.558,64 / 24");
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 0.5, valorDia: 100, base: 2500, divisor: 25 } }))
+      .toBe("0,5 días × $100,00 · valor del día: $2.500,00 / 25");
+  });
+
+  it("plus del feriado no trabajado: los días, el plus de cada uno y los dos días que se restan", () => {
+    const plus = (o) => ({ detalle: { tipo: "plus_feriado", cantidad: 1, plusPorDia: 9299.78, valorDia: 55798.71, divisor: 25, valorDiaYaPago: 46498.92, divisorYaPago: 30, base: 1394967.7, ...o } });
+    expect(explicarLinea(plus()))
+      .toBe("1 día × $9.299,78 · el día dividido 25 ($55.798,71) menos el dividido 30 ($46.498,92), que ya está en el sueldo");
+    expect(explicarLinea(plus({ cantidad: 2, plusPorDia: 10021.32, valorDia: 50106.61, divisor: 24, valorDiaYaPago: 40085.29 })))
+      .toBe("2 días × $10.021,32 · el día dividido 24 ($50.106,61) menos el dividido 30 ($40.085,29), que ya está en el sueldo");
+  });
 });
