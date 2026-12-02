@@ -3,7 +3,7 @@
 // revés: rechazaba 36,5 horas sin decir nada y aceptaba 999 pernoctes.
 
 import { describe, it, expect } from "vitest";
-import { normalizarEntradas, etiquetaDeCampo, camposNumericos, TOPES } from "../lib/validacionEntradas.js";
+import { normalizarEntradas, etiquetaDeCampo, camposNumericos, TOPES, CAMPOS_ENTEROS } from "../lib/validacionEntradas.js";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
 
@@ -65,7 +65,7 @@ describe("lo que frena, y dice por qué", () => {
 
   it("valores imposibles en un mes: 999 horas, 1.000 extras, 999 pernoctes, 99 días, 365 días de vacaciones, 200 años", () => {
     const c = normalizarEntradas(comercio, base(comercio, { carga_horaria: 999, horas_extras_50: 500, horas_extras_100: 500, antiguedad_años: 200, dias_vacaciones: 365 }), "2026-09");
-    expect(c.errores.carga_horaria).toMatch(/84/);
+    expect(c.errores.carga_horaria).toBe("El máximo es 48 hs, la jornada completa.");
     expect(c.errores.horas_extras_50).toMatch(/300/);
     expect(c.errores.horas_extras_100).toMatch(/300/);
     expect(c.errores.antiguedad_años).toMatch(/60/);
@@ -95,11 +95,41 @@ describe("lo que frena, y dice por qué", () => {
   });
 });
 
-describe("lo que avisa pero calcula", () => {
-  it("más horas que la jornada completa", () => {
+describe("la jornada completa es el máximo (el dueño, 2/12/2026: 'bloqueá, el máximo es 48')", () => {
+  it("más horas que la jornada completa no se calcula, y el error es corto", () => {
     const r = normalizarEntradas(comercio, base(comercio, { carga_horaria: 60 }), "2026-09");
-    expect(r.hayErrores).toBe(false);
-    expect(r.avisos.join(" ")).toMatch(/60 hs semanales, más que la jornada completa de 48/);
+    expect(r.hayErrores).toBe(true);
+    expect(r.errores.carga_horaria).toBe("El máximo es 48 hs, la jornada completa.");
+    expect(r.avisos).toEqual([]);
+  });
+
+  it("la jornada completa justa pasa; medio punto más, no", () => {
+    expect(normalizarEntradas(comercio, base(comercio, { carga_horaria: 48 }), "2026-09").hayErrores).toBe(false);
+    expect(normalizarEntradas(comercio, base(comercio, { carga_horaria: "48,5" }), "2026-09").errores.carga_horaria).toBe("El máximo es 48 hs, la jornada completa.");
+  });
+
+  it("el máximo es el del convenio: en Camioneros, 44", () => {
+    expect(normalizarEntradas(camioneros, base(camioneros, { carga_horaria: 44 }), "2026-08").hayErrores).toBe(false);
+    expect(normalizarEntradas(camioneros, base(camioneros, { carga_horaria: 45 }), "2026-08").errores.carga_horaria).toBe("El máximo es 44 hs, la jornada completa.");
+  });
+});
+
+describe("los años de antigüedad van enteros (el dueño, 2/12/2026: 'sólo año entero')", () => {
+  it("con decimales no se calcula, venga con coma o con punto", () => {
+    for (const años of ["4,7", "4.7", 4.7, "0,5"]) {
+      const r = normalizarEntradas(comercio, base(comercio, { antiguedad_años: años }), "2026-09");
+      expect(r.errores.antiguedad_años, String(años)).toBe("Van años enteros.");
+    }
+  });
+
+  it("enteros, como número o como texto, pasan", () => {
+    for (const años of [0, 5, "5", "12", ""]) {
+      expect(normalizarEntradas(comercio, base(comercio, { antiguedad_años: años }), "2026-09").hayErrores, String(años)).toBe(false);
+    }
+  });
+
+  it("los campos enteros son los que la pantalla no deja escribir con decimales", () => {
+    expect(CAMPOS_ENTEROS).toEqual(["antiguedad_años"]);
   });
 });
 

@@ -1,8 +1,11 @@
 // test/motorLiquidacion.jornadaTope.test.js
-// La jornada por encima de la completa ya no infla el básico. Hasta el
-// 13/9/2026, 60 horas semanales en Comercio daban básico × 60/48: el
-// prorrateo funcionaba para arriba, cuando por encima de la jornada completa
-// lo que hay son horas extras. La auditoría en frío lo sacó a la luz.
+// La jornada por encima de la completa no se liquida. Hasta el 13/9/2026,
+// 60 horas semanales en Comercio daban básico × 60/48: el prorrateo
+// funcionaba para arriba, cuando por encima de la jornada completa lo que hay
+// son horas extras. Después calculaba por jornada completa con un aviso que
+// decía "el resto como horas extras" y no sumaba ninguna (auditoría del
+// 2/12/2026). El dueño: "bloqueá, el máximo es 48, nunca puede superar la
+// jornada completa". La pantalla lo frena antes; el motor también.
 
 import { describe, it, expect } from "vitest";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
@@ -17,14 +20,21 @@ const entradas = (o = {}) => ({
 const basicoDe = (r) => r.detalle.find((l) => l.concepto === "Sueldo Básico").monto;
 
 describe("horas por encima de la jornada completa", () => {
-  it("60 hs dan el mismo básico que 48, y el recibo lo avisa", () => {
-    const completa = procesarRecibo(convenio, escala, entradas());
-    const demas = procesarRecibo(convenio, escala, entradas({ carga_horaria: 60 }));
-    expect(basicoDe(demas)).toBe(basicoDe(completa));
-    expect(demas.totales.neto).toBe(completa.totales.neto);
-    expect(demas.metodo.jornadaDelPuesto).toBe(48);
-    expect(demas.metodo.jornadaPedida).toBe(60);
-    expect(demas.avisos.join(" ")).toMatch(/60 hs semanales, más que la jornada completa de 48/);
+  it("60 hs no se liquidan: el máximo es la jornada completa", () => {
+    expect(() => procesarRecibo(convenio, escala, entradas({ carga_horaria: 60 }))).toThrow("El máximo es 48 hs, la jornada completa.");
+    expect(() => procesarRecibo(convenio, escala, entradas({ carga_horaria: 48.5 }))).toThrow("El máximo es 48 hs, la jornada completa.");
+  });
+
+  it("la jornada completa justa se liquida, sin aviso", () => {
+    const completa = procesarRecibo(convenio, escala, entradas({ carga_horaria: 48 }));
+    expect(completa.metodo.jornadaDelPuesto).toBe(48);
+    expect(completa.avisos).toEqual([]);
+  });
+
+  it("el máximo es el de cada convenio: con una jornada completa de 44, 45 ya no pasa", () => {
+    const de44 = { ...convenio, reglas_calculo: { ...convenio.reglas_calculo, jornada: { horas_semanales_completas: 44, divisor_horas_mensuales: 192 } } };
+    expect(() => procesarRecibo(de44, escala, entradas({ carga_horaria: 45 }))).toThrow("El máximo es 44 hs, la jornada completa.");
+    expect(procesarRecibo(de44, escala, entradas({ carga_horaria: 44 })).metodo.jornadaDelPuesto).toBe(44);
   });
 
   it("por debajo de la completa se sigue prorrateando, sin aviso", () => {

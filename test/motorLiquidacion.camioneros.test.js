@@ -105,11 +105,20 @@ describe("Camioneros: canarios de agosto 2026", () => {
     expect(money(linea(r, "Jubilación").detalle.base)).toBe(money(r.totales.bruto));
     // La remuneración habitual: básico + 10% del básico.
     const habitual = 1183501.48;
-    expect(money(linea(r, "SAC").detalle.base)).toBe(habitual);
-    expect(money(linea(r, "SAC").monto)).toBe(591750.74);
-    expect(money(linea(r, "Plus vacacional").monto)).toBe(110460.14); // habitual / 150 × 14
     expect(money(r.metodo.valorHora)).toBe(6164.07); // habitual / 192
     expect(money(linea(r, "Horas Extras 50%").monto)).toBe(92461.05);
+    // Las vacaciones (2/12/2026): el día es el del convenio, 24, y las horas
+    // extras del mes van como promedio. Los km no entran.
+    expect(money(linea(r, "Plus vacacional").monto)).toBe(138075.17); // habitual / 120 × 14
+    expect(money(linea(r, "Horas extras en vacaciones").monto)).toBe(53935.61); // las horas extras / 24 × 14
+    // El aguinaldo (2/12/2026): la mitad de todo lo remunerativo del mes, sin
+    // los km ni su antigüedad, que siguen afuera.
+    const paraElSac = habitual + linea(r, "Horas Extras 50%").monto + linea(r, "Plus vacacional").monto + linea(r, "Horas extras en vacaciones").monto;
+    expect(linea(r, "SAC").detalle.base).toBeCloseTo(paraElSac, 2);
+    expect(money(linea(r, "SAC").detalle.base)).toBe(1467973.33);
+    expect(money(linea(r, "SAC").monto)).toBe(733986.66);
+    expect(linea(r, "SAC").detalle.baseLabel).toBe("todo lo remunerativo del mes, sin lo que se paga por km, día o viaje");
+    expect(r.totales.bruto - linea(r, "SAC").monto - linea(r, "SAC").detalle.base).toBeCloseTo(linea(r, "Horas extraordinarias por km").monto + r.metodo.antiguedadSobreVariables, 2);
     expect(money(linea(r, "Contribución solidaria").detalle.base)).toBe(habitual);
     expect(money(linea(r, "Contribución solidaria").monto)).toBe(23670.03);
   });

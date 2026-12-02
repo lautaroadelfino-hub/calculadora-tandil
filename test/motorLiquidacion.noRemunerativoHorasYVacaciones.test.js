@@ -13,10 +13,12 @@
 //   - La base es lo no remunerativo fijo del mes, con incidencia: la suma de
 //     la escala con su antigüedad, su presentismo y sus adicionales.
 //   - Las horas: el mismo divisor y los mismos recargos. Las vacaciones: la
-//     misma cuenta del plus (dividido 150).
+//     misma cuenta del plus (dividido 150) y, desde el 2/12/2026, las horas
+//     extras del mes tomadas como promedio (divididas 25, por cada día).
 //   - Van en renglones aparte y son no remunerativos, como la suma: pagan obra
-//     social, sindicales y contribuciones. Son variables: no entran en el SAC,
-//     el feriado ni la obra social a jornada completa.
+//     social, sindicales y contribuciones. Son variables: no entran en el
+//     feriado ni en la obra social a jornada completa. En el SAC no
+//     remunerativo sí, desde el 2/12/2026 ("contar todo lo del mes").
 //
 // Corre sobre las capturas vivas de test/fixtures/ (las de producción).
 
@@ -42,6 +44,7 @@ const VACACIONES = "no_remunerativo_genera_vacaciones";
 const H50_NR = "Horas Extras 50% No Remunerativo";
 const H100_NR = "Horas Extras 100% No Remunerativo";
 const PLUS_NR = "Plus vacacional No Remunerativo";
+const EXTRAS_EN_VACACIONES_NR = "Horas extras en vacaciones No Remunerativo";
 
 /** El mismo convenio con las reglas puestas en lo que se diga (undefined las saca). */
 const conReglas = (convenio, reglas) => {
@@ -257,14 +260,41 @@ describe("todo junto, y lo que no se mezcla", () => {
       "Feriado trabajado No Remunerativo (1 día)",
       "SAC No Remunerativo",
       "Plus vacacional No Remunerativo (14 días)",
+      "Horas extras en vacaciones No Remunerativo (14 días)",
     ]);
   });
 
-  it("las horas y las vacaciones no remunerativas no entran en el SAC, en el feriado ni entre sí: todos salen de lo fijo del mes", () => {
-    expect(monto(con, "SAC No Remunerativo")).toBeCloseTo(NR_DEL_MES / 2, 4);
+  it("el feriado, las horas y el plus no remunerativos salen de lo fijo del mes: no se mezclan entre sí", () => {
     expect(monto(con, "Feriado trabajado No Remunerativo")).toBeCloseTo(NR_DEL_MES / 25, 4);
     expect(monto(con, H50_NR)).toBeCloseTo(monto(deComercio({ horas_extras_50: 10 }), H50_NR), 6);
     expect(monto(con, PLUS_NR)).toBeCloseTo(monto(deComercio({ dias_vacaciones: 14 }), PLUS_NR), 6);
+  });
+
+  it("las horas extras del mes van a las vacaciones como promedio: divididas 25, por cada día (2/12/2026)", () => {
+    const horasNR = monto(con, H50_NR) + monto(con, H100_NR);
+    expect(monto(con, EXTRAS_EN_VACACIONES_NR)).toBeCloseTo((horasNR / 25) * 14, 6);
+    expect(centavos(monto(con, EXTRAS_EN_VACACIONES_NR))).toBe(8790.57);
+    // Y del lado remunerativo, lo mismo con las horas remunerativas.
+    const horas = monto(con, "Horas Extras 50% (") + monto(con, "Horas Extras 100% (");
+    expect(monto(con, "Horas extras en vacaciones (")).toBeCloseTo((horas / 25) * 14, 6);
+    expect(centavos(monto(con, "Horas extras en vacaciones ("))).toBe(89835.92);
+    // Sin horas extras no hay renglón; sin vacaciones, tampoco.
+    expect(linea(deComercio({ dias_vacaciones: 14 }), "Horas extras en vacaciones")).toBeUndefined();
+    expect(linea(deComercio({ horas_extras_50: 10 }), "Horas extras en vacaciones")).toBeUndefined();
+    // Donde el convenio no cuenta las sumas para las vacaciones, la parte no remunerativa no va.
+    const sinVacaciones = deComercio(todo, conReglas(comercio, { [VACACIONES]: undefined }));
+    expect(linea(sinVacaciones, EXTRAS_EN_VACACIONES_NR)).toBeUndefined();
+    expect(linea(sinVacaciones, "Horas extras en vacaciones (")).toBeDefined();
+  });
+
+  it("el SAC no remunerativo es la mitad de todo lo no remunerativo con incidencia del mes (2/12/2026)", () => {
+    const delMes =
+      NR_DEL_MES + monto(con, H50_NR) + monto(con, H100_NR) + monto(con, "Feriado trabajado No Remunerativo") +
+      monto(con, PLUS_NR) + monto(con, EXTRAS_EN_VACACIONES_NR);
+    expect(monto(con, "SAC No Remunerativo")).toBeCloseTo(delMes / 2, 6);
+    expect(linea(con, "SAC No Remunerativo").detalle.base).toBeCloseTo(delMes, 6);
+    // Sin nada variable sigue siendo la mitad de las sumas del mes.
+    expect(monto(deComercio({ incluir_sac: true }), "SAC No Remunerativo")).toBeCloseTo(NR_DEL_MES / 2, 4);
   });
 
   it("la suma sin incidencia (la asignación por única vez de julio) no entra en ninguna", () => {

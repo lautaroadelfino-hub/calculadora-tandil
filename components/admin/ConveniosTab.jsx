@@ -20,6 +20,7 @@ const VACIO = {
   antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
   porUnidad: [],
   presentismoPct: "", presentismoBase: "basico_mas_antiguedad",
+  presentismoCondicional: false, presentismoDependeDe: "", presentismoPregunta: "", presentismoPreguntaPorDefecto: true,
   adicionales: [], retenciones: [],
   artAlicuotaTipicaPct: "", contribuciones: [],
 };
@@ -377,7 +378,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              Divisor para el valor del día (feriados)
+              Divisor para el valor del día (feriados y vacaciones)
             </label>
             <input
               value={form.jornadaDivisorDias}
@@ -387,8 +388,8 @@ export default function ConveniosTab({ onConveniosChanged }) {
               className={inp}
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Por cuánto se divide lo fijo del mes para sacar el día de los feriados: el día de más del
-              trabajado y el plus del no trabajado.
+              Por cuánto se divide lo fijo del mes para sacar el día de los feriados (el día de más del
+              trabajado y el plus del no trabajado) y el de las vacaciones.
               La ley dice 25 (arts. 169 y 155 LCT); Camioneros, 24 (ítem 6.1.6).
             </p>
           </div>
@@ -476,9 +477,12 @@ export default function ConveniosTab({ onConveniosChanged }) {
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">Presentismo (%)</label>
             <div className="relative">
-              <input value={form.presentismoPct} onChange={(e) => set("presentismoPct", e.target.value)} inputMode="decimal" placeholder="Ej: 8,333 — vacío = sin presentismo" className={`${inp} pr-7`} />
+              <input value={form.presentismoPct} onChange={(e) => set("presentismoPct", e.target.value)} placeholder="Ej: 10, o 1/12 — vacío = sin presentismo" className={`${inp} pr-7`} />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
             </div>
+            <p className="text-[11px] text-slate-400 mt-1">
+              En porcentaje, o como fracción: 1/12 es la doceava parte exacta (Comercio, art. 40).
+            </p>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">Se calcula sobre</label>
@@ -486,6 +490,40 @@ export default function ConveniosTab({ onConveniosChanged }) {
               <option value="basico_mas_antiguedad">Básico + antigüedad</option>
               <option value="basico">Sólo el básico</option>
             </select>
+          </div>
+          <div className="sm:col-span-2 space-y-2">
+            <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={!!form.presentismoCondicional}
+                onChange={(e) => set("presentismoCondicional", e.target.checked)}
+                className="h-4 w-4 accent-purple-600"
+              />
+              Se puede perder: preguntárselo a la persona
+            </label>
+            {form.presentismoCondicional && (
+              <div className="pl-6 space-y-2 border-l-2 border-purple-200">
+                <input
+                  value={form.presentismoPregunta || ""}
+                  onChange={(e) => set("presentismoPregunta", e.target.value)}
+                  placeholder="La pregunta. Ej: ¿Cobra el presentismo este mes?"
+                  className={inp}
+                />
+                <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.presentismoPreguntaPorDefecto !== false}
+                    onChange={(e) => set("presentismoPreguntaPorDefecto", e.target.checked)}
+                    className="h-4 w-4 accent-purple-600"
+                  />
+                  Viene contestada que sí
+                </label>
+                <p className="text-[11px] text-slate-400">
+                  La pregunta le va a aparecer a quien use la calculadora, y el presentismo
+                  sólo se paga si contesta que sí.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -605,7 +643,11 @@ export default function ConveniosTab({ onConveniosChanged }) {
                       <input value={u.preguntaCantidad} onChange={(e) => setPU(i, "preguntaCantidad", e.target.value)} placeholder="La pregunta. Ej: Días trabajados en el mes" className={inp} />
                       <input value={u.cantidadPorDefecto} onChange={(e) => setPU(i, "cantidadPorDefecto", e.target.value)} inputMode="numeric" placeholder="Default" className={`${inp} w-24 text-center`} />
                     </div>
-                    <p className="text-[11px] text-slate-400">Si dos adicionales usan el mismo id (la comida y el viático usan los días trabajados), la pregunta se hace una sola vez.</p>
+                    <p className="text-[11px] text-slate-400">
+                      Si dos adicionales usan el mismo id (la comida y el viático usan los días trabajados), la pregunta se hace una sola vez.
+                      Con el id <span className="font-mono">dias_vacaciones</span> la cantidad son los días de vacaciones, que la calculadora ya
+                      pregunta: no hace falta escribir la pregunta, y el renglón va con las vacaciones.
+                    </p>
                   </div>
                 )}
                 <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">

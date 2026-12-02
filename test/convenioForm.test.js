@@ -158,8 +158,18 @@ describe("abrir y guardar sin tocar nada, con los convenios de producción", () 
   it("Camioneros tiene las preguntas de sus adicionales en un orden que no es el de los mapas: el caso que se rompía", () => {
     const regeneradas = camionerosVivo.inputs_requeridos.filter((i) => i.origen === "adicional" || i.origen === "por_unidad").map((i) => i.id);
     expect(regeneradas.length).toBeGreaterThan(5);
+    // Las preguntas están en el orden en que se cargaron, que no es el de los nombres de sus adicionales.
+    const porNombre = convenioToForm(camionerosVivo).adicionales.map((a) => a.id);
+    expect(regeneradas.filter((id) => porNombre.includes(id))).not.toEqual(porNombre);
+  });
+
+  it("las listas del panel salen siempre en el mismo orden, por nombre, venga el mapa como venga (2/12/2026)", () => {
     const otroDia = conLosMapasAlReves(camionerosVivo);
-    expect(convenioToForm(otroDia).adicionales.map((a) => a.id)).not.toEqual(convenioToForm(camionerosVivo).adicionales.map((a) => a.id));
+    for (const lista of ["adicionales", "porUnidad", "retenciones", "contribuciones"]) {
+      const hoy = convenioToForm(camionerosVivo)[lista].map((x) => x.label);
+      expect(convenioToForm(otroDia)[lista].map((x) => x.label), lista).toEqual(hoy);
+      expect(hoy, lista).toEqual([...hoy].sort((a, b) => a.localeCompare(b, "es", { numeric: true })));
+    }
   });
 
   it("cargar un dato del convenio (el divisor de días) no mueve ninguna pregunta", () => {

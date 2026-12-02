@@ -210,10 +210,11 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
     { id: "afiliado_sindicato", tipo: "boolean", label: "Afiliado al Sindicato", default: false },
     { id: "pregunta_x", tipo: "boolean", label: "¿Pregunta X?", default: false },
     { id: "cantidad_x", tipo: "number", label: "Cantidad X", default: 1 },
+    { id: "cobra_presentismo", tipo: "boolean", label: "¿Cobra el presentismo?", default: true, origen: "presentismo" },
   ];
   const comunes = {
     jornada: { horas_semanales_completas: 44, divisor_horas_mensuales: 192, divisor_dias_mensuales: 24 },
-    presentismo: { porcentaje: 0.08333, aplica_sobre: "basico" },
+    presentismo: { porcentaje: 1 / 12, aplica_sobre: "basico", depende_de: "cobra_presentismo" },
     retenciones_sindicales: {
       ret_pct: { label: "Ret pct", porcentaje: 0.01, base: "remunerativo_habitual", condicion: "solo_afiliado", depende_de: "pregunta_x", cuando: true, rubro: "otros" },
       ret_fija: { label: "Ret fija", valor_fijo: 100, rubro: "obra_social", reemplaza_obra_social: true },
@@ -225,6 +226,8 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
     art: { alicuota_tipica: 0.04 },
     adicionales_por_unidad: {
       pu_x: { label: "PU X", valor: "pu_x", unidad: "viaje", naturaleza: "no_remunerativo", con_incidencia: true, cantidad_de: "cantidad_x", depende_de: "pregunta_x", cuando: false },
+      // La cantidad sale de un campo que la calculadora pregunta siempre: no lleva pregunta propia.
+      pu_vacaciones: { label: "PU vacaciones", valor: "pu_vacaciones", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_vacaciones" },
     },
   };
   // Dos documentos, porque la antigüedad lineal y por tramos no conviven en uno.

@@ -148,10 +148,12 @@ describe("Comercio (CCT 130/75): la ley tal cual, el día es lo fijo del mes div
     expect(con.totales.contribuciones).toBeGreaterThan(sin.totales.contribuciones);
   });
 
-  it("no es remuneración habitual: no entra en el SAC ni en el plus vacacional", () => {
+  it("no es remuneración habitual: no entra en el plus vacacional; en el aguinaldo sí, por la mitad (2/12/2026)", () => {
     const conSac = (o) => deComercio({ incluir_sac: true, dias_vacaciones: 14, ...o });
-    expect(monto(conSac({ feriados_trabajados: 2 }), "SAC")).toBeCloseTo(monto(conSac({}), "SAC"), 6);
-    expect(monto(conSac({ feriados_trabajados: 2 }), "Plus vacacional")).toBeCloseTo(monto(conSac({}), "Plus vacacional"), 6);
+    const con2 = conSac({ feriados_trabajados: 2 });
+    expect(monto(con2, "Plus vacacional")).toBeCloseTo(monto(conSac({}), "Plus vacacional"), 6);
+    // El aguinaldo es la mitad de todo lo remunerativo del mes: sube la mitad de lo que pagaron los feriados.
+    expect(monto(con2, "SAC")).toBeCloseTo(monto(conSac({}), "SAC") + monto(con2, "Feriado trabajado") / 2, 6);
   });
 
   it("no entra en el valor hora: las horas extras valen lo mismo con feriado o sin él", () => {
@@ -401,10 +403,11 @@ describe("Comercio: el feriado no trabajado paga el plus feriado, el día a 25 m
     expect(con.totales.neto).toBeGreaterThan(sin.totales.neto);
   });
 
-  it("no es remuneración habitual: no entra en el SAC ni en el plus vacacional", () => {
+  it("no es remuneración habitual: no entra en el plus vacacional; en el aguinaldo sí, por la mitad (2/12/2026)", () => {
     const conSac = (o) => deComercio({ incluir_sac: true, dias_vacaciones: 14, ...o });
-    expect(monto(conSac({ feriados_no_trabajados: 2 }), "SAC")).toBeCloseTo(monto(conSac({}), "SAC"), 6);
-    expect(monto(conSac({ feriados_no_trabajados: 2 }), "Plus vacacional")).toBeCloseTo(monto(conSac({}), "Plus vacacional"), 6);
+    const con2 = conSac({ feriados_no_trabajados: 2 });
+    expect(monto(con2, "Plus vacacional")).toBeCloseTo(monto(conSac({}), "Plus vacacional"), 6);
+    expect(monto(con2, "SAC")).toBeCloseTo(monto(conSac({}), "SAC") + monto(con2, "Plus feriado no trabajado") / 2, 6);
   });
 
   it("no entra en el valor hora ni en el día del feriado trabajado", () => {

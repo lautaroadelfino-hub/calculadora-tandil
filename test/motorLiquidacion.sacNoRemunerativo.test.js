@@ -7,12 +7,13 @@
 //
 //   - Lo declara el convenio: `no_remunerativo_genera_sac`. Por defecto no, que
 //     es lo que el motor hacía. Comercio lo declara.
-//   - Es la cuenta del SAC: la mitad de lo fijo del mes. Acá, lo no remunerativo
-//     con incidencia: la suma de la escala con su antigüedad, su presentismo y
-//     sus adicionales.
+//   - Es la cuenta del SAC, del lado no remunerativo: la mitad de lo no
+//     remunerativo con incidencia del mes. La suma de la escala con su
+//     antigüedad, su presentismo y sus adicionales y, desde el 2/12/2026
+//     ("contar todo lo del mes"), sus horas extras, su feriado y sus vacaciones.
 //   - Va en un renglón aparte, "SAC No Remunerativo", y es no remunerativo como
 //     la suma de la que sale: paga obra social, sindicales y contribuciones.
-//   - No entran la suma sin incidencia, lo que se paga por unidad ni el feriado.
+//   - No entran la suma sin incidencia ni lo que se paga por unidad.
 //
 // Corre sobre las capturas vivas de test/fixtures/ (las de producción).
 
@@ -180,10 +181,17 @@ describe("lo que no entra en el SAC no remunerativo", () => {
     expect(monto(julio, SAC_NR)).toBeCloseTo(NR_DEL_MES / 2, 4);
   });
 
-  it("el feriado trabajado no remunerativo, las horas extras, las vacaciones ni el plus feriado", () => {
+  it("el feriado, las horas extras y las vacaciones de esas sumas sí entran, desde el 2/12/2026: es la mitad de todo lo del mes", () => {
     const cargado = deComercio({ incluir_sac: true, feriados_trabajados: 2, feriados_no_trabajados: 1, horas_extras_50: 10, horas_extras_100: 4, dias_vacaciones: 14 });
     expect(monto(cargado, "Feriado trabajado No Remunerativo")).toBeGreaterThan(0);
-    expect(monto(cargado, SAC_NR)).toBeCloseTo(monto(con, SAC_NR), 6);
+    const variables = cargado.detalle
+      .filter((l) => l.tipo === "no_remunerativo" && /^(Horas Extras|Feriado trabajado|Plus vacacional|Horas extras en vacaciones)/.test(l.concepto))
+      .reduce((suma, l) => suma + l.monto, 0);
+    expect(variables).toBeGreaterThan(0);
+    expect(monto(cargado, SAC_NR)).toBeCloseTo(monto(con, SAC_NR) + variables / 2, 6);
+    // El feriado no trabajado no tiene parte no remunerativa: no mueve nada.
+    const sinElNoTrabajado = deComercio({ incluir_sac: true, feriados_trabajados: 2, horas_extras_50: 10, horas_extras_100: 4, dias_vacaciones: 14 });
+    expect(monto(cargado, SAC_NR)).toBeCloseTo(monto(sinElNoTrabajado, SAC_NR), 6);
     // Y va después del feriado no remunerativo.
     const conceptos = cargado.detalle.map((x) => x.concepto);
     expect(conceptos.indexOf(SAC_NR)).toBeGreaterThan(conceptos.findIndex((c) => c.startsWith("Feriado trabajado No Remunerativo")));
