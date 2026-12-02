@@ -15,8 +15,8 @@ import { ESCALAS_ANTIGUEDAD, tramosParaElFormulario } from "@/lib/escalasAntigue
 
 const VACIO = {
   id: "", nombre: "", cct: "", activo: true, sector: "privado",
-  jornadaHoras: "", jornadaDivisor: "",
-  nrGeneraAdicionales: true,
+  jornadaHoras: "", jornadaDivisor: "", jornadaDivisorDias: "",
+  nrGeneraAdicionales: true, nrGeneraSac: false,
   antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
   porUnidad: [],
   presentismoPct: "", presentismoBase: "basico_mas_antiguedad",
@@ -281,6 +281,23 @@ export default function ConveniosTab({ onConveniosChanged }) {
                 </span>
               </span>
             </label>
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer mt-3">
+              <input
+                type="checkbox"
+                checked={form.nrGeneraSac === true}
+                onChange={(e) => set("nrGeneraSac", e.target.checked)}
+                className="h-4 w-4 accent-purple-600 mt-0.5"
+              />
+              <span>
+                Las sumas no remunerativas generan aguinaldo (SAC)
+                <span className="block text-[11px] text-slate-400 font-normal">
+                  Si lo tildás, cuando la persona incluye el SAC el recibo suma un renglón
+                  aparte, «SAC No Remunerativo»: la mitad de las sumas no remunerativas del mes,
+                  con su antigüedad, su presentismo y sus adicionales. Los acuerdos de Comercio
+                  las cuentan para el aguinaldo.
+                </span>
+              </span>
+            </label>
           </div>
           <div className="flex items-end">
             <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
@@ -325,6 +342,23 @@ export default function ConveniosTab({ onConveniosChanged }) {
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Horas mensuales por las que se divide el sueldo para sacar la hora extra.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Divisor para el valor del día (feriados)
+            </label>
+            <input
+              value={form.jornadaDivisorDias}
+              onChange={(e) => set("jornadaDivisorDias", e.target.value)}
+              inputMode="decimal"
+              placeholder="Vacío = 25 (el de ley)"
+              className={inp}
+            />
+            <p className="text-[11px] text-slate-400 mt-1">
+              Por cuánto se divide lo fijo del mes para sacar el día de los feriados: el día de más del
+              trabajado y el plus del no trabajado.
+              La ley dice 25 (arts. 169 y 155 LCT); Camioneros, 24 (ítem 6.1.6).
             </p>
           </div>
         </div>

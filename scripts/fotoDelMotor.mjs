@@ -144,6 +144,10 @@ function variantesDePrueba(produccion) {
     variante("presentismo-sobre-basico", comercio, (r) => { r.presentismo.aplica_sobre = "basico"; }),
     variante("presentismo-sin-aplica-sobre", comercio, (r) => { delete r.presentismo.aplica_sobre; }),
     variante("nr-no-genera-adicionales", comercio, (r) => { r.no_remunerativo_genera_adicionales = false; }),
+    // El SAC de las sumas no remunerativas (2/12/2026): con la regla, y con la
+    // regla donde las sumas no generan adicionales (el SAC es la mitad de la suma sola).
+    variante("nr-genera-sac", comercio, (r) => { r.no_remunerativo_genera_sac = true; }),
+    variante("nr-genera-sac-sin-adicionales", comercio, (r) => { r.no_remunerativo_genera_sac = true; r.no_remunerativo_genera_adicionales = false; }),
     variante("jornada-44-192", comercio, (r) => { r.jornada = { horas_semanales_completas: 44, divisor_horas_mensuales: 192 }; }),
     variante("antiguedad-diferida-presentismo-basico", comercio, (r) => {
       r.antiguedad.aplica_sobre = "basico_mas_adicionales";
@@ -217,6 +221,7 @@ function variantesDePrueba(produccion) {
       (e) => ({ ...e, valores_del_periodo: { ...(e.valores_del_periodo || {}), sint_premio: 60000 } })
     ),
     variante("nr-genera-adicionales", gastronomicos, (r) => { delete r.no_remunerativo_genera_adicionales; }),
+    variante("nr-genera-sac", gastronomicos, (r) => { r.no_remunerativo_genera_sac = true; }),
     variante("antiguedad-lineal", gastronomicos, (r) => { r.antiguedad = { porcentaje_por_año: 0.01 }; }),
     variante("presentismo", gastronomicos, (r) => { r.presentismo = { porcentaje: 0.08333, aplica_sobre: "basico_mas_antiguedad" }; }),
     // Sueldos que pasan el tope del art. 9 y entran fuerte en Ganancias.
@@ -273,6 +278,15 @@ function variantesDeEntrada(convenio, tablaContribuciones) {
     ["sueldo-alto", { antiguedad_años: 25, horas_extras_50: 30, horas_extras_100: 40, incluir_sac: true, conyuge: true, hijos: 2 }],
     ["sueldo-alto-al-cobrar", { antiguedad_años: 25, horas_extras_50: 30, horas_extras_100: 40, incluir_sac: true, ganancias_sac: "al_cobrar" }],
     ["todo", { antiguedad_años: 10, carga_horaria: 30, horas_extras_50: 5, horas_extras_100: 3, incluir_sac: true, dias_vacaciones: 14, conyuge: true, hijos: 1, ganancias_sac: "al_cobrar" }],
+    // Feriados trabajados (1/12/2026). Van al final y aparte de "todo", para
+    // que las fotos anteriores sigan comparando caso por caso.
+    ["feriado-1", { feriados_trabajados: 1 }],
+    ["feriados-2-antiguedad-10-sac-vacaciones", { feriados_trabajados: 2, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14 }],
+    ["feriado-jornada-20-horas-100-afiliado", { feriados_trabajados: 1, carga_horaria: 20, horas_extras_100: 4, afiliado_sindicato: true }],
+    // Feriados no trabajados (2/12/2026): el plus feriado.
+    ["feriado-no-trabajado-1", { feriados_no_trabajados: 1 }],
+    ["feriados-1-y-1-antiguedad-10-sac-vacaciones", { feriados_trabajados: 1, feriados_no_trabajados: 1, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14 }],
+    ["feriados-no-trabajados-2-jornada-20-afiliado", { feriados_no_trabajados: 2, carga_horaria: 20, afiliado_sindicato: true }],
   ];
   for (const id of Object.keys(tablaContribuciones?.regimenes || {})) v.push([`regimen-${id}`, { regimen_contribuciones: id }]);
   // Las preguntas propias del convenio: cada sí/no al revés de como arranca.
@@ -291,7 +305,10 @@ function variantesDeEntrada(convenio, tablaContribuciones) {
         larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14,
         horas_extras_50: 10, carga_horaria: 22, afiliado_sindicato: false,
       }],
-      ["km-8000-afiliado-combustibles", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, afiliado_sindicato: true, combustibles: true }]
+      ["km-8000-afiliado-combustibles", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, afiliado_sindicato: true, combustibles: true }],
+      // El feriado sale de lo fijo del mes: los km y su antigüedad no entran en el día.
+      ["km-8000-antiguedad-10-feriado", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, feriados_trabajados: 1 }],
+      ["km-8000-antiguedad-10-feriado-no-trabajado", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, feriados_no_trabajados: 1 }]
     );
   }
   return v;
