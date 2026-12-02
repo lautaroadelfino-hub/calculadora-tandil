@@ -636,6 +636,43 @@ describe("la calculadora recalcula sola cuando cambia un dato", () => {
     await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1), { timeout: 3000 });
     expect(enviarCalificacion.mock.calls[0][0].writes[0].update.fields.calculos).toEqual({ integerValue: "2" });
   });
+
+  // Los campos de feriados llegaron después (2/12/2026) y van en la grilla de
+  // los datos del puesto: tienen que recalcular como cualquier otro.
+  it("cargar un feriado con un recibo en pantalla lo recalcula solo, sin sacar el foco del campo", async () => {
+    const { inicial } = await conRecibo();
+    const antes = neto();
+    const campo = screen.getByLabelText("Feriados trabajados");
+    campo.focus();
+    fireEvent.change(campo, { target: { value: "1" } });
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, feriados_trabajados: 1 }, ultimoPeriodo)));
+    expect(neto()).not.toBe(antes);
+    expect(document.activeElement).toBe(campo);
+    const tabla = screen.getByRole("table", { name: "Haberes y descuentos del trabajador" });
+    expect(Array.from(tabla.querySelectorAll("tbody tr")).some((tr) => tr.cells[0].textContent.startsWith("Feriado trabajado (1 día)"))).toBe(true);
+    // Y el no trabajado, lo mismo: suma su renglón sin tocar ningún botón.
+    fireEvent.change(screen.getByLabelText("Feriados no trabajados"), { target: { value: "1" } });
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, feriados_trabajados: 1, feriados_no_trabajados: 1 }, ultimoPeriodo)));
+    expect(new URLSearchParams(window.location.search).get("feriados_no_trabajados")).toBe("1");
+  });
+
+  it("si los feriados cargados no pueden ser (más de 10 entre los dos), no recalcula: avisa y deja 'Recalcular', sin marcar los campos", async () => {
+    await conRecibo();
+    const antes = neto();
+    fireEvent.change(screen.getByLabelText("Feriados trabajados"), { target: { value: "6" } });
+    await reciboAlDia();
+    fireEvent.change(screen.getByLabelText("Feriados no trabajados"), { target: { value: "6" } });
+    expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Recalcular" })).toBeTruthy();
+    // El recibo que se ve es el último que se pudo calcular (con 6 trabajados), y ningún campo quedó marcado.
+    expect(neto()).not.toBe(antes);
+    expect(screen.queryByText(/Entre los dos, 12 feriados/)).toBeNull();
+    // Con el botón, sí: dice qué campo es.
+    fireEvent.click(screen.getByRole("button", { name: "Recalcular" }));
+    expect(await screen.findAllByText("Entre los dos, 12 feriados en un mes no es posible (máximo 10).")).toHaveLength(2);
+  });
 });
 
 // Los feriados (decidido con el dueño el 1 y el 2/12/2026, docs/criterio.md):
