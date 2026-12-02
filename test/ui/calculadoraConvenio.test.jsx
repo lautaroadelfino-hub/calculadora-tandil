@@ -122,6 +122,14 @@ describe("la calculadora de Comercio", () => {
     expect(document.activeElement).toBe(horas);
     expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
     expect(leerDocumento).not.toHaveBeenCalled();
+    // Se ve rosa también sin el foco: el borde y el fondo de error van solos, sin
+    // los de un campo bien (con los dos juntos ganaba el gris, por el orden de la
+    // hoja de estilos: 30/11/2026).
+    const clases = horas.className.split(/\s+/);
+    expect(clases).toEqual(expect.arrayContaining(["border-rose-400", "bg-rose-50"]));
+    expect(clases).not.toContain("border-borde-pildora");
+    expect(clases).not.toContain("bg-papel");
+    expect(clases.filter((c) => /^border-(?!\[)/.test(c) && !/^border-(rose|t|b|l|r|x|y)/.test(c))).toEqual([]);
 
     // Corregido el campo, calcula.
     fireEvent.change(horas, { target: { value: "48" } });
@@ -297,7 +305,8 @@ describe("la calculadora de Comercio", () => {
     expect(reportar.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Ya no está adentro de la tarjeta del recibo, debajo de los tres números.
     const radios = screen.getByRole("radiogroup", { name: "¿Te sirvió este cálculo?" });
-    expect(columna.querySelector("[data-resumen]").closest(".rounded-2xl").contains(radios)).toBe(false);
+    // (La tarjeta del recibo es la de radio `rounded-tarjeta` desde la piel nueva, 30/11/2026.)
+    expect(columna.querySelector("[data-resumen]").closest(".rounded-tarjeta").contains(radios)).toBe(false);
 
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "7" } });
     expect(screen.getByText("Cambiaste datos.")).toBeTruthy();

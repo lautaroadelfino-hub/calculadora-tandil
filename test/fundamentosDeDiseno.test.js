@@ -134,6 +134,11 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "app/novedades/[convenioId]/page.jsx",
     "components/ListaNovedades.jsx",
     "components/EncabezadoNovedades.jsx",
+    // La calculadora: Fase 4 (30/11/2026). El recibo oficial no entra: no se toca.
+    "app/calcular/[convenioId]/page.jsx",
+    "components/calculadora/CalculadoraConvenio.jsx",
+    "components/calculadora/TextoDeCalculadora.jsx",
+    "components/EncabezadoConvenio.jsx",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 

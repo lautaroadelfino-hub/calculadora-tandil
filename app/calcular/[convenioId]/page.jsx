@@ -80,12 +80,12 @@ export default async function PaginaCalculadora({ params, searchParams }) {
  */
 function SinDatos({ destino }) {
   return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center">
+    <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
       <meta name="robots" content="noindex, nofollow" />
-      <h1 className="text-2xl font-bold text-slate-900">No pudimos traer los datos del convenio</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-tinta">No pudimos traer los datos del convenio</h1>
       <a
         href={destino}
-        className="mt-6 inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+        className="mt-6 inline-flex h-12 items-center rounded-full bg-principal px-6 text-[16px] font-bold text-sobre-principal hover:bg-principal-hover focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal"
       >
         Recargar
       </a>

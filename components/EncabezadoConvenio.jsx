@@ -4,7 +4,18 @@
 // convenio. Componente de servidor: no tiene estado ni eventos.
 // Desde el 30/11/2026 /novedades/<id> no lo lleva: tiene el de las novedades,
 // con las píldoras de todos los convenios (components/EncabezadoNovedades.jsx).
+//
+// QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la piel del rediseño (Fase 4). Las
+// pestañas pasan a píldoras de 44 px (la de la página, llena en el color
+// principal, como en la barra), el CCT a un chip y la línea de arriba deja
+// de ir en mayúsculas chiquitas. Los colores, por su función: de noche
+// cambian solos.
 import Link from "next/link";
+
+// Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
+const PILDORA =
+  "flex h-11 items-center whitespace-nowrap rounded-full px-[18px] text-[15px] font-semibold transition-[background-color,border-color] duration-[180ms] motion-reduce:transition-none";
 
 const PESTANAS = [
   { id: "calcular", texto: "Calcular", href: (id) => `/calcular/${id}` },
@@ -25,18 +36,18 @@ export default function EncabezadoConvenio({ convenio, convenioId, seccion, acti
   const sinCalculadora = convenio.activo === false;
   return (
     <header className="mb-6 print:hidden">
-      {seccion ? <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">{seccion}</p> : null}
-      <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 [overflow-wrap:anywhere]">{titulo || convenio.nombre}</h1>
+      {seccion ? <p className="text-[15px] font-semibold text-tinta-suave">{seccion}</p> : null}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.025em] text-tinta [overflow-wrap:anywhere]">{titulo || convenio.nombre}</h1>
         {convenio.cct ? (
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">CCT {convenio.cct}</span>
+          <span className="whitespace-nowrap rounded-full bg-hoja px-[11px] py-[5px] text-[13px] font-bold text-tinta">CCT {convenio.cct}</span>
         ) : null}
       </div>
-      <nav aria-label="Páginas del convenio" className="mt-4 flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Páginas del convenio" className="mt-4 flex flex-wrap gap-2">
         {PESTANAS.map((p) => {
           if (p.id === activa) {
             return (
-              <span key={p.id} aria-current="page" className="rounded-lg bg-slate-800 px-3 py-1.5 font-medium text-white">
+              <span key={p.id} aria-current="page" className={`${PILDORA} bg-principal text-sobre-principal`}>
                 {p.texto}
               </span>
             );
@@ -45,7 +56,7 @@ export default function EncabezadoConvenio({ convenio, convenioId, seccion, acti
           // de llevar a una página que no existe o a un formulario vacío.
           if (p.id === "calcular" && sinCalculadora) {
             return (
-              <span key={p.id} className="rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-slate-500">
+              <span key={p.id} className={`${PILDORA} border-[1.5px] border-dashed border-borde-pildora font-medium text-tinta-suave`}>
                 Calculadora en preparación
               </span>
             );
@@ -54,7 +65,7 @@ export default function EncabezadoConvenio({ convenio, convenioId, seccion, acti
             <Link
               key={p.id}
               href={p.href(id)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+              className={`${PILDORA} border-[1.5px] border-borde-pildora bg-papel text-tinta hover:border-borde-hover hover:bg-hoja-hover ${FOCO}`}
             >
               {p.texto}
             </Link>
