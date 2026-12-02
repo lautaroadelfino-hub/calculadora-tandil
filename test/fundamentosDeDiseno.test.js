@@ -157,6 +157,19 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     expect(sinComentarios(leer(ruta))).not.toMatch(PALETA_VIEJA);
   });
 
+  // `outline-none` de Tailwind v4 deja el estilo del contorno en "none" con una
+  // variable, y `focus-visible:outline-[3px]` usa esa misma variable: juntas,
+  // el contorno del foco queda con su ancho y su color pero sin dibujarse. Pasó
+  // con los campos de la calculadora entre el 1 y el 2/12/2026 (medido en
+  // liquidar.ar: outline-style "none" con el foco puesto). El contorno por
+  // defecto del navegador sólo aparece con :focus-visible, que es justo cuando
+  // lo reemplaza el del sitio: no hace falta apagarlo.
+  it.each(REDISEÑADAS)("%s no apaga el contorno en la misma pieza que dibuja el del foco", (ruta) => {
+    const cadenas = sinComentarios(leer(ruta)).match(/"[^"\n]*"|`[^`]*`/g) || [];
+    const rotas = cadenas.filter((c) => /focus-visible:outline-/.test(c) && /(^|[\s"`])outline-none(?![\w-])/.test(c));
+    expect(rotas).toEqual([]);
+  });
+
   it.each(["components/Header.jsx", "components/Portada.jsx"])("%s no lleva vidrio esmerilado, fondos semitransparentes ni degradés sueltos", (ruta) => {
     const fuente = sinComentarios(leer(ruta));
     expect(fuente).not.toMatch(/backdrop-blur/);
