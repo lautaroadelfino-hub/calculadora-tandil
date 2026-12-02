@@ -3,6 +3,7 @@
 import React from "react";
 import { useSearchParams } from "next/navigation";
 import { haySesionMarcada, borrarMarcaDeSesion } from "@/lib/sesion";
+import { BOTON_PRINCIPAL, BOTON_SUAVE, FOCO } from "@/components/piel";
 
 export default function AuthNavFloating() {
   const [user, setUser] = React.useState(null);
@@ -71,25 +72,29 @@ export default function AuthNavFloating() {
   // Se abre igual con Ctrl/⌘ + Alt + L o con ?admin=1.
   if (!open) return null;
 
+  // La piel del rediseño (2/12/2026, Fase 4): era un recuadro casi negro con un
+  // botón verde esmeralda, lo último del sitio público con los colores de
+  // antes. Ahora es una píldora de papel con los dos botones del sitio, y de
+  // noche cambia sola. Dónde aparece y cómo se abre, igual que siempre.
   return (
-    <div className="fixed bottom-3 right-3 z-[9999] transition-all duration-200">
-      <div className="rounded-2xl bg-gray-900/90 text-white ring-1 ring-white/10 shadow-xl p-2 flex gap-2">
+    <div className="fixed bottom-3 right-3 z-[9999]">
+      <div className="flex gap-1.5 rounded-full border border-linea bg-papel p-1.5 shadow-tarjeta-compacta">
         {user ? (
           <>
-            <a href="/admin" className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm">
+            <a href="/admin" className={`${BOTON_PRINCIPAL} ${FOCO}`}>
               Admin
             </a>
             <button
               type="button"
               onClick={handleLogout}
               disabled={signingOut}
-              className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm disabled:opacity-60"
+              className={`${BOTON_SUAVE} ${FOCO} disabled:opacity-60`}
             >
               {signingOut ? "Saliendo…" : "Salir"}
             </button>
           </>
         ) : (
-          <a href="/login" className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
+          <a href="/login" className={`${BOTON_SUAVE} ${FOCO}`}>
             Ingresar
           </a>
         )}

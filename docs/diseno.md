@@ -120,6 +120,16 @@ calculadora (`app/calcular/[convenioId]/loading.js`), desde el 1/12/2026.
   cambia la grilla de la calculadora, se cambia la de la silueta (un test lo
   avisa). Con animaciones reducidas no late.
 
+## El acceso al panel
+`/login` y el panelcito flotante de admin (`components/AuthNavFloating.jsx`,
+que se abre con Ctrl + Alt + L o con `?admin=1`), desde el 2/12/2026.
+- `/login`: una tarjeta centrada con el título en 600, los campos de la
+  calculadora (48 px, letra de 16) y el botón lleno en píldora a todo el
+  ancho. El error va en rosa, como los de la calculadora, y se anuncia.
+- El panelcito: una píldora de papel con los dos botones del sitio ("Admin",
+  lleno; "Salir" o "Ingresar", con borde). El panel de administración queda
+  afuera del rediseño.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
