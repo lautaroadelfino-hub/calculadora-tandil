@@ -109,6 +109,17 @@ y `components/EscalaDeAcuerdo.jsx`.
 - Ningún botón lleva una flecha escrita. "Anterior" y "siguiente" llevan una
   punta dibujada, que dice para qué lado se va.
 
+## Pantallas de estado
+La que no existe (`app/not-found.js`), "no pudimos traer…"
+(`components/SinDatos.jsx`) y la silueta que se ve mientras carga la
+calculadora (`app/calcular/[convenioId]/loading.js`), desde el 1/12/2026.
+- Las dos primeras: un título en 600 y un botón en píldora de 48 px, el mismo
+  en las dos, centrados.
+- La silueta copia el ancho, las píldoras y las dos columnas de la
+  calculadora, para que al llegar la de verdad nada cambie de lugar. Si se
+  cambia la grilla de la calculadora, se cambia la de la silueta (un test lo
+  avisa). Con animaciones reducidas no late.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
