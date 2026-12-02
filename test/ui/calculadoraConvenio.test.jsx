@@ -658,3 +658,65 @@ describe("los feriados", () => {
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1 })));
   });
 });
+
+// El SAC de las sumas no remunerativas (el dueño, 2/12/2026: "sumemos en
+// empleados de comercio el sac sobre el no remunerativo"). Comercio lo declara
+// en su convenio; con el SAC incluido, el recibo suma un renglón aparte.
+describe("el SAC de las sumas no remunerativas, en Comercio", () => {
+  const filaDelTrabajador = (empieza) =>
+    Array.from(screen.getByRole("table", { name: "Haberes y descuentos del trabajador" }).querySelectorAll("tbody tr"))
+      .find((tr) => tr.cells[0].textContent.startsWith(empieza));
+  async function canarioCargado() {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-09" } });
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
+    return inicial;
+  }
+  const netoDelMotor = (inicial, entradas) =>
+    procesarRecibo(comercio, escalas["2026-09"], { ...inicial.valores, categoria: "Vendedor B", antiguedad_años: 5, ...entradas }, gananciasSemilla, {
+      periodo: "2026-09", tablaContribuciones: semilla, periodoContribuciones: "2026-07",
+    }).totales.neto;
+
+  it("sin incluir el SAC no aparece, y el recibo es el del canario", async () => {
+    await canarioCargado();
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(filaDelTrabajador("SAC")).toBeUndefined();
+    expect(screen.queryByText(/también cuentan para el aguinaldo/)).toBeNull();
+  });
+
+  it("con el SAC incluido: el renglón 'SAC No Remunerativo', con su cuenta, y el neto del motor", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+
+    // El SAC de siempre, sobre lo remunerativo, y aparte el de los $120.000 con su antigüedad y su presentismo.
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 697.483,85");
+    const sacNR = filaDelTrabajador("SAC No Remunerativo");
+    expect(sacNR.cells[1].textContent).toBe("50%");
+    expect(sacNR.cells[3].textContent).toBe("$ 68.249,79");
+    expect(sacNR.cells[0].textContent).toContain("no rem.");
+    expect(sacNR.cells[0].textContent).not.toContain("sin incidencia");
+    expect(sacNR.cells[0].getAttribute("title")).toBe("50% de $136.499,58 (las sumas no remunerativas del mes)");
+    // Va con las demás sumas no remunerativas, después del presentismo.
+    const conceptos = Array.from(sacNR.parentElement.rows).map((tr) => tr.cells[0].textContent);
+    expect(conceptos.findIndex((c) => c.startsWith("SAC No Remunerativo"))).toBeGreaterThan(conceptos.findIndex((c) => c.startsWith("Presentismo No Remunerativo")));
+
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { incluir_sac: true })));
+  });
+
+  it("'Cómo se hizo esta cuenta' dice que en este convenio las sumas cuentan para el aguinaldo, y cuánto", async () => {
+    await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
+    expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para el aguinaldo: su mitad ($68.249,79) va aparte, en «SAC No Remunerativo»."
+    );
+  });
+});

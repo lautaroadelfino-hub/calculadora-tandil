@@ -898,6 +898,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         <li>
                           Las sumas no remunerativas de la escala {metodo.noRemunerativoGeneraAdicionales ? "generan" : "no generan"} antigüedad,
                           presentismo y adicionales, y pagan obra social, sindicales y contribuciones.
+                          {/* El SAC de esas sumas (el dueño, 2/12/2026): sólo donde el convenio lo declara, y con el SAC incluido. */}
+                          {metodo.sacNoRemunerativo > 0 &&
+                            ` En este convenio también cuentan para el aguinaldo: su mitad (${money(metodo.sacNoRemunerativo)}) va aparte, en «SAC No Remunerativo».`}
                         </li>
                       )}
                       {metodo.noRemunerativoSinIncidencia > 0 && (

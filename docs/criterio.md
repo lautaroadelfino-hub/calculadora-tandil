@@ -333,6 +333,33 @@ de la LCT. El informe completo, con las citas de cada convenio, quedó en
 `reports/Liquidación de feriados por convenio.md` (fuera de git, como los
 respaldos).
 
+**El SAC de las sumas no remunerativas, decidido el 2/12/2026.** El dueño:
+"sumemos en empleados de comercio el sac sobre el no remunerativo". Los
+acuerdos de Comercio cuentan esas sumas para el aguinaldo: según las fuentes de
+práctica del informe de feriados, el de diciembre de 2025 y el de julio de 2026
+las nombran para el "SAC" junto con la antigüedad, el presentismo, las horas
+extras y los feriados trabajados (el texto homologado no se leyó). El motor
+sólo pagaba el SAC de lo remunerativo.
+
+- **Lo declara el convenio**: `no_remunerativo_genera_sac`, la casilla "Las
+  sumas no remunerativas generan aguinaldo (SAC)" de /admin. Por defecto no,
+  que es lo que el motor hacía. Comercio la tiene tildada.
+- **La cuenta es la del SAC**: la mitad de lo fijo del mes. Acá, lo no
+  remunerativo con incidencia: la suma de la escala con su antigüedad, su
+  presentismo y sus adicionales. No entran la suma sin incidencia, lo que se
+  paga por unidad ni el feriado.
+- **Va en un renglón aparte, "SAC No Remunerativo"**, y sólo cuando la persona
+  incluye el SAC. Es no remunerativo con incidencia, como la suma de la que
+  sale: paga obra social, los aportes del gremio que van sobre lo no
+  remunerativo y contribuciones. Si el criterio `sac_integra_base_contribuciones`
+  dice que el SAC no paga contribuciones, éste tampoco. En el tope del art. 9,
+  el SAC de la base de la obra social es el remunerativo más éste. No entra en
+  Ganancias, como el resto de lo no remunerativo.
+- **Lo que no se tocó**: las mismas fuentes dicen que esas sumas cuentan
+  también para las vacaciones y las horas extras. La hora extra va sin no
+  remunerativos por decisión del dueño (5/10/2026), y el plus vacacional
+  tampoco las cuenta. Se le dijo ese día.
+
 ---
 
 ## Lo que todavía NO cumple este criterio

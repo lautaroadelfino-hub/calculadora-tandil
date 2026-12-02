@@ -5,6 +5,7 @@
   "cct": "130/75",
   "id": "comercio-cct-130-75",
   "reglas_calculo": {
+    "no_remunerativo_genera_sac": true,
     "art": {
       "alicuota_tipica": 0.05
     },
