@@ -1,6 +1,6 @@
 // test/motorLiquidacion.feriados.test.js
 //
-// El feriado trabajado. Hasta el 1/12/2026 el motor no lo tenía: sólo las horas
+// Los feriados: el trabajado y el no trabajado. Hasta el 1/12/2026 el motor no lo tenía: sólo las horas
 // extras al 100%, y quien cargaba ahí las ocho horas de un feriado cobraba dos
 // días en vez de uno. El dueño lo vio ("no están incluidos los feriados en los
 // cálculos"), se investigó la ley vigente y los tres convenios con calculadora,
@@ -14,7 +14,12 @@
 //   5. La base es la del valor hora (lo fijo del mes, sin no remunerativos). En
 //      Comercio, las sumas no remunerativas pagan su feriado aparte, como no
 //      remunerativo: "le pagaría como feriado trabajado no remunerativo".
-//   6. El día de cada gremio se carga como un feriado más. Sin "plus feriado".
+//   6. El día de cada gremio se carga como un feriado más.
+//
+// El 2/12/2026 pidió el segundo campo, "Feriados no trabajados", y decidió que
+// pague el "plus feriado": el sueldo ya trae ese día pago (dividido 30) y se
+// suma la diferencia hasta el día de ley (dividido 25, o el del convenio). Es
+// la cuenta del plus vacacional. Hasta ese día no agregaba nada.
 //
 // Corre sobre las capturas vivas de test/fixtures/ (las de producción), no
 // sobre la foto congelada de patron/: el divisor 24 de Camioneros es un dato
@@ -22,7 +27,7 @@
 
 import { describe, it, expect } from "vitest";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
-import { normalizarEntradas, TOPES } from "../lib/validacionEntradas.js";
+import { normalizarEntradas, TOPES, CAMPOS_DE_FERIADOS, campoAntesDeLosFeriados, ordenDePantalla } from "../lib/validacionEntradas.js";
 import { valoresIniciales } from "../lib/inputsIniciales.js";
 import { DIVISORES, FERIADO_TRABAJADO } from "../lib/parametrosLaborales.js";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
@@ -42,7 +47,7 @@ const conEmpleador = { tablaContribuciones: semilla, periodoContribuciones: "202
 /** Lo fijo del mes: lo remunerativo que no es hora extra, feriado, SAC, vacaciones ni por unidad. */
 const fijoDelMes = (r) =>
   r.detalle
-    .filter((l) => l.tipo === "remunerativo" && !l.porUnidad && !/^(Horas Extras|Feriado|SAC|Plus vacacional)/.test(l.concepto))
+    .filter((l) => l.tipo === "remunerativo" && !l.porUnidad && !/^(Horas Extras|Feriado|Plus feriado|SAC|Plus vacacional)/.test(l.concepto))
     .reduce((a, l) => a + l.monto, 0);
 
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
@@ -55,18 +60,22 @@ const deCamioneros = (o = {}, convenio = camioneros) =>
 const deGastronomicos = (o = {}, periodo = "2026-11") =>
   procesarRecibo(gastronomicos, escalasGastronomicos[periodo], { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", antiguedad_años: 5, ...o }, null, conEmpleador);
 
-describe("sin feriados trabajados, el recibo es el de siempre", () => {
+describe("sin feriados, el recibo es el de siempre", () => {
   it("el canario de producción no se mueve: $1.251.841,10", () => {
     expect(centavos(deComercio().totales.neto)).toBe(1251841.1);
     expect(centavos(deComercio({ feriados_trabajados: 0 }).totales.neto)).toBe(1251841.1);
     expect(centavos(deComercio({ feriados_trabajados: "" }).totales.neto)).toBe(1251841.1);
+    expect(centavos(deComercio({ feriados_no_trabajados: 0 }).totales.neto)).toBe(1251841.1);
+    expect(centavos(deComercio({ feriados_no_trabajados: "" }).totales.neto)).toBe(1251841.1);
   });
 
-  it("no aparece ningún renglón de feriado, ni se dice cuánto vale el día", () => {
+  it("no aparece ningún renglón de feriado, ni se dice cuánto vale el día ni el plus", () => {
     for (const r of [deComercio(), deCamioneros(), deGastronomicos()]) {
       expect(r.detalle.some((l) => /feriado/i.test(l.concepto))).toBe(false);
       expect(r.metodo.feriadosTrabajados).toBe(0);
+      expect(r.metodo.feriadosNoTrabajados).toBe(0);
       expect(r.metodo.valorDiaFeriado).toBeNull();
+      expect(r.metodo.plusPorFeriadoNoTrabajado).toBeNull();
     }
   });
 });
@@ -82,6 +91,12 @@ describe("Comercio (CCT 130/75): la ley tal cual, el día es lo fijo del mes div
     expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
     expect(monto(con, "Feriado trabajado (1 día)")).toBeCloseTo(fijo / 25, 4);
     expect(centavos(monto(con, "Feriado trabajado (1 día)"))).toBe(55798.71);
+  });
+
+  it("el trabajado solo no trae plus: ese renglón es del feriado que no se trabajó", () => {
+    expect(con.detalle.some((l) => /^Plus feriado/.test(l.concepto))).toBe(false);
+    expect(con.metodo.feriadosNoTrabajados).toBe(0);
+    expect(con.metodo.plusPorFeriadoNoTrabajado).toBeNull();
   });
 
   it("el divisor es el de ley, y el recibo lo dice", () => {
@@ -328,5 +343,245 @@ describe("lo que la persona escribe en 'Feriados trabajados'", () => {
     expect(revisar(String(TOPES.feriados_mes)).hayErrores).toBe(false);
     // El error típico: escribir las horas del feriado en vez de los días.
     expect(revisar("16").errores.feriados_trabajados).toMatch(/no las horas/);
+  });
+});
+
+// --- El feriado NO trabajado: el plus feriado (el dueño, 2/12/2026) ---
+
+describe("Comercio: el feriado no trabajado paga el plus feriado, el día a 25 menos el día a 30", () => {
+  const sin = deComercio();
+  const con = deComercio({ feriados_no_trabajados: 1 });
+  const PLUS = "Plus feriado no trabajado";
+
+  it("un feriado no trabajado suma lo fijo del mes dividido 25 menos lo mismo dividido 30: $9.299,78", () => {
+    const fijo = 1226349 * 1.05 * 1.08333;
+    expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
+    expect(monto(con, `${PLUS} (1 día)`)).toBeCloseTo(fijo / 25 - fijo / 30, 4);
+    expect(centavos(monto(con, `${PLUS} (1 día)`))).toBe(9299.78);
+    // El 30 es el día que el sueldo ya trae pago; con 25 queda la cuenta del plus vacacional (150).
+    expect(DIVISORES.diaYaPagoEnElSueldo).toBe(30);
+    expect(monto(con, PLUS)).toBeCloseTo(fijo / DIVISORES.divisorVacaciones, 4);
+  });
+
+  it("es la misma plata que el plus de un día de vacaciones", () => {
+    expect(monto(con, PLUS)).toBeCloseTo(monto(deComercio({ dias_vacaciones: 1 }), "Plus vacacional"), 6);
+  });
+
+  it("el recibo dice cuántos no trabajó, cuánto vale el día y cuánto es el plus de cada uno", () => {
+    expect(con.metodo.feriadosNoTrabajados).toBe(1);
+    expect(con.metodo.feriadosTrabajados).toBe(0);
+    expect(con.metodo.divisorDiasMensuales).toBe(25);
+    expect(con.metodo.valorDiaFeriado).toBeCloseTo(fijoDelMes(con) / 25, 6);
+    expect(con.metodo.plusPorFeriadoNoTrabajado).toBeCloseTo(fijoDelMes(con) / 25 - fijoDelMes(con) / 30, 6);
+  });
+
+  it("no es un día de más: el renglón del feriado trabajado no aparece", () => {
+    expect(con.detalle.some((l) => /^Feriado trabajado/.test(l.concepto))).toBe(false);
+    expect(monto(con, PLUS)).toBeLessThan(monto(deComercio({ feriados_trabajados: 1 }), "Feriado trabajado (1 día)") / 5);
+  });
+
+  it("las sumas no remunerativas no pagan plus, como en las vacaciones: no hay renglón no remunerativo", () => {
+    expect(con.detalle.filter((l) => /feriado/i.test(l.concepto)).map((l) => l.tipo)).toEqual(["remunerativo"]);
+    expect(con.totales.noRemunerativo).toBeCloseTo(sin.totales.noRemunerativo, 6);
+  });
+
+  it("dos feriados son dos veces el plus; medio feriado, la mitad", () => {
+    expect(monto(deComercio({ feriados_no_trabajados: 2 }), `${PLUS} (2 días)`)).toBeCloseTo(2 * monto(con, PLUS), 6);
+    expect(monto(deComercio({ feriados_no_trabajados: 0.5 }), `${PLUS} (0,5 días)`)).toBeCloseTo(monto(con, PLUS) / 2, 6);
+  });
+
+  it("es remunerativo: sube el bruto y paga jubilación, PAMI, obra social y contribuciones", () => {
+    const plus = monto(con, PLUS);
+    expect(linea(con, PLUS).tipo).toBe("remunerativo");
+    expect(con.totales.bruto - sin.totales.bruto).toBeCloseTo(plus, 6);
+    expect(monto(con, "Jubilación") - monto(sin, "Jubilación")).toBeCloseTo(plus * 0.11, 6);
+    expect(monto(con, "Ley 19.032") - monto(sin, "Ley 19.032")).toBeCloseTo(plus * 0.03, 6);
+    expect(monto(con, "Obra Social") - monto(sin, "Obra Social")).toBeCloseTo(plus * 0.03, 6);
+    expect(con.totales.contribuciones).toBeGreaterThan(sin.totales.contribuciones);
+    expect(con.totales.neto).toBeGreaterThan(sin.totales.neto);
+  });
+
+  it("no es remuneración habitual: no entra en el SAC ni en el plus vacacional", () => {
+    const conSac = (o) => deComercio({ incluir_sac: true, dias_vacaciones: 14, ...o });
+    expect(monto(conSac({ feriados_no_trabajados: 2 }), "SAC")).toBeCloseTo(monto(conSac({}), "SAC"), 6);
+    expect(monto(conSac({ feriados_no_trabajados: 2 }), "Plus vacacional")).toBeCloseTo(monto(conSac({}), "Plus vacacional"), 6);
+  });
+
+  it("no entra en el valor hora ni en el día del feriado trabajado", () => {
+    const horas = (o) => deComercio({ horas_extras_50: 10, ...o });
+    expect(monto(horas({ feriados_no_trabajados: 1 }), "Horas Extras 50%")).toBeCloseTo(monto(horas({}), "Horas Extras 50%"), 6);
+    const trabajado = (o) => monto(deComercio({ feriados_trabajados: 1, ...o }), "Feriado trabajado (1 día)");
+    expect(trabajado({ feriados_no_trabajados: 2 })).toBeCloseTo(trabajado({}), 6);
+  });
+
+  it("uno trabajado y otro no: cada uno con su renglón, y el recibo suma los dos", () => {
+    const los2 = deComercio({ feriados_trabajados: 1, feriados_no_trabajados: 1 });
+    const trabajado = deComercio({ feriados_trabajados: 1 });
+    expect(monto(los2, "Feriado trabajado (1 día)")).toBeCloseTo(monto(trabajado, "Feriado trabajado (1 día)"), 6);
+    expect(monto(los2, `${PLUS} (1 día)`)).toBeCloseTo(monto(con, PLUS), 6);
+    expect(los2.totales.bruto - sin.totales.bruto).toBeCloseTo(monto(trabajado, "Feriado trabajado (1 día)") + monto(con, PLUS), 6);
+    // El plus va con los haberes, después del feriado trabajado y antes del SAC.
+    const conceptos = deComercio({ feriados_trabajados: 1, feriados_no_trabajados: 1, incluir_sac: true }).detalle.map((l) => l.concepto);
+    expect(conceptos.indexOf(`${PLUS} (1 día)`)).toBeGreaterThan(conceptos.indexOf("Feriado trabajado (1 día)"));
+    expect(conceptos.indexOf(`${PLUS} (1 día)`)).toBeLessThan(conceptos.indexOf("SAC (medio aguinaldo)"));
+  });
+
+  it("jornada parcial: el plus sale del sueldo de esa jornada, y a la obra social entra como se cobró", () => {
+    const sinFeriado = deComercio({ carga_horaria: 24 });
+    const media = deComercio({ carga_horaria: 24, feriados_no_trabajados: 1 });
+    expect(monto(media, PLUS)).toBeCloseTo(monto(con, PLUS) / 2, 4);
+    expect(monto(media, "Obra Social") - monto(sinFeriado, "Obra Social")).toBeCloseTo(monto(media, PLUS) * 0.03, 6);
+  });
+
+  it("el renglón trae su cuenta: los días, el día de ley, el que ya está pago y la diferencia", () => {
+    const d = linea(con, PLUS).detalle;
+    expect(d).toMatchObject({ tipo: "plus_feriado", cantidad: 1, divisor: 25, divisorYaPago: 30, baseLabel: "lo fijo del mes" });
+    expect(d.base).toBeCloseTo(fijoDelMes(con), 6);
+    expect(d.valorDia).toBeCloseTo(d.base / 25, 6);
+    expect(d.valorDiaYaPago).toBeCloseTo(d.base / 30, 6);
+    expect(d.plusPorDia).toBeCloseTo(d.valorDia - d.valorDiaYaPago, 6);
+    expect(d.plusPorDia * d.cantidad).toBeCloseTo(monto(con, PLUS), 6);
+  });
+
+  it("el aviso de las horas al 100% es del feriado trabajado: con el no trabajado no sale", () => {
+    expect(deComercio({ feriados_no_trabajados: 1, horas_extras_100: 2 }).avisos.some((a) => /feriado/i.test(a))).toBe(false);
+  });
+});
+
+describe("el plus feriado en Camioneros y en Gastronómicos", () => {
+  const PLUS = "Plus feriado no trabajado (1 día)";
+
+  it("Camioneros: el día es el jornal (dividido 24), así que el plus es lo fijo del mes dividido 120: $10.021,32", () => {
+    const con = deCamioneros({ feriados_no_trabajados: 1 });
+    const fijo = 1145293.94 * 1.05;
+    expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
+    expect(monto(con, PLUS)).toBeCloseTo(fijo / 24 - fijo / 30, 4);
+    expect(centavos(monto(con, PLUS))).toBe(10021.32);
+    expect(con.metodo.divisorDiasLoDeclaraElConvenio).toBe(true);
+    expect(linea(con, PLUS).detalle).toMatchObject({ divisor: 24, divisorYaPago: 30 });
+  });
+
+  it("Camioneros: no entra en la contribución solidaria, que va sobre la remuneración habitual", () => {
+    const habitual = (r) => r.detalle.filter((l) => l.tipo === "retencion" && l.detalle?.baseLabel?.startsWith("remuneración habitual"));
+    const sin = deCamioneros();
+    const con = deCamioneros({ feriados_no_trabajados: 2 });
+    expect(habitual(sin).length).toBeGreaterThan(0);
+    habitual(con).forEach((l, i) => expect(l.monto).toBeCloseTo(habitual(sin)[i].monto, 6));
+  });
+
+  it("Camioneros: los kilómetros, la comida y los viáticos no entran en el plus", () => {
+    const enRuta = deCamioneros({ feriados_no_trabajados: 1, dias_trabajados: 22, larga_distancia: true, km_recorridos: 5000, pernoctes: 4 });
+    expect(monto(enRuta, PLUS)).toBeCloseTo(monto(deCamioneros({ feriados_no_trabajados: 1 }), PLUS), 4);
+  });
+
+  it("Gastronómicos: dividido 25, $12.976,39; la suma no remunerativa no paga plus", () => {
+    const con = deGastronomicos({ feriados_no_trabajados: 1 });
+    const fijo = 1544808 * (1 + 0.04 + 0.1 + 0.12);
+    expect(monto(con, PLUS)).toBeCloseTo(fijo / 150, 4);
+    expect(centavos(monto(con, PLUS))).toBe(12976.39);
+    // Julio de 2026 trae $98.000 no remunerativos para el nivel 6.
+    const julio = deGastronomicos({ feriados_no_trabajados: 1 }, "2026-07");
+    expect(monto(julio, "Asignación No Remunerativa Base")).toBe(98000);
+    expect(julio.detalle.filter((l) => /feriado/i.test(l.concepto)).map((l) => l.tipo)).toEqual(["remunerativo"]);
+    expect(monto(julio, PLUS)).toBeCloseTo(fijoDelMes(julio) / 150, 4);
+  });
+});
+
+describe("el plus feriado y el divisor de días del convenio", () => {
+  const conDivisor = (valor) => {
+    const c = copia(comercio);
+    c.reglas_calculo.jornada = { ...(c.reglas_calculo.jornada || {}), divisor_dias_mensuales: valor };
+    return c;
+  };
+
+  it("usa el mismo divisor que el feriado trabajado", () => {
+    const de24 = deComercio({ feriados_no_trabajados: 1 }, "2026-09", conDivisor(24));
+    expect(monto(de24, "Plus feriado no trabajado")).toBeCloseTo(fijoDelMes(de24) / 24 - fijoDelMes(de24) / 30, 4);
+    expect(de24.metodo.divisorDiasLoDeclaraElConvenio).toBe(true);
+  });
+
+  it.each([30, 31])("con un divisor de %s no hay diferencia que pagar: ni renglón ni descuento", (valor) => {
+    const sin = deComercio({}, "2026-09", conDivisor(valor));
+    const con = deComercio({ feriados_no_trabajados: 2 }, "2026-09", conDivisor(valor));
+    expect(con.detalle.some((l) => /feriado/i.test(l.concepto))).toBe(false);
+    expect(con.detalle.every((l) => !(l.monto < 0))).toBe(true);
+    expect(con.totales.neto).toBeCloseTo(sin.totales.neto, 6);
+    expect(con.totales.bruto).toBeCloseTo(sin.totales.bruto, 6);
+    expect(con.metodo.plusPorFeriadoNoTrabajado).toBe(0);
+  });
+
+  it.each([0, -3, "abc"])("un divisor mal cargado (%s) frena también con sólo feriados no trabajados", (valor) => {
+    expect(() => deComercio({ feriados_no_trabajados: 1 }, "2026-09", conDivisor(valor))).toThrow(/divisor de días/);
+  });
+
+  it("una categoría sin básico no tiene plus: no hay renglón en cero", () => {
+    const escala = { mes_vigencia: "Prueba", categorias: { "Vendedor B": { basico: 0, no_remunerativo: 120000 } } };
+    const r = procesarRecibo(comercio, escala, { ...valoresIniciales(comercio.inputs_requeridos), categoria: "Vendedor B", feriados_no_trabajados: 1 }, null, conEmpleador);
+    expect(r.detalle.some((l) => /feriado/i.test(l.concepto))).toBe(false);
+  });
+});
+
+describe("lo que la persona escribe en 'Feriados no trabajados'", () => {
+  const revisar = (o) => normalizarEntradas(comercio, { ...valoresIniciales(comercio.inputs_requeridos), ...o }, "2026-09");
+
+  it("vacío es cero; acepta coma o punto", () => {
+    expect(revisar({ feriados_no_trabajados: "" }).valores.feriados_no_trabajados).toBe(0);
+    expect(revisar({ feriados_no_trabajados: "2" }).valores.feriados_no_trabajados).toBe(2);
+    expect(revisar({ feriados_no_trabajados: "0,5" }).valores.feriados_no_trabajados).toBe(0.5);
+    expect(revisar({ feriados_no_trabajados: "2" }).hayErrores).toBe(false);
+  });
+
+  it("letras, negativos o más de los que entran en un mes: error en ese campo, con el porqué", () => {
+    expect(revisar({ feriados_no_trabajados: "dos" }).errores.feriados_no_trabajados).toMatch(/no es un número/);
+    expect(revisar({ feriados_no_trabajados: "-1" }).errores.feriados_no_trabajados).toBe("No puede ser negativo.");
+    expect(revisar({ feriados_no_trabajados: String(TOPES.feriados_mes + 1) }).errores.feriados_no_trabajados)
+      .toBe("Más de 10 feriados no trabajados en un mes no es posible. Van los días feriados, no las horas.");
+    expect(revisar({ feriados_no_trabajados: String(TOPES.feriados_mes) }).hayErrores).toBe(false);
+  });
+
+  it("los dos campos se miran juntos: entre trabajados y no trabajados no puede haber más feriados que el tope", () => {
+    const pasados = revisar({ feriados_trabajados: "6", feriados_no_trabajados: "6" }).errores;
+    expect(pasados.feriados_trabajados).toBe("Entre los dos, 12 feriados en un mes no es posible (máximo 10).");
+    expect(pasados.feriados_no_trabajados).toBe(pasados.feriados_trabajados);
+    expect(revisar({ feriados_trabajados: "5", feriados_no_trabajados: "5" }).hayErrores).toBe(false);
+    // Si uno ya tiene su propio error, vale ése y el otro no se marca.
+    const unoMal = revisar({ feriados_trabajados: "16", feriados_no_trabajados: "3" }).errores;
+    expect(unoMal.feriados_trabajados).toMatch(/feriados trabajados en un mes no es posible/);
+    expect(unoMal.feriados_no_trabajados).toBeUndefined();
+  });
+});
+
+describe("los feriados van en la pantalla abajo de las horas extras, y los errores salen en ese orden", () => {
+  it("en los tres convenios van después de 'Horas Extras al 100%'", () => {
+    for (const c of [comercio, camioneros, gastronomicos]) expect(campoAntesDeLosFeriados(c)).toBe("horas_extras_100");
+  });
+
+  it("un convenio que no pregunta horas extras los lleva después de su último campo; uno sin campos, solos", () => {
+    const sinExtras = { inputs_requeridos: [{ id: "categoria", tipo: "select" }, { id: "antiguedad_años", tipo: "number" }] };
+    expect(campoAntesDeLosFeriados(sinExtras)).toBe("antiguedad_años");
+    expect(ordenDePantalla(sinExtras).slice(0, 5)).toEqual(["periodo", "categoria", "antiguedad_años", ...CAMPOS_DE_FERIADOS]);
+    expect(campoAntesDeLosFeriados({ inputs_requeridos: [] })).toBeNull();
+    expect(campoAntesDeLosFeriados(undefined)).toBeNull();
+    expect(ordenDePantalla({}).slice(0, 3)).toEqual(["periodo", ...CAMPOS_DE_FERIADOS]);
+  });
+
+  it("el orden de la pantalla: período, los campos del convenio con los feriados abajo de las horas extras, y el resto", () => {
+    const orden = ordenDePantalla(comercio);
+    expect(orden.slice(0, 9)).toEqual([
+      "periodo", "categoria", "carga_horaria", "antiguedad_años", "horas_extras_50", "horas_extras_100",
+      "feriados_trabajados", "feriados_no_trabajados", "afiliado_sindicato",
+    ]);
+    expect(orden.indexOf("dias_vacaciones")).toBeGreaterThan(orden.indexOf("afiliado_sindicato"));
+    // Ningún campo aparece dos veces.
+    expect(new Set(orden).size).toBe(orden.length);
+  });
+
+  it("el primer error es el del campo de más arriba", () => {
+    const { errores } = normalizarEntradas(
+      comercio,
+      { ...valoresIniciales(comercio.inputs_requeridos), dias_vacaciones: "99", feriados_no_trabajados: "-1", horas_extras_50: "x" },
+      "2026-09"
+    );
+    expect(Object.keys(errores)).toEqual(["horas_extras_50", "feriados_no_trabajados", "dias_vacaciones"]);
   });
 });

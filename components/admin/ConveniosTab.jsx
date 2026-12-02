@@ -329,7 +329,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              Divisor para el valor del día (feriado trabajado)
+              Divisor para el valor del día (feriados)
             </label>
             <input
               value={form.jornadaDivisorDias}
@@ -339,7 +339,8 @@ export default function ConveniosTab({ onConveniosChanged }) {
               className={inp}
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Por cuánto se divide lo fijo del mes para pagar el día de más de un feriado trabajado.
+              Por cuánto se divide lo fijo del mes para sacar el día de los feriados: el día de más del
+              trabajado y el plus del no trabajado.
               La ley dice 25 (arts. 169 y 155 LCT); Camioneros, 24 (ítem 6.1.6).
             </p>
           </div>

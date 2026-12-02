@@ -24,7 +24,8 @@ import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
 import { regimenPredeterminado } from "@/lib/contribucionesForm";
-import { normalizarEntradas, etiquetaDeCampo } from "@/lib/validacionEntradas";
+import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados } from "@/lib/validacionEntradas";
+import { DIVISORES } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
 import CalificarExperiencia from "@/components/calculadora/CalificarExperiencia";
@@ -60,6 +61,19 @@ const ETIQUETA = "text-[15px] text-tinta";
 const ACLARACION = "text-[13px] text-tinta-suave";
 /** Un aviso en ámbar (los avisos del sitio). */
 const AVISO = "rounded-[14px] border border-amber-300 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-800";
+// Las celdas de la grilla de "Datos del puesto". En el celular van una abajo
+// de la otra. Desde 640 px van de a dos, y cada celda reparte sus tres pisos
+// (la etiqueta, el campo y lo que va abajo: una aclaración o un error) en las
+// mismas filas que su vecina. Así los dos campos de una fila quedan a la misma
+// altura aunque una etiqueta ocupe dos renglones y la otra uno, o una tenga un
+// error abajo (2/12/2026; antes cada celda se acomodaba sola y a 1024 px
+// "Horas Extras al 100%" quedaba más abajo que "al 50%"). Cada celda tiene que
+// tener exactamente esos tres hijos. La separación entre filas la pone el pie
+// de cada celda, no la grilla: una separación de la grilla se metería también
+// entre la etiqueta y su campo.
+const GRILLA_DEL_PUESTO = "grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-y-0 sm:mb-1";
+const CELDA = "flex flex-col sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:pb-4";
+const ETIQUETA_DE_CELDA = `${ETIQUETA} mb-1.5 font-medium sm:self-end`;
 /** Las acciones de abajo del recibo: píldoras con borde. */
 const ACCION =
   "inline-flex min-h-10 items-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 text-[14px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
@@ -398,9 +412,17 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   const claseCampo = (id, extra = "") => `${CAMPO} ${errores[id] ? CAMPO_MAL : CAMPO_BIEN} ${extra}`;
   const mensajeError = (id) =>
     errores[id] ? <span id={`${id}-error`} className="mt-1.5 text-[13px] text-rose-700">{errores[id]}</span> : null;
+  // El tercer piso de una celda de la grilla: lo que va abajo del campo. Está siempre, aunque vacío.
+  const pieDeCelda = (id, aclaraciones = null) => (
+    <div className="flex flex-col">
+      {aclaraciones}
+      {mensajeError(id)}
+    </div>
+  );
   // Un campo numérico es un campo de texto con teclado decimal: acepta "36,5"
   // y "36.5", y no deja que el navegador frene el envío sin explicar por qué.
-  const campoNumero = (id, extra = "w-full") => (
+  // `ayuda` es el id de la aclaración que lo acompaña, si tiene una.
+  const campoNumero = (id, extra = "w-full", ayuda = "") => (
     <input
       id={id}
       type="text"
@@ -410,10 +432,31 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
       value={valoresUsuario[id] ?? ""}
       onChange={handleChange}
       aria-invalid={errores[id] ? "true" : undefined}
-      aria-describedby={errores[id] ? `${id}-error` : undefined}
+      aria-describedby={[errores[id] ? `${id}-error` : "", ayuda].filter(Boolean).join(" ") || undefined}
       className={claseCampo(id, extra)}
     />
   );
+  // Los feriados del mes (1 y 2/12/2026): los que trabajó suman un día más por
+  // cada uno; los que no, el plus feriado. Van los días, no las horas: quien
+  // cargaba las 8 horas del feriado en "Horas Extras al 100%" cobraba dos
+  // días. Si carga feriados trabajados y horas al 100%, el recibo le avisa qué
+  // va en cada una. El dueño los pidió "abajo de horas extras", con el mismo
+  // formato: por eso van en la grilla de los datos del puesto y no con las
+  // opciones de simulación, y la aclaración es una sola para los dos, abajo,
+  // para que los dos campos queden a la misma altura.
+  const despuesDe = campoAntesDeLosFeriados(convenio);
+  const celdaDeFeriados = (id, etiqueta) => (
+    <div key={id} className={CELDA}>
+      <label htmlFor={id} className={ETIQUETA_DE_CELDA}>{etiqueta}</label>
+      {campoNumero(id, "w-full", "feriados-ayuda")}
+      {pieDeCelda(id)}
+    </div>
+  );
+  const camposDeFeriados = [
+    celdaDeFeriados("feriados_trabajados", "Feriados trabajados"),
+    celdaDeFeriados("feriados_no_trabajados", "Feriados no trabajados"),
+    <p key="feriados-ayuda" id="feriados-ayuda" className={`${ACLARACION} -mt-2 sm:col-span-2 sm:pb-4`}>Los feriados van en días, no en horas.</p>,
+  ];
 
   return (
     <div className="min-h-[100dvh]">
@@ -459,26 +502,19 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
             <div className="p-5 space-y-5">
               <h2 className={TITULO_DE_PARTE}>Datos del puesto</h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {(convenio.inputs_requeridos || []).map((input) => (
-                  <div key={input.id} className={`flex flex-col ${input.tipo === "select" ? "sm:col-span-2" : ""}`}>
-                    <label htmlFor={input.id} className={`${ETIQUETA} mb-1.5 font-medium`}>{input.label}</label>
+              <div className={GRILLA_DEL_PUESTO}>
+                {despuesDe === null && camposDeFeriados}
+                {(convenio.inputs_requeridos || []).flatMap((input) => [
+                  <div key={input.id} className={`${CELDA} ${input.tipo === "select" ? "sm:col-span-2" : ""}`}>
+                    <label htmlFor={input.id} className={ETIQUETA_DE_CELDA}>{input.label}</label>
 
                     {/* Las opciones van en el orden en que las cargó el convenio (el
                         de la planilla), no alfabético: "de cuarta" antes que "de
                         primera" y 110 toneladas antes que 20 no ayudaban a nadie. */}
                     {input.tipo === "select" && (
-                      <>
-                        <select id={input.id} name={input.id} value={valoresUsuario[input.id] ?? ""} onChange={handleChange} className={claseCampo(input.id, "w-full")}>
-                          {input.opciones.map(op => <option key={op} value={op}>{op}</option>)}
-                        </select>
-                        {String(valoresUsuario[input.id] || "").length > 28 && (
-                          <span className={`${ACLARACION} mt-1.5 sm:hidden`}>Elegida: {valoresUsuario[input.id]}</span>
-                        )}
-                        {input.id === "zona" && (
-                          <span className={`${ACLARACION} mt-1.5`}>Según la localidad del establecimiento.</span>
-                        )}
-                      </>
+                      <select id={input.id} name={input.id} value={valoresUsuario[input.id] ?? ""} onChange={handleChange} className={claseCampo(input.id, "w-full")}>
+                        {input.opciones.map(op => <option key={op} value={op}>{op}</option>)}
+                      </select>
                     )}
                     {input.tipo === "number" && campoNumero(input.id)}
                     {input.tipo === "boolean" && (
@@ -487,9 +523,19 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
                       </span>
                     )}
-                    {mensajeError(input.id)}
-                  </div>
-                ))}
+                    {pieDeCelda(input.id, input.tipo === "select" && (
+                      <>
+                        {String(valoresUsuario[input.id] || "").length > 28 && (
+                          <span className={`${ACLARACION} mt-1.5 sm:hidden`}>Elegida: {valoresUsuario[input.id]}</span>
+                        )}
+                        {input.id === "zona" && (
+                          <span className={`${ACLARACION} mt-1.5`}>Según la localidad del establecimiento.</span>
+                        )}
+                      </>
+                    ))}
+                  </div>,
+                  ...(input.id === despuesDe ? camposDeFeriados : []),
+                ])}
               </div>
 
               {/* OPCIONES DE SIMULACIÓN */}
@@ -510,18 +556,6 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 <div className="flex items-start justify-between gap-3">
                   <label htmlFor="dias_vacaciones" className={`${ETIQUETA} pt-3`}>Días de vacaciones</label>
                   <div className="flex flex-col items-end">{campoNumero("dias_vacaciones", "w-24 text-center")}{mensajeError("dias_vacaciones")}</div>
-                </div>
-
-                {/* Los feriados nacionales que trabajó en el mes (1/12/2026): un día
-                    más por cada uno. Van los días, no las horas: quien cargaba las
-                    8 horas del feriado en "Horas Extras al 100%" cobraba dos días.
-                    Si carga las dos cosas, el recibo le avisa qué va en cada una. */}
-                <div className="flex items-start justify-between gap-3">
-                  <label htmlFor="feriados_trabajados" className={ETIQUETA}>
-                    Feriados trabajados
-                    <span className={`block ${ACLARACION}`}>En días, no en horas.</span>
-                  </label>
-                  <div className="flex flex-col items-end">{campoNumero("feriados_trabajados", "w-24 text-center")}{mensajeError("feriados_trabajados")}</div>
                 </div>
 
               </div>
@@ -837,7 +871,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                           Los conceptos variables (kilómetros{metodo.antiguedadSobreVariables > 0 ? " y su antigüedad" : ""}, SAC, vacaciones) no entran en el valor hora.
                         </li>
                       )}
-                      {metodo.valorDiaFeriado != null && (
+                      {metodo.feriadosTrabajados > 0 && (
                         <li>
                           {/* El criterio pide decir qué divisor se usó: el del convenio o el de ley.
                               De la solidaria no se dice nada acá: en Comercio alcanza al feriado
@@ -847,6 +881,17 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                           Paga aportes, pero no cuenta para el SAC ni para el plus vacacional.
                           {lineas.some((l) => l.tipo === "no_remunerativo" && l.detalle?.tipo === "feriado") &&
                             " Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."}
+                        </li>
+                      )}
+                      {metodo.plusPorFeriadoNoTrabajado > 0 && (
+                        <li>
+                          {/* El plus feriado (el dueño, 2/12/2026). Se dice que no todos lo liquidan:
+                              la mayoría de los autores no lo considera obligatorio, y quien compara
+                              con su recibo tiene que saberlo. */}
+                          Feriado no trabajado: el sueldo ya trae ese día pago, dividido {num(DIVISORES.diaYaPagoEnElSueldo)}. Se suma la diferencia con el día dividido {num(metodo.divisorDiasMensuales)}
+                          {metodo.divisorDiasLoDeclaraElConvenio ? " (lo declara el convenio)" : " (el de ley, arts. 169 y 155 LCT)"}: {money(metodo.plusPorFeriadoNoTrabajado)} por feriado.
+                          Es el plus feriado, que no todos los empleadores liquidan. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional.
+                          {metodo.noRemunerativoConIncidencia > 0 && metodo.noRemunerativoGeneraAdicionales && " Las sumas no remunerativas no pagan este plus."}
                         </li>
                       )}
                       {metodo.noRemunerativoConIncidencia > 0 && (

@@ -38,4 +38,12 @@ describe("explicarLinea", () => {
     expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 0.5, valorDia: 100, base: 2500, divisor: 25 } }))
       .toBe("0,5 días × $100,00 · valor del día: $2.500,00 / 25");
   });
+
+  it("plus del feriado no trabajado: los días, el plus de cada uno y los dos días que se restan", () => {
+    const plus = (o) => ({ detalle: { tipo: "plus_feriado", cantidad: 1, plusPorDia: 9299.78, valorDia: 55798.71, divisor: 25, valorDiaYaPago: 46498.92, divisorYaPago: 30, base: 1394967.7, ...o } });
+    expect(explicarLinea(plus()))
+      .toBe("1 día × $9.299,78 · el día dividido 25 ($55.798,71) menos el dividido 30 ($46.498,92), que ya está en el sueldo");
+    expect(explicarLinea(plus({ cantidad: 2, plusPorDia: 10021.32, valorDia: 50106.61, divisor: 24, valorDiaYaPago: 40085.29 })))
+      .toBe("2 días × $10.021,32 · el día dividido 24 ($50.106,61) menos el dividido 30 ($40.085,29), que ya está en el sueldo");
+  });
 });

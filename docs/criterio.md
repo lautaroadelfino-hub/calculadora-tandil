@@ -128,17 +128,18 @@ La prueba no es mirar el código, es contestar en voz alta:
 
 | Del convenio | Universales |
 |---|---|
-| categoría, zona, años de antigüedad, afiliación al gremio | jornada, horas extras, feriados trabajados, aguinaldo, vacaciones, cónyuge, hijos, hijos con discapacidad, régimen de contribuciones, alícuota y cuota fija de ART |
+| categoría, zona, años de antigüedad, afiliación al gremio | jornada, horas extras, feriados (los trabajados y los no trabajados), aguinaldo, vacaciones, cónyuge, hijos, hijos con discapacidad, régimen de contribuciones, alícuota y cuota fija de ART |
 
 Un caso mixto que conviene tener claro: la **ART** es universal (cada empleador
 negocia la suya, no la fija el convenio), pero el **valor propuesto** sale del
 convenio (`art.alicuota_tipica`, cargado en `/admin`). El recibo la muestra
 siempre como estimada.
 
-Otro caso mixto, del 1/12/2026: el **feriado trabajado** es universal (lo paga
-la ley, art. 166 LCT), pero **por cuánto se divide el mes para sacar el día**
+Otro caso mixto, del 1/12/2026: los **feriados** son universales (los paga la
+ley, art. 166 LCT), pero **por cuánto se divide el mes para sacar el día**
 puede decirlo el convenio (`jornada.divisor_dias_mensuales`, en `/admin`). Si no
-lo dice vale el de ley, y el recibo muestra cuál se usó.
+lo dice vale el de ley, y el recibo muestra cuál se usó. Vale para los dos
+campos: el día de más del feriado trabajado y el plus del no trabajado.
 
 La lista completa está en `lib/vocabularioConvenios.js`.
 
@@ -254,17 +255,18 @@ empleador van siempre sobre la jornada completa de la categoría (art. 92 ter
 inc. 4 LCT); la diferencia la paga el trabajador, y por eso la calculadora
 liquida desde 20 horas semanales.
 
-**Feriados trabajados, decidido el 1/12/2026.** Hasta ese día el motor no tenía
+**Feriados, decidido el 1 y el 2/12/2026.** Hasta ese día el motor no tenía
 el feriado: sólo las horas extras al 100%, y quien cargaba ahí las ocho horas de
 un feriado cobraba dos días en vez de uno. El dueño lo vio ("no están incluidos
 los feriados en los cálculos"), pidió mirar la normativa vigente y los tres
-convenios con calculadora, y aprobó seis propuestas:
+convenios con calculadora, y aprobó seis propuestas. Al día siguiente cambió una
+(la del feriado no trabajado: punto 7) y dijo dónde van los campos:
 
 1. **Un campo "Feriados trabajados", en días**, con su renglón en el recibo. Por
    cada feriado nacional trabajado se paga **un día más** (art. 166 LCT: "la
    remuneración normal de los días laborables más una cantidad igual"; al
-   mensualizado el día ya se lo paga el sueldo). El feriado que no se trabaja no
-   agrega nada, y el día no laborable tampoco (art. 167). "Horas extras al 100%"
+   mensualizado el día ya se lo paga el sueldo). El día no laborable no agrega
+   nada (art. 167). "Horas extras al 100%"
    queda para las horas que ese día pasan la jornada (art. 201); si la persona
    carga las dos cosas, el recibo se lo avisa.
 2. **Comercio (CCT 130/75): el día es lo fijo del mes dividido 25.** El convenio
@@ -287,23 +289,44 @@ convenios con calculadora, y aprobó seis propuestas:
    existía, `no_remunerativo_genera_adicionales`: donde la suma genera
    antigüedad y presentismo (Comercio), genera su feriado; donde no
    (Gastronómicos, art. 11.3.3), no. La suma sin incidencia no genera nada.
-6. **El día de cada gremio se carga como un feriado más** si se trabajó: el 26/9
+6. **El día de cada gremio se carga como un feriado más**: el 26/9
    de Comercio (Ley 26.541), el 15/12 de Camioneros (ítem 3.3.3) y el 2/8 de
-   Gastronómicos (art. 12.3). No hay "plus feriado" por el feriado no trabajado:
-   no es obligatorio.
+   Gastronómicos (art. 12.3).
+7. **El feriado no trabajado paga el "plus feriado"** (2/12/2026; el 1/12 había
+   quedado en que no agregaba nada). El dueño pidió un segundo campo, "feriado
+   trabajado y feriado no trabajado". Se le preguntó qué hacía el segundo: no
+   sumar plata, que es lo que dice la lectura mayoritaria de la ley y lo
+   aprobado el día anterior, o pagar el plus. Eligió **"Paga el plus feriado"**.
+   La cuenta: el sueldo mensual ya trae pago ese día, dividido 30
+   (`DIVISORES.diaYaPagoEnElSueldo`); se suma la diferencia hasta el día de los
+   puntos 2 a 4 (dividido 25, o el divisor del convenio). Con 25 es lo fijo del
+   mes dividido 150: la misma cuenta del plus vacacional. Va en su renglón,
+   "Plus feriado no trabajado (n días)". **Las sumas no remunerativas no pagan
+   este plus**, tampoco en Comercio: según las fuentes de práctica del informe,
+   el acuerdo las cuenta para el feriado trabajado y no para el no trabajado, y
+   en la calculadora tampoco pagan el plus de las vacaciones. Es una práctica
+   discutida (el informe la da como minoritaria), y por eso "Cómo se hizo esta
+   cuenta" dice que no todos los empleadores lo liquidan.
 
-Cómo va en el recibo: el feriado es **remunerativo y variable, como las horas
-extras**. Paga aportes y contribuciones y entra en Ganancias, pero no es
-remuneración habitual: no entra en el SAC, el plus vacacional, el valor hora,
+Dónde se cargan (el dueño, 2/12/2026: "abajo de horas extras al 100 o al 50",
+"a la misma altura que donde completás horas extras"): los dos campos van en la
+grilla de "Datos del puesto", en la fila de abajo de las horas extras y con su
+mismo formato, no con las opciones de simulación. Los errores de la pantalla
+salen en ese orden (`ordenDePantalla` en `lib/validacionEntradas.js`).
+
+Cómo van en el recibo: el día de más del trabajado y el plus del no trabajado
+son **remunerativos y variables, como las horas
+extras**. Pagan aportes y contribuciones y entran en Ganancias, pero no son
+remuneración habitual: no entran en el SAC, el plus vacacional, el valor hora,
 el ajuste de la obra social a jornada completa ni en lo que se descuenta sobre
 `remunerativo_habitual` (la solidaria de Camioneros y de Gastronómicos). En
-Comercio el solidario y FAECyS sí lo alcanzan, porque van sobre todo lo
-remunerativo y lo no remunerativo mientras rija la cautelar. Su parte no
-remunerativa va con las demás sumas con incidencia: paga obra social,
+Comercio el solidario y FAECyS sí los alcanzan, porque van sobre todo lo
+remunerativo y lo no remunerativo mientras rija la cautelar. La parte no
+remunerativa del feriado trabajado va con las demás sumas con incidencia: paga obra social,
 sindicales y contribuciones. El divisor es dato del convenio
 (`jornada.divisor_dias_mensuales`), con el de ley por defecto
-(`DIVISORES.diaDeFeriado`), y "Cómo se hizo esta cuenta" dice cuál se usó y
-cuánto vale el día.
+(`DIVISORES.diaDeFeriado`), y "Cómo se hizo esta cuenta" dice cuál se usó,
+cuánto vale el día y cuánto es el plus de cada feriado no trabajado.
 
 La Ley 27.802 (B.O. 6/3/2026) no tocó los arts. 155, 166, 167, 168, 169 ni 201
 de la LCT. El informe completo, con las citas de cada convenio, quedó en
@@ -321,7 +344,7 @@ una regla que nadie sigue.
 |---|---|
 | Los recargos de la hora extra (1,5 y 2,0), el aguinaldo (50%), el plus vacacional (/150) y los aportes de ley (11%, 3%, 3%) son constantes con nombre en `parametrosLaborales.js`, pero **un convenio no puede declarar otros**. Hay convenios con el sábado al 100% y hay actividades con caja propia | Modelo incompleto |
 | La obra social va siempre sobre la jornada completa (decisión del 5/10/2026, art. 92 ter inc. 4 LCT); que su base **incluya el no remunerativo** sigue fijo. Los dos motores viejos lo tenían como opción y Comercio y Gastronómicos elegían valores **distintos** | Regla 2 |
-| El feriado trabajado paga siempre **un día más** (`FERIADO_TRABAJADO.diasAdicionales`) y su parte no remunerativa cuelga de `no_remunerativo_genera_adicionales`: un convenio no puede declarar otra cosa. Quedó sin resolver, dicho al dueño el 1/12/2026: los kilómetros recorridos en feriado de Camioneros (ítem 4.2.3, al 100%), el 15/12 de Camioneros cuando cae sábado o domingo (ítem 3.3.3, 200%) y la lectura de "dos días" del 2/8 de Gastronómicos (art. 12.3). El art. 8.5 del 389/04 (feriado pagado "en forma ordinaria" con franco) tampoco está | Modelo incompleto |
+| El feriado trabajado paga siempre **un día más** (`FERIADO_TRABAJADO.diasAdicionales`) y su parte no remunerativa cuelga de `no_remunerativo_genera_adicionales`: un convenio no puede declarar otra cosa. Quedó sin resolver, dicho al dueño el 1/12/2026: los kilómetros recorridos en feriado de Camioneros (ítem 4.2.3, al 100%), el 15/12 de Camioneros cuando cae sábado o domingo (ítem 3.3.3, 200%) y la lectura de "dos días" del 2/8 de Gastronómicos (art. 12.3). El art. 8.5 del 389/04 (feriado pagado "en forma ordinaria" con franco) tampoco está. Y del plus del no trabajado (2/12/2026): se paga sólo por los no trabajados y sólo sobre lo remunerativo. Quien liquida el plus también en el feriado trabajado (dos días a 25 y el descuento a 30), o sobre las sumas no remunerativas, no lo puede reproducir; se le dijo al dueño ese día | Modelo incompleto |
 | Los adicionales de importe fijo van como "por unidad" con unidad `mes` y el importe en la escala del período; lo que todavía no existe es un adicional porcentual sobre otro adicional ("15% sobre el valor comida", ítem 5.3.11 del 40/89) ni los coeficientes zonales del sur (1,20 y 1,40) | Modelo incompleto |
 | Un adicional remunerativo de importe fijo por mes integra siempre la remuneración habitual (SAC, plus vacacional, solidaria, valor hora, obra social a jornada completa). El día que aparezca un premio que de verdad no sea normal y habitual, hace falta una palanca por regla (`integra_habitual: false`) con su casilla en /admin, porque la base de una retención es una sola palabra | Modelo incompleto |
 | Las bases de una contribución patronal son dos palabras (`remunerativo`, `remunerativo_mas_no_remunerativo`). Alcanzan para los convenios cargados; el día que uno tenga dos sumas no remunerativas con tratamiento distinto, la línea tiene que crecer | Modelo incompleto |

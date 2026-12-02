@@ -278,6 +278,10 @@ function variantesDeEntrada(convenio, tablaContribuciones) {
     ["feriado-1", { feriados_trabajados: 1 }],
     ["feriados-2-antiguedad-10-sac-vacaciones", { feriados_trabajados: 2, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14 }],
     ["feriado-jornada-20-horas-100-afiliado", { feriados_trabajados: 1, carga_horaria: 20, horas_extras_100: 4, afiliado_sindicato: true }],
+    // Feriados no trabajados (2/12/2026): el plus feriado.
+    ["feriado-no-trabajado-1", { feriados_no_trabajados: 1 }],
+    ["feriados-1-y-1-antiguedad-10-sac-vacaciones", { feriados_trabajados: 1, feriados_no_trabajados: 1, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14 }],
+    ["feriados-no-trabajados-2-jornada-20-afiliado", { feriados_no_trabajados: 2, carga_horaria: 20, afiliado_sindicato: true }],
   ];
   for (const id of Object.keys(tablaContribuciones?.regimenes || {})) v.push([`regimen-${id}`, { regimen_contribuciones: id }]);
   // Las preguntas propias del convenio: cada sí/no al revés de como arranca.
@@ -298,7 +302,8 @@ function variantesDeEntrada(convenio, tablaContribuciones) {
       }],
       ["km-8000-afiliado-combustibles", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, afiliado_sindicato: true, combustibles: true }],
       // El feriado sale de lo fijo del mes: los km y su antigüedad no entran en el día.
-      ["km-8000-antiguedad-10-feriado", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, feriados_trabajados: 1 }]
+      ["km-8000-antiguedad-10-feriado", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, feriados_trabajados: 1 }],
+      ["km-8000-antiguedad-10-feriado-no-trabajado", { larga_distancia: true, km_recorridos: 8000, antiguedad_años: 10, feriados_no_trabajados: 1 }]
     );
   }
   return v;
