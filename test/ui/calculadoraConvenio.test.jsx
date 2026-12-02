@@ -54,6 +54,7 @@ import { paramsDesdeEntradas } from "../../lib/permalink.js";
 import comercio from "../fixtures/comercio-cct-130-75.convenio.json";
 import escalas from "../fixtures/comercio-cct-130-75.escalas.json";
 import semilla from "../../data/contribuciones.seed.json";
+import gananciasSemilla from "../../data/ganancias.seed.json";
 
 const ID = "comercio-cct-130-75";
 const ultimoPeriodo = Object.keys(escalas).sort().pop();
@@ -415,5 +416,245 @@ describe("la calculadora de Comercio", () => {
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     expect(container.textContent).not.toMatch(/undefined|NaN/);
+  });
+});
+
+// Los feriados (decidido con el dueño el 1 y el 2/12/2026, docs/criterio.md):
+// dos campos en días, abajo de las horas extras. El trabajado suma un día más
+// por cada uno, y en Comercio su parte no remunerativa en un renglón aparte;
+// el no trabajado, el plus feriado.
+describe("los feriados", () => {
+  const campoFeriados = () => screen.getByLabelText("Feriados trabajados");
+  const campoNoTrabajados = () => screen.getByLabelText("Feriados no trabajados");
+  const filaDelTrabajador = (empieza) =>
+    Array.from(screen.getByRole("table", { name: "Haberes y descuentos del trabajador" }).querySelectorAll("tbody tr"))
+      .find((tr) => tr.cells[0].textContent.startsWith(empieza));
+  /** El canario de producción cargado en el formulario, sin calcular. */
+  async function canarioCargado(busqueda = "") {
+    const inicial = await cargarDatosDeCalculadora(ID, busqueda);
+    const vista = render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    if (!busqueda) {
+      fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-09" } });
+      fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+      fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
+    }
+    return { inicial, ...vista };
+  }
+  const netoDelMotor = (inicial, entradas) =>
+    procesarRecibo(comercio, escalas["2026-09"], { ...inicial.valores, categoria: "Vendedor B", antiguedad_años: 5, ...entradas }, gananciasSemilla, {
+      periodo: "2026-09", tablaContribuciones: semilla, periodoContribuciones: "2026-07",
+    }).totales.neto;
+
+  it("los dos campos van abajo de las horas extras, en la misma grilla y con el mismo formato; arrancan vacíos", async () => {
+    await canarioCargado();
+    const extras100 = screen.getByLabelText("Horas Extras al 100%");
+    const grilla = extras100.parentElement.parentElement;
+    // El orden de la grilla: ... horas al 50, horas al 100, feriados trabajados, no trabajados, la aclaración, y sigue el convenio.
+    const orden = Array.from(grilla.children).map((c) => c.querySelector("input, select")?.id || c.id);
+    const desde = orden.indexOf("horas_extras_50");
+    expect(orden.slice(desde, desde + 6)).toEqual([
+      "horas_extras_50", "horas_extras_100", "feriados_trabajados", "feriados_no_trabajados", "feriados-ayuda", "afiliado_sindicato",
+    ]);
+    for (const campo of [campoFeriados(), campoNoTrabajados()]) {
+      expect(campo.value).toBe("");
+      expect(campo.getAttribute("inputmode")).toBe("decimal");
+      // La celda es la de los otros números de la grilla: etiqueta arriba y campo a todo el ancho.
+      expect(campo.parentElement.className.trim()).toBe(extras100.parentElement.className.trim());
+      expect(campo.className).toBe(extras100.className);
+      expect(campo.parentElement.querySelector("label").className).toBe(extras100.parentElement.querySelector("label").className);
+      // La aclaración es una sola para los dos, y cada campo la tiene como descripción.
+      expect(campo.getAttribute("aria-describedby")).toBe("feriados-ayuda");
+    }
+    expect(document.getElementById("feriados-ayuda").textContent).toBe("Los feriados van en días, no en horas.");
+    // Ya no están con las opciones de simulación.
+    const opciones = screen.getByRole("heading", { name: "Opciones de simulación" }).parentElement;
+    expect(opciones.contains(campoFeriados())).toBe(false);
+    expect(opciones.contains(campoNoTrabajados())).toBe(false);
+    expect(within(opciones).getByLabelText("Días de vacaciones")).toBeTruthy();
+  });
+
+  it("cada celda de la grilla tiene sus tres pisos (etiqueta, campo y pie), para que los campos de una fila queden a la misma altura", async () => {
+    // Desde 640 px las celdas comparten las filas con su vecina (subgrid): con un
+    // hijo de más o de menos, el campo de una celda caería en la fila de otra cosa.
+    await canarioCargado();
+    const grilla = screen.getByLabelText("Horas Extras al 100%").parentElement.parentElement;
+    const celdas = Array.from(grilla.children).filter((c) => c.id !== "feriados-ayuda");
+    expect(celdas.length).toBe(comercio.inputs_requeridos.length + 2);
+    for (const celda of celdas) {
+      expect(celda.className).toContain("sm:grid-rows-subgrid");
+      expect(celda.className).toContain("sm:row-span-3");
+      expect(celda.children).toHaveLength(3);
+      expect(celda.children[0].tagName).toBe("LABEL");
+      expect(celda.children[1].matches("input, select, span")).toBe(true);
+      expect(celda.children[2].tagName).toBe("DIV");
+    }
+    // Un error va abajo del campo, adentro del pie: no es un cuarto hijo.
+    fireEvent.change(campoNoTrabajados(), { target: { value: "-1" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByText("No puede ser negativo.");
+    expect(campoNoTrabajados().parentElement.children).toHaveLength(3);
+    expect(campoNoTrabajados().parentElement.children[2].textContent).toBe("No puede ser negativo.");
+  });
+
+  it("sin feriados, el recibo es el del canario y no nombra ninguno", async () => {
+    const { container } = await canarioCargado();
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(filaDelTrabajador("Feriado")).toBeUndefined();
+    expect(filaDelTrabajador("Plus feriado")).toBeUndefined();
+    expect(within(container.querySelector("[data-recibo]") || container).queryByText(/Feriado trabajado:/)).toBeNull();
+    expect(within(container.querySelector("[data-recibo]") || container).queryByText(/Feriado no trabajado:/)).toBeNull();
+  });
+
+  it("un feriado trabajado: su renglón, el no remunerativo de Comercio, el neto del motor y la dirección", async () => {
+    const { inicial } = await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "1" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+
+    // Lo fijo del mes (1.226.349 × 1,05 × 1,08333) dividido 25, y lo mismo con los $120.000 no remunerativos.
+    const remunerativo = filaDelTrabajador("Feriado trabajado (1 día)");
+    expect(remunerativo.cells[1].textContent).toBe("1 día");
+    expect(remunerativo.cells[3].textContent).toBe("$ 55.798,71");
+    expect(remunerativo.cells[0].getAttribute("title")).toBe("1 día × $55.798,71 · valor del día: $1.394.967,70 / 25 (lo fijo del mes)");
+    const noRemunerativo = filaDelTrabajador("Feriado trabajado No Remunerativo (1 día)");
+    expect(noRemunerativo.cells[3].textContent).toBe("$ 5.459,98");
+    expect(noRemunerativo.cells[0].textContent).toContain("no rem.");
+    expect(noRemunerativo.cells[0].textContent).not.toContain("sin incidencia");
+
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1 })));
+    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.841,10");
+    expect(new URLSearchParams(window.location.search).get("feriados_trabajados")).toBe("1");
+  });
+
+  it("'Cómo se hizo esta cuenta' dice cuánto vale el día y que el divisor es el de ley", async () => {
+    await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "2" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const item = screen.getByText(/^Feriado trabajado: un día más por cada uno/);
+    expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
+      "Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido 25 (el de ley, arts. 169 y 155 LCT): $55.798,71. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional. Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."
+    );
+    expect(filaDelTrabajador("Feriado trabajado (2 días)").cells[3].textContent).toBe("$ 111.597,42");
+  });
+
+  it("con coma también: medio feriado es medio día", async () => {
+    await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "0,5" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(filaDelTrabajador("Feriado trabajado (0,5 días)").cells[3].textContent).toBe("$ 27.899,35");
+  });
+
+  it("más feriados de los que entran en un mes: el aviso va en ese campo, con el foco, y no hay recibo", async () => {
+    await canarioCargado();
+    const campo = campoFeriados();
+    fireEvent.change(campo, { target: { value: "16" } });
+    fireEvent.click(botonCalcular());
+    expect(await screen.findByText("Más de 10 feriados trabajados en un mes no es posible. Van los días feriados, no las horas.")).toBeTruthy();
+    expect(campo.getAttribute("aria-invalid")).toBe("true");
+    expect(campo.getAttribute("aria-describedby")).toBe("feriados_trabajados-error feriados-ayuda");
+    expect(document.activeElement).toBe(campo);
+    expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
+
+    fireEvent.change(campo, { target: { value: "1" } });
+    fireEvent.click(botonCalcular());
+    expect(await screen.findByRole("heading", { name: "Simulación de recibo" })).toBeTruthy();
+    expect(screen.queryByText(/feriados trabajados en un mes no es posible/)).toBeNull();
+  });
+
+  it("con feriados y horas extras al 100%, el recibo avisa que las horas van aparte", async () => {
+    await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Horas Extras al 100%"), { target: { value: "2" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(screen.getByText(/El feriado ya se paga con su día de más/).textContent).toMatch(/sólo las que pasaron la jornada de ese día/);
+    expect(filaDelTrabajador("Feriado trabajado (1 día)")).toBeDefined();
+    expect(filaDelTrabajador("Horas Extras 100% (2 hs)")).toBeDefined();
+  });
+
+  it("un feriado no trabajado: el renglón del plus, con su cuenta, el neto del motor y la dirección", async () => {
+    const { inicial } = await canarioCargado();
+    fireEvent.change(campoNoTrabajados(), { target: { value: "1" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+
+    // Lo fijo del mes (1.394.967,70) dividido 25 menos lo mismo dividido 30.
+    const plus = filaDelTrabajador("Plus feriado no trabajado (1 día)");
+    expect(plus.cells[1].textContent).toBe("1 día");
+    expect(plus.cells[3].textContent).toBe("$ 9.299,78");
+    expect(plus.cells[0].getAttribute("title")).toBe(
+      "1 día × $9.299,78 · el día dividido 25 ($55.798,71) menos el dividido 30 ($46.498,92), que ya está en el sueldo"
+    );
+    expect(plus.cells[0].textContent).not.toContain("no rem.");
+    // No es un día de más, ni lleva renglón no remunerativo.
+    expect(filaDelTrabajador("Feriado trabajado")).toBeUndefined();
+
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_no_trabajados: 1 })));
+    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.841,10");
+    expect(new URLSearchParams(window.location.search).get("feriados_no_trabajados")).toBe("1");
+    expect(new URLSearchParams(window.location.search).get("feriados_trabajados")).toBeNull();
+  });
+
+  it("'Cómo se hizo esta cuenta' explica el plus: el día que ya está pago, la diferencia, y que no todos lo liquidan", async () => {
+    await canarioCargado();
+    fireEvent.change(campoNoTrabajados(), { target: { value: "2" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const item = screen.getByText(/^Feriado no trabajado: el sueldo ya trae ese día pago/);
+    expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
+      "Feriado no trabajado: el sueldo ya trae ese día pago, dividido 30. Se suma la diferencia con el día dividido 25 (el de ley, arts. 169 y 155 LCT): $9.299,78 por feriado. Es el plus feriado, que no todos los empleadores liquidan. Paga aportes, pero no cuenta para el SAC ni para el plus vacacional. Las sumas no remunerativas no pagan este plus."
+    );
+    // Sin feriados trabajados, del día de más no se dice nada.
+    expect(screen.queryByText(/^Feriado trabajado: un día más por cada uno/)).toBeNull();
+    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,57");
+  });
+
+  it("uno trabajado y uno no: los dos renglones y las dos explicaciones", async () => {
+    const { inicial } = await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "1" } });
+    fireEvent.change(campoNoTrabajados(), { target: { value: "1" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,71");
+    expect(filaDelTrabajador("Plus feriado no trabajado (1 día)").cells[3].textContent).toBe("$ 9.299,78");
+    expect(screen.getByText(/^Feriado trabajado: un día más por cada uno/)).toBeTruthy();
+    expect(screen.getByText(/^Feriado no trabajado: el sueldo ya trae ese día pago/)).toBeTruthy();
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1, feriados_no_trabajados: 1 })));
+  });
+
+  it("entre los dos, más feriados de los que entran en un mes: el aviso sale en los dos campos y el foco va al de arriba", async () => {
+    await canarioCargado();
+    fireEvent.change(campoFeriados(), { target: { value: "6" } });
+    fireEvent.change(campoNoTrabajados(), { target: { value: "6" } });
+    fireEvent.click(botonCalcular());
+    expect(await screen.findAllByText("Entre los dos, 12 feriados en un mes no es posible (máximo 10).")).toHaveLength(2);
+    expect(campoNoTrabajados().getAttribute("aria-describedby")).toBe("feriados_no_trabajados-error feriados-ayuda");
+    expect(document.activeElement).toBe(campoFeriados());
+    expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
+  });
+
+  it("un link compartido trae los feriados no trabajados y arma el mismo recibo", async () => {
+    const valores = { categoria: "Vendedor B", carga_horaria: 48, antiguedad_años: 5, horas_extras_50: 0, horas_extras_100: 0, afiliado_sindicato: false, feriados_no_trabajados: 2 };
+    const { inicial } = await canarioCargado(`?${paramsDesdeEntradas(comercio, valores, "2026-09")}`);
+    expect(inicial.autoCalcular).toBe(true);
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(campoNoTrabajados().value).toBe("2");
+    expect(campoFeriados().value).toBe("");
+    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,57");
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_no_trabajados: 2 })));
+  });
+
+  it("un link compartido trae los feriados y arma el mismo recibo", async () => {
+    const valores = { categoria: "Vendedor B", carga_horaria: 48, antiguedad_años: 5, horas_extras_50: 0, horas_extras_100: 0, afiliado_sindicato: false, feriados_trabajados: 1 };
+    const { inicial } = await canarioCargado(`?${paramsDesdeEntradas(comercio, valores, "2026-09")}`);
+    expect(inicial.autoCalcular).toBe(true);
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(campoFeriados().value).toBe("1");
+    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,71");
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1 })));
   });
 });

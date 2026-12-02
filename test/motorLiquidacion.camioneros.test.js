@@ -29,8 +29,11 @@ const porDefecto = Object.fromEntries(convenio.inputs_requeridos.map((i) => [i.i
 const agosto = escalas["2026-08"];
 
 describe("Camioneros: el convenio cargado es coherente con el modelo", () => {
-  it("declara 44 horas y divisor 192, antigüedad sobre básico + adicionales y sin presentismo", () => {
-    expect(convenio.reglas_calculo.jornada).toEqual({ horas_semanales_completas: 44, divisor_horas_mensuales: 192 });
+  it("declara 44 horas, divisor 192 y jornal sobre 24, antigüedad sobre básico + adicionales y sin presentismo", () => {
+    // El 24 es el ítem 6.1.6 del CCT 40/89 (el jornal es el sueldo dividido 24
+    // "a todos los efectos"): con él se paga el feriado trabajado desde el
+    // 1/12/2026. Son 24 jornales de 8 horas: las mismas 192 del valor hora.
+    expect(convenio.reglas_calculo.jornada).toEqual({ horas_semanales_completas: 44, divisor_horas_mensuales: 192, divisor_dias_mensuales: 24 });
     expect(convenio.reglas_calculo.antiguedad).toEqual({ porcentaje_por_año: 0.01, aplica_sobre: "basico_mas_adicionales" });
     expect(convenio.reglas_calculo.presentismo).toBeUndefined();
   });

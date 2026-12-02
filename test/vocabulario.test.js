@@ -72,6 +72,7 @@ function rutasDe(reglas = {}) {
 
 const formularioValido = {
   id: "zz-prueba", nombre: "Prueba", cct: "1/1", activo: true, sector: "privado",
+  jornadaHoras: 44, jornadaDivisor: 192, jornadaDivisorDias: 24,
   antiguedadModo: "tramos",
   antiguedadTramos: [{ desdeAños: 1, porcentajePct: 1 }, { desdeAños: 5, porcentajePct: 4 }],
   presentismoPct: 8.333, presentismoBase: "basico",
@@ -211,7 +212,7 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
     { id: "cantidad_x", tipo: "number", label: "Cantidad X", default: 1 },
   ];
   const comunes = {
-    jornada: { horas_semanales_completas: 44, divisor_horas_mensuales: 192 },
+    jornada: { horas_semanales_completas: 44, divisor_horas_mensuales: 192, divisor_dias_mensuales: 24 },
     presentismo: { porcentaje: 0.08333, aplica_sobre: "basico" },
     retenciones_sindicales: {
       ret_pct: { label: "Ret pct", porcentaje: 0.01, base: "remunerativo_habitual", condicion: "solo_afiliado", depende_de: "pregunta_x", cuando: true, rubro: "otros" },

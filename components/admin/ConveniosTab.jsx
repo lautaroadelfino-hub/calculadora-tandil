@@ -15,7 +15,7 @@ import { ESCALAS_ANTIGUEDAD, tramosParaElFormulario } from "@/lib/escalasAntigue
 
 const VACIO = {
   id: "", nombre: "", cct: "", activo: true, sector: "privado",
-  jornadaHoras: "", jornadaDivisor: "",
+  jornadaHoras: "", jornadaDivisor: "", jornadaDivisorDias: "",
   nrGeneraAdicionales: true,
   antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
   porUnidad: [],
@@ -325,6 +325,23 @@ export default function ConveniosTab({ onConveniosChanged }) {
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Horas mensuales por las que se divide el sueldo para sacar la hora extra.
+            </p>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Divisor para el valor del día (feriados)
+            </label>
+            <input
+              value={form.jornadaDivisorDias}
+              onChange={(e) => set("jornadaDivisorDias", e.target.value)}
+              inputMode="decimal"
+              placeholder="Vacío = 25 (el de ley)"
+              className={inp}
+            />
+            <p className="text-[11px] text-slate-400 mt-1">
+              Por cuánto se divide lo fijo del mes para sacar el día de los feriados: el día de más del
+              trabajado y el plus del no trabajado.
+              La ley dice 25 (arts. 169 y 155 LCT); Camioneros, 24 (ítem 6.1.6).
             </p>
           </div>
         </div>
