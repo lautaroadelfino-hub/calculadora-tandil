@@ -16,7 +16,7 @@ import { ESCALAS_ANTIGUEDAD, tramosParaElFormulario } from "@/lib/escalasAntigue
 const VACIO = {
   id: "", nombre: "", cct: "", activo: true, sector: "privado",
   jornadaHoras: "", jornadaDivisor: "", jornadaDivisorDias: "",
-  nrGeneraAdicionales: true,
+  nrGeneraAdicionales: true, nrGeneraSac: false,
   antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
   porUnidad: [],
   presentismoPct: "", presentismoBase: "basico_mas_antiguedad",
@@ -278,6 +278,23 @@ export default function ConveniosTab({ onConveniosChanged }) {
                   criterio contable y cambia según el convenio: el artículo 11.3.3 del CCT
                   389/04, por ejemplo, dice que la base de la antigüedad son únicamente los
                   salarios básicos de la categoría.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer mt-3">
+              <input
+                type="checkbox"
+                checked={form.nrGeneraSac === true}
+                onChange={(e) => set("nrGeneraSac", e.target.checked)}
+                className="h-4 w-4 accent-purple-600 mt-0.5"
+              />
+              <span>
+                Las sumas no remunerativas generan aguinaldo (SAC)
+                <span className="block text-[11px] text-slate-400 font-normal">
+                  Si lo tildás, cuando la persona incluye el SAC el recibo suma un renglón
+                  aparte, «SAC No Remunerativo»: la mitad de las sumas no remunerativas del mes,
+                  con su antigüedad, su presentismo y sus adicionales. Los acuerdos de Comercio
+                  las cuentan para el aguinaldo.
                 </span>
               </span>
             </label>
