@@ -18,8 +18,33 @@
 // lo del empleador, ámbar para los avisos y rosa para los errores. El recibo
 // oficial (ReciboOficial.jsx) no se toca. Se fue el emoji de "Tu recibo va a
 // aparecer acá", y un campo con error ahora se ve rosa también sin el foco.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (1/12/2026): RECALCULA SOLA. Desde el 13/9/2026, al
+// cambiar un dato con un recibo en pantalla salía "Cambiaste datos. Este
+// recibo es de los datos anteriores." y había que apretar "Recalcular". El
+// dueño preguntó si antes no recalculaba sola (no) y dijo que sería lo ideal.
+// Ahora, con un recibo ya calculado, cambiar un dato lo vuelve a calcular
+// solo, después de una pausa corta (más larga al escribir, para no calcular a
+// cada tecla). Lo que se cuidó, que es donde se podía romper:
+// - El PRIMER recibo sigue saliendo con "Calcular liquidación": hasta ahí la
+//   persona está cargando sus datos y no hay nada que actualizar.
+// - Al recalcular sola no se mueve el foco ni la página: el foco al título del
+//   recibo y el salto al recibo en el celular son sólo de cuando la persona
+//   aprieta el botón. Si no, le sacaba el campo de las manos a quien escribe.
+// - Si lo cargado no sirve (un campo vacío, letras), no recalcula ni marca el
+//   campo a medio escribir: queda el aviso de antes, con "Recalcular", que es
+//   el que dice qué campo es. Lo mismo si no se pudo leer la escala del mes.
+// - Mientras llega el recibo nuevo, el de antes se atenúa (si tarda más de un
+//   instante) y no sale el aviso ámbar: aparecía y se iba con cada cambio.
+// - Si llegan dos cálculos cruzados, vale el último pedido (`turno`).
+// - Al cambiar de mes espera a que llegue la tabla de contribuciones de ese
+//   mes (`tablaDe`): si no, el recibo salía con la del mes anterior.
+// - La tira de la calificación ya no se rearma en cada recálculo, sólo cuando
+//   la persona calificó el recibo anterior (`tira`): rearmarla siempre la
+//   hacía parpadear en la esquina con cada cambio. Cada recibo se sigue
+//   pudiendo calificar, y lo calificado no se pega al recibo que sigue.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
@@ -27,8 +52,17 @@ import { regimenPredeterminado } from "@/lib/contribucionesForm";
 import { normalizarEntradas, etiquetaDeCampo } from "@/lib/validacionEntradas";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
-import CalificarExperiencia from "@/components/calculadora/CalificarExperiencia";
+import CalificarExperiencia, { HASH_DE_MEDIDAS } from "@/components/calculadora/CalificarExperiencia";
 import { paramsDesdeEntradas, conMarcaDeLink, llegoPorLinkCompartido } from "@/lib/permalink";
+
+/**
+ * Cuánto se espera, sin que cambie nada, antes de recalcular sola (ms). Al
+ * escribir, lo que tarda una persona entre una tecla y la siguiente: con
+ * menos se calculaba a cada tecla ("1", "12", "125"). Al elegir de una lista o
+ * marcar una casilla no hay nada que esperar: es sólo para juntar dos cambios
+ * que llegan pegados (el mes y el régimen que trae su tabla).
+ */
+export const PAUSAS = { alEscribir: 600, alElegir: 120 };
 
 const money = (n) =>
   "$" + Number(n || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -70,8 +104,9 @@ const ACCION =
  * @param pie  el texto de abajo (qué calcula y preguntas frecuentes), también
  *   del servidor: así está en el HTML que lee Google aunque esto sea un
  *   componente de cliente.
+ * @param pausas  para los tests: cuánto espera antes de recalcular sola (PAUSAS).
  */
-export default function CalculadoraConvenio({ convenioId, inicial, encabezado = null, pie = null }) {
+export default function CalculadoraConvenio({ convenioId, inicial, encabezado = null, pie = null, pausas = PAUSAS }) {
 
   // Estados de datos
   const [convenio] = useState(inicial.convenio);
@@ -119,8 +154,23 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // cortados y la calificación cayendo encima de ellos (26/11/2026).
   const tituloReciboRef = useRef(null);
   const reciboRef = useRef(null);
+  // Recalcular sola (1/12/2026; el porqué de cada uno está arriba de todo).
+  // - calculoAutomatico: el recibo que acaba de llegar lo pidió la calculadora
+  //   y no la persona: no se mueve el foco ni la página.
+  // - recalculoFallido: quiso recalcular sola y no pudo (un dato no sirve, o no
+  //   se leyó la escala): se avisa, y queda "Recalcular". Cualquier cambio lo apaga.
+  // - ultimoCambio: "texto" o "eleccion", para saber cuánto esperar.
+  // - turno: sube con cada cálculo pedido; sólo el último pone su recibo.
+  // - tablaDe: el mes del que ya llegó la tabla de contribuciones.
+  const calculoAutomatico = useRef(false);
+  const [recalculoFallido, setRecalculoFallido] = useState(false);
+  const ultimoCambio = useRef("eleccion");
+  const turno = useRef(0);
+  const [tablaDe, setTablaDe] = useState(inicial.periodoInicial);
   useEffect(() => {
     if (!resultadoLiquidacion) return;
+    // Recalculó sola: el foco y la página quedan donde la persona los tiene.
+    if (calculoAutomatico.current) return;
     // La misma consulta que `lg:` de Tailwind, en rem: en px no coincidía con la grilla si la fuente del navegador no es la de fábrica.
     const unaColumna = typeof window !== "undefined" && Boolean(window.matchMedia?.("not all and (min-width: 64rem)")?.matches);
     if (unaColumna) reciboRef.current?.scrollIntoView?.({ block: "start" });
@@ -155,6 +205,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // lenta, o sin red), la tira del recibo nuevo no se enteraba y volvía a
   // subir como la primera vez (revisión del 27/11/2026).
   const [calificoEnLaVisita, setCalificoEnLaVisita] = useState(false);
+  // La tira se rearma (otra `key`) sólo si la persona calificó el recibo que
+  // estaba en pantalla: así lo que contestó no se pega al recibo nuevo, y el
+  // nuevo se puede calificar. Si no la tocó, es la misma tira con el contexto
+  // del recibo nuevo: desde que recalcula sola, rearmarla en cada cálculo la
+  // hacía parpadear. En el modo de medidas (#medidas) se rearma siempre, como
+  // antes: ahí se prueba la tira que invita, una y otra vez.
+  const [tira, setTira] = useState(0);
+  const calificadoEste = useRef(false);
 
   // Lo que ya vino en el HTML (la escala y las tablas del período inicial) y lo
   // que se fue trayendo después: nada se pide dos veces.
@@ -208,11 +266,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
           const sigueExistiendo = elegido && tabla.datos?.regimenes?.[elegido];
           return { ...prev, regimen_contribuciones: sigueExistiendo ? elegido : predeterminado || "" };
         });
+        setTablaDe(periodoSeleccionado);
       } catch (err) {
         console.warn("No se pudo cargar la tabla de contribuciones:", err);
         if (vigente) {
           setTablaContribuciones(null);
           setPeriodoContribuciones(null);
+          // Se buscó y no hay: el recibo sale sin la sección del empleador, pero sale.
+          setTablaDe(periodoSeleccionado);
         }
       }
     })();
@@ -252,6 +313,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     // valor inválido se explica en vez de dejar el botón mudo. Un número
     // borrado queda vacío: para la ART, vacío significa "no la sé".
     setValoresUsuario((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    // Para recalcular sola: al escribir se espera más que al elegir, y un
+    // cambio nuevo le da otra oportunidad al recibo que no se pudo recalcular.
+    ultimoCambio.current = type === "checkbox" || e.target.tagName === "SELECT" ? "eleccion" : "texto";
+    setRecalculoFallido(false);
     setErrores((prev) => {
       if (!prev[name]) return prev;
       const sinEste = { ...prev };
@@ -278,8 +343,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     } else campo.focus();
   };
 
-  const simularLiquidacion = async (e) => {
-    e.preventDefault();
+  /**
+   * Arma el recibo con lo que dice el formulario. `automatico`: lo pidió la
+   * calculadora sola, porque cambió un dato con un recibo en pantalla (más
+   * abajo). Ahí no marca los campos ni mueve el foco: si algo no sirve, deja
+   * el aviso de "Cambiaste datos" con su botón, y es el botón el que dice qué
+   * campo es.
+   */
+  const calcular = async ({ automatico = false } = {}) => {
+    // Sólo el último cálculo pedido pone su recibo: si mientras éste espera la
+    // escala la persona cambia otro dato, el recibo viejo no pisa al nuevo.
+    const miTurno = ++turno.current;
+    const yaNoEsElUltimo = () => miTurno !== turno.current;
     setErrorCalculo(null);
     // ¿Este recibo lo arma solo un link compartido? Se mira antes de que la
     // URL se reescriba con la simulación (más abajo), que le saca la marca.
@@ -287,8 +362,13 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     reciboAutomatico.current = false;
 
     // Primero se revisa lo cargado. Si algo no sirve, se dice cuál campo y por
-    // qué, y el foco va al primero: nunca más un botón que no hace nada.
+    // qué, y el foco va al primero: nunca más un botón que no hace nada. Al
+    // recalcular sola no: la persona puede estar a mitad de escribirlo.
     const revision = normalizarEntradas(convenio, valoresUsuario, periodoSeleccionado);
+    if (revision.hayErrores && automatico) {
+      setRecalculoFallido(true);
+      return;
+    }
     setErrores(revision.errores);
     if (revision.hayErrores) {
       enfocarCampo(Object.keys(revision.errores)[0]);
@@ -298,9 +378,11 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     try {
       // Buscamos los montos en pesos específicos del mes que eligió el usuario
       const escala = await escalaDelPeriodo(periodoSeleccionado);
+      if (yaNoEsElUltimo()) return;
 
       if (!escala) {
         setErrorCalculo(`No están cargados los importes de ${nombreDePeriodo(periodoSeleccionado)} para este convenio. Elegí otro período.`);
+        if (automatico) setRecalculoFallido(true);
         return;
       }
 
@@ -308,13 +390,15 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
       // anterior. Si no hay ninguno cargado, el motor no calcula el impuesto.
       // Los administra el dueño desde /admin.
       let paramsGanancias = null;
+      let tablaDeGanancias = null;
       try {
-        const tabla = await traerTablaDelPeriodo("parametros_ganancias", periodoSeleccionado);
-        paramsGanancias = tabla.datos;
-        setPeriodoGanancias(tabla.periodo);
+        tablaDeGanancias = await traerTablaDelPeriodo("parametros_ganancias", periodoSeleccionado);
+        paramsGanancias = tablaDeGanancias.datos;
       } catch (err) {
         console.warn("No se pudieron cargar parámetros de Ganancias:", err);
       }
+      if (yaNoEsElUltimo()) return;
+      if (tablaDeGanancias) setPeriodoGanancias(tablaDeGanancias.periodo);
 
       // Enviamos las reglas, los montos y lo que cargó el usuario a nuestro Motor ciego
       const reciboArmado = procesarRecibo(convenio, escala, revision.valores, paramsGanancias, {
@@ -323,11 +407,19 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
         tablaContribuciones: tablaContribuciones === undefined ? null : tablaContribuciones,
         periodoContribuciones,
       });
+      calculoAutomatico.current = automatico;
+      // ¿Calificó el recibo que estaba? Entonces el nuevo lleva su propia tira.
+      const enMedidas = typeof window !== "undefined" && window.location.hash === HASH_DE_MEDIDAS;
+      if (calificadoEste.current || enMedidas) {
+        calificadoEste.current = false;
+        setTira((n) => n + 1);
+      }
       setCalculosEnLaVisita((n) => n + 1);
       setOrigenDelRecibo(deUnLink ? "link" : "manual");
       setResultadoLiquidacion(reciboArmado);
       setEntradasUsadas({ ...valoresUsuario });
       setPeriodoUsado(periodoSeleccionado);
+      setRecalculoFallido(false);
       // La URL guarda la simulación: un F5 la vuelve a calcular, y se puede
       // compartir. Lo que venga después del # se conserva (#medidas, de la
       // calificación): con sólo "?…" se perdía.
@@ -336,8 +428,16 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
       }
 
     } catch (error) {
+      if (yaNoEsElUltimo()) return;
       setErrorCalculo(error.message);
+      if (automatico) setRecalculoFallido(true);
     }
+  };
+
+  /** "Calcular liquidación" y "Recalcular": lo pide la persona. */
+  const simularLiquidacion = (e) => {
+    e.preventDefault();
+    return calcular();
   };
 
   // Los campos, con la piel del rediseño (Fase 4, 30/11/2026): 48 px de alto,
@@ -364,6 +464,19 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
       Object.keys({ ...(entradasUsadas || {}), ...valoresUsuario }).some(
         (k) => String(entradasUsadas?.[k] ?? "") !== String(valoresUsuario[k] ?? "")
       ));
+  // RECALCULA SOLA: hay un recibo, cambió algo y lo que hace falta ya llegó
+  // (la tabla de contribuciones del mes elegido). Se espera una pausa sin
+  // cambios y se calcula con lo que diga el formulario en ese momento. Cada
+  // cambio vuelve a empezar la espera. Si el intento no pudo (recalculoFallido),
+  // no insiste: espera otro cambio o el botón.
+  const recalcularSola = useEffectEvent(() => calcular({ automatico: true }));
+  useEffect(() => {
+    if (!resultadoLiquidacion || !desactualizado || recalculoFallido || tablaDe !== periodoSeleccionado) return undefined;
+    const reloj = setTimeout(() => recalcularSola(), ultimoCambio.current === "texto" ? pausas.alEscribir : pausas.alElegir);
+    return () => clearTimeout(reloj);
+  }, [resultadoLiquidacion, desactualizado, recalculoFallido, tablaDe, periodoSeleccionado, valoresUsuario, pausas]);
+  // El aviso "Cambiaste datos" queda para cuando no pudo recalcular sola.
+  const avisoDeCambios = desactualizado && recalculoFallido;
   const hayErrores = Object.keys(errores).length > 0;
   // ¿Las tablas de Ganancias son de otro SEMESTRE? Se cargan por semestre
   // (2026-07 vale de julio a diciembre): que sean de otro mes no dice nada.
@@ -446,7 +559,12 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
               <select
                 id="periodo"
                 value={periodoSeleccionado}
-                onChange={(e) => { setPeriodoSeleccionado(e.target.value); setErrores((prev) => { const { periodo, ...resto } = prev; return resto; }); }}
+                onChange={(e) => {
+                  setPeriodoSeleccionado(e.target.value);
+                  ultimoCambio.current = "eleccion";
+                  setRecalculoFallido(false);
+                  setErrores((prev) => { const { periodo, ...resto } = prev; return resto; });
+                }}
                 className={claseCampo("periodo", "w-full font-semibold")}
               >
                 {periodosDisponibles.map(per => (
@@ -688,8 +806,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
               {/* Si se tocó el formulario después de calcular, el recibo de abajo
                   es de los datos anteriores. Antes quedaba igual, sin ninguna
                   marca, y se leía como si correspondiera a lo que decían los
-                  campos: el error más fácil de cometer en toda la pantalla. */}
-              {desactualizado && (
+                  campos: el error más fácil de cometer en toda la pantalla.
+                  Desde el 1/12/2026 recalcula sola, y este aviso sale sólo
+                  si no pudo (un dato no sirve, o no se leyó la escala). */}
+              {avisoDeCambios && (
                 <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-5 py-3 text-[15px] text-amber-900">
                   <span><b>Cambiaste datos.</b> Este recibo es de los datos anteriores.</span>
                   {/* El aviso es ámbar; la acción, del color principal como todas. En
@@ -706,7 +826,14 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
               {/* Al imprimir queda sólo el recibo oficial y la leyenda de simulación:
                   lo demás es de pantalla, y con todo junto salían tres hojas. */}
-              <div className={`p-5 space-y-5 print:p-0 print:space-y-1 ${desactualizado ? "opacity-50" : ""}`}>
+              {/* Atenuado mientras no sea el recibo de lo que dice el formulario.
+                  El atenuado tarda 300 ms en empezar: un recálculo que llega
+                  antes (elegir de una lista) no parpadea. `aria-busy` le dice
+                  al lector de pantalla que se está actualizando. */}
+              <div
+                aria-busy={desactualizado && !avisoDeCambios ? "true" : undefined}
+                className={`p-5 space-y-5 transition-opacity motion-reduce:transition-none print:p-0 print:space-y-1 ${desactualizado ? "opacity-50 delay-300 duration-200" : "duration-150"}`}
+              >
 
                 {/* 0. Resumen: los dos números que cada uno vino a buscar, arriba de
                     todo. El empleado tardaba tres pantallas en llegar al neto y el
@@ -891,19 +1018,24 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                 afuera de lo que se apaga con "Cambiaste datos" y, con Tab, se
                 llega después de "Reportar error / sugerencia", en el orden en
                 que se ve. Sin insistir: ver lib/calificaciones.js (por qué no
-                es un cartel, qué se guarda y para qué). Una tira por recibo
-                (`key`): si recalcula, lo que conteste ya no se pega al recibo
-                anterior, y el recibo nuevo también se puede calificar. Si ya
+                es un cartel, qué se guarda y para qué). Cada recibo se puede
+                calificar: si calificó el que estaba, el que sigue lleva una
+                tira nueva (`key`), y lo que contestó no se le pega. Si no la
+                tocó, es la misma tira, con el contexto del recibo nuevo. Si ya
                 calificó (en esta visita o antes), la tira nueva no lo invita:
-                lo espera quieta acá abajo. */}
+                lo espera quieta acá abajo. Se esconde sólo con el aviso de
+                "Cambiaste datos" a la vista, no mientras recalcula sola. */}
             <CalificarExperiencia
-              key={calculosEnLaVisita}
+              key={tira}
               contexto={contextoDeCalificacion}
-              desactualizado={desactualizado}
+              desactualizado={avisoDeCambios}
               visita={visitaDeCalificacion}
               alCambiarVisita={setVisitaDeCalificacion}
               calificoEnLaVisita={calificoEnLaVisita}
-              alCalificar={() => setCalificoEnLaVisita(true)}
+              alCalificar={() => {
+                calificadoEste.current = true;
+                setCalificoEnLaVisita(true);
+              }}
             />
             </div>
           ) : (
