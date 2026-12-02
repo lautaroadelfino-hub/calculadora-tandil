@@ -101,9 +101,11 @@ function Tabla({ filas, titulo, vacio }) {
             <tr key={i} className={tono}>
               <td className={`${CELDA} [overflow-wrap:anywhere]`} title={f.explicacion || undefined}>
                 {linea.concepto}
+                {/* "no rem." no se parte en dos renglones: con un concepto largo
+                    ("Feriado trabajado No Remunerativo") quedaba "NO" arriba y "REM." abajo. */}
                 {linea.tipo === "no_remunerativo" && (
                   <span className="ml-1 text-[9px] uppercase tracking-wide text-sky-600">
-                    no rem.{linea.sinIncidencia ? " · sin incidencia" : ""}
+                    <span className="whitespace-nowrap">no rem.</span>{linea.sinIncidencia ? " · sin incidencia" : ""}
                   </span>
                 )}
                 {/* En el celular la columna Base no entra: va acá abajo, para

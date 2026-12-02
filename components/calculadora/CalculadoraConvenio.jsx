@@ -512,6 +512,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   <div className="flex flex-col items-end">{campoNumero("dias_vacaciones", "w-24 text-center")}{mensajeError("dias_vacaciones")}</div>
                 </div>
 
+                {/* Los feriados nacionales que trabajó en el mes (1/12/2026): un día
+                    más por cada uno. Van los días, no las horas: quien cargaba las
+                    8 horas del feriado en "Horas Extras al 100%" cobraba dos días.
+                    Si carga las dos cosas, el recibo le avisa qué va en cada una. */}
+                <div className="flex items-start justify-between gap-3">
+                  <label htmlFor="feriados_trabajados" className={ETIQUETA}>
+                    Feriados trabajados
+                    <span className={`block ${ACLARACION}`}>En días, no en horas.</span>
+                  </label>
+                  <div className="flex flex-col items-end">{campoNumero("feriados_trabajados", "w-24 text-center")}{mensajeError("feriados_trabajados")}</div>
+                </div>
+
               </div>
 
               {/* LO QUE PAGA EL EMPLEADOR (art. 140 inc. j) LCT) */}
@@ -823,6 +835,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                               parte habitual de la antigüedad. La base es valor hora × horas. */}
                           Valor hora: lo fijo del mes, {money(metodo.valorHora * metodo.horasMensualesDelPuesto)} / {num(metodo.horasMensualesDelPuesto)} hs = {money(metodo.valorHora)}.
                           Los conceptos variables (kilómetros{metodo.antiguedadSobreVariables > 0 ? " y su antigüedad" : ""}, SAC, vacaciones) no entran en el valor hora.
+                        </li>
+                      )}
+                      {metodo.valorDiaFeriado != null && (
+                        <li>
+                          {/* El criterio pide decir qué divisor se usó: el del convenio o el de ley.
+                              De la solidaria no se dice nada acá: en Comercio alcanza al feriado
+                              (va sobre todo lo remunerativo) y en los otros no; lo dice la base de su renglón. */}
+                          Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido {num(metodo.divisorDiasMensuales)}
+                          {metodo.divisorDiasLoDeclaraElConvenio ? " (lo declara el convenio)" : " (el de ley, arts. 169 y 155 LCT)"}: {money(metodo.valorDiaFeriado)}.
+                          Paga aportes, pero no cuenta para el SAC ni para el plus vacacional.
+                          {lineas.some((l) => l.tipo === "no_remunerativo" && l.detalle?.tipo === "feriado") &&
+                            " Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."}
                         </li>
                       )}
                       {metodo.noRemunerativoConIncidencia > 0 && (

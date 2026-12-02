@@ -69,6 +69,28 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
     expect(celdasDeLinea(linea(rComercio, "Plus vacacional"))).toMatchObject({ unidad: "7 días" });
   });
 
+  it("el feriado trabajado muestra los días, el valor del día y de dónde sale, en sus dos renglones", () => {
+    // Vendedor B de julio a jornada completa, 5 años: lo fijo del mes es
+    // 1.177.947 × 1,05 × 1,08333; la suma no remunerativa, 120.000 × 1,05 × 1,08333.
+    const r = procesarRecibo(comercio, escalaJulio, { ...entradasComercio, carga_horaria: 48, feriados_trabajados: 2 }, null, opciones);
+    expect(celdasDeLinea(linea(r, "Feriado trabajado (2 días)")))
+      .toEqual({ unidad: "2 días", base: "$ 53.596,42", baseNota: "valor del día: $ 1.339.910,59 / 25" });
+    expect(celdasDeLinea(linea(r, "Feriado trabajado No Remunerativo (2 días)")))
+      .toEqual({ unidad: "2 días", base: "$ 5.459,98", baseNota: "valor del día: $ 136.499,58 / 25" });
+    // En la tabla del trabajador van con los haberes, cada uno con su explicación.
+    const filas = filasTrabajador(r.detalle);
+    const separador = filas.findIndex((f) => f.clase === "separador");
+    const deFeriado = filas.filter((f) => f.linea && /^Feriado trabajado/.test(f.linea.concepto));
+    expect(deFeriado).toHaveLength(2);
+    for (const f of deFeriado) {
+      expect(filas.indexOf(f)).toBeLessThan(separador);
+      expect(f.explicacion).toMatch(/^2 días × \$[\d.,]+ · valor del día: \$[\d.,]+ \/ 25 \(/);
+    }
+    // Camioneros: sobre 24, lo que dice su convenio.
+    const c = procesarRecibo(camioneros, escalasCamioneros["2026-08"], { ...porDefectoCamioneros, antiguedad_años: 5, feriados_trabajados: 1 }, null, { ...opciones, periodo: "2026-08" });
+    expect(celdasDeLinea(linea(c, "Feriado trabajado (1 día)"))).toMatchObject({ unidad: "1 día", baseNota: expect.stringMatching(/ \/ 24$/) });
+  });
+
   it("lo que se paga por unidad dice cantidad y valor unitario", () => {
     const comida = rCamioneros.detalle.find((l) => l.detalle && l.detalle.tipo === "por_unidad");
     expect(comida).toBeDefined();

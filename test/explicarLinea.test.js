@@ -29,4 +29,13 @@ describe("explicarLinea", () => {
     expect(explicarLinea({ detalle: { tipo: "suma_fija", baseLabel: "sólo afiliados" } })).toBe("Suma fija (sólo afiliados)");
     expect(explicarLinea({ detalle: { tipo: "ganancias", alicuota: 0.27, base: 250000 } })).toBe("Escala del 27% sobre una base imponible de $250.000,00");
   });
+
+  it("feriado trabajado: los días, el valor del día y de dónde sale (la base y el divisor)", () => {
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 1, valorDia: 55798.71, base: 1394967.7, divisor: 25, baseLabel: "lo fijo del mes" } }))
+      .toBe("1 día × $55.798,71 · valor del día: $1.394.967,70 / 25 (lo fijo del mes)");
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 2, valorDia: 50106.61, base: 1202558.64, divisor: 24 } }))
+      .toBe("2 días × $50.106,61 · valor del día: $1.202.558,64 / 24");
+    expect(explicarLinea({ detalle: { tipo: "feriado", cantidad: 0.5, valorDia: 100, base: 2500, divisor: 25 } }))
+      .toBe("0,5 días × $100,00 · valor del día: $2.500,00 / 25");
+  });
 });
