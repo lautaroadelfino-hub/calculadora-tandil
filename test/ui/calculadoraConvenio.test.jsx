@@ -70,6 +70,23 @@ beforeEach(() => {
 const importeDeFranja = (titulo) =>
   screen.getByText(titulo, { selector: "span.flex-1" }).parentElement.textContent.replace(titulo, "").trim();const botonCalcular = () => screen.getByRole("button", { name: "Calcular liquidación" });
 
+/**
+ * El recibo en pantalla ya es el de lo que dice el formulario: dejó de estar
+ * atenuado. Es la señal de que terminó un recálculo, lo haya pedido la persona
+ * o haya salido solo. (Antes la señal era que se fuera "Cambiaste datos"; desde
+ * que recalcula sola, el 1/12/2026, ese aviso sale sólo cuando no pudo.)
+ */
+const reciboAlDia = () =>
+  vi.waitFor(
+    () => {
+      expect(document.querySelector("[data-recibo]")).toBeTruthy();
+      expect(document.querySelector("[data-recibo] .opacity-50")).toBeNull();
+    },
+    { timeout: 4000 }
+  );
+/** Para los tests que no miran la pausa: que recalcule enseguida. */
+const SIN_PAUSA = { alEscribir: 20, alElegir: 10 };
+
 /** El neto que el motor da para estas entradas en este mes, calculado acá para no clavar números a mano. */
 function netoEsperado(entradas, periodo) {
   return procesarRecibo(comercio, escalas[periodo], entradas, null, {
@@ -180,10 +197,11 @@ describe("la calculadora de Comercio", () => {
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
-    expect(screen.getByText("Cambiaste datos.")).toBeTruthy();
+    // Hasta que llegue el recibo nuevo, el que está es de los datos de antes: atenuado.
+    expect(document.querySelector("[data-recibo] .opacity-50")).toBeTruthy();
     fireEvent.click(botonCalcular());
-    // El segundo recibo está listo cuando se va el aviso de datos cambiados.
-    await vi.waitFor(() => expect(screen.queryByText("Cambiaste datos.")).toBeNull());
+    // El segundo recibo está listo cuando deja de estar atenuado.
+    await reciboAlDia();
 
     // Un toque con el dedo: guarda y pasa sola a la pregunta siguiente.
     const cinco = await screen.findByLabelText(/^5 de 5 estrellas/);
@@ -208,14 +226,15 @@ describe("la calculadora de Comercio", () => {
     expect(Object.keys(campos).some((k) => /neto|bruto|antig|basico|importe/i.test(k))).toBe(false);
     expect(JSON.stringify(campos)).not.toContain("1251841");
 
-    // Recalcula después de calificar: cada recibo lleva su tira y se puede
-    // calificar. Como ya calificó, la nueva no lo invita (lo espera quieta al
-    // pie del recibo), y lo que toque no se pega al recibo anterior: es otra
-    // calificación, marcada como de alguien que ya había calificado.
+    // Cambia un dato después de calificar y el recibo se recalcula solo, sin
+    // tocar ningún botón: cada recibo lleva su tira y se puede calificar. Como
+    // ya calificó, la nueva no lo invita (lo espera quieta al pie del recibo),
+    // y lo que toque no se pega al recibo anterior: es otra calificación,
+    // marcada como de alguien que ya había calificado.
     await screen.findByText("¡Gracias! ¿Para qué la usaste?");
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "6" } });
-    fireEvent.click(botonCalcular());
-    await vi.waitFor(() => expect(screen.queryByText("Cambiaste datos.")).toBeNull());
+    await reciboAlDia();
+    expect(screen.queryByText("¡Gracias! ¿Para qué la usaste?")).toBeNull();
     const tira = () => document.querySelector("[data-calificacion]");
     await vi.waitFor(() => expect(tira()?.hasAttribute("data-quieta")).toBe(true));
     expect(tira().dataset.calificacion).toBe("posada");
@@ -247,7 +266,7 @@ describe("la calculadora de Comercio", () => {
 
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "9" } });
     fireEvent.click(botonCalcular());
-    await vi.waitFor(() => expect(screen.queryByText("Cambiaste datos.")).toBeNull());
+    await reciboAlDia();
     // El navegador no anotó nada, pero la calculadora sabe que tocó una
     // estrella: la tira nueva no sube como la primera vez, espera quieta.
     await vi.waitFor(() => expect(document.querySelector("[data-calificacion]")?.hasAttribute("data-quieta")).toBe(true));
@@ -309,8 +328,11 @@ describe("la calculadora de Comercio", () => {
     // (La tarjeta del recibo es la de radio `rounded-tarjeta` desde la piel nueva, 30/11/2026.)
     expect(columna.querySelector("[data-resumen]").closest(".rounded-tarjeta").contains(radios)).toBe(false);
 
-    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "7" } });
-    expect(screen.getByText("Cambiaste datos.")).toBeTruthy();
+    // Un dato que no sirve: no puede recalcular sola, sale el aviso y el recibo
+    // queda atenuado. La calificación no se atenúa con él.
+    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "siete" } });
+    expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
+    expect(columna.querySelector("[data-resumen]").closest(".opacity-50")).toBeTruthy();
     expect(region.closest(".opacity-50")).toBeNull();
   });
 
@@ -358,7 +380,7 @@ describe("la calculadora de Comercio", () => {
 
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "3" } });
     fireEvent.click(botonCalcular());
-    await vi.waitFor(() => expect(screen.queryByText("Cambiaste datos.")).toBeNull());
+    await reciboAlDia();
     await vi.waitFor(() => expect(estado()).toBe("flotando"));
     expect(screen.getByRole("radiogroup", { name: "¿Te sirvió este cálculo?" })).toBeTruthy();
     expect(enviarCalificacion).not.toHaveBeenCalled();
@@ -416,6 +438,240 @@ describe("la calculadora de Comercio", () => {
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     expect(container.textContent).not.toMatch(/undefined|NaN/);
+  });
+});
+
+// El dueño (1/12/2026): "¿antes cuando se cambiaba un dato la calculadora se
+// recalculaba sola o no? ahora hay que darle a un botón". No, nunca: desde el
+// 13/9 avisaba y pedía "Recalcular". Dijo que recalcular sola "sería lo ideal".
+describe("la calculadora recalcula sola cuando cambia un dato", () => {
+  /** La calculadora con un recibo ya calculado (el primero lo pide la persona). */
+  async function conRecibo(pausas = SIN_PAUSA) {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    const vista = render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={pausas} />);
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    return { inicial, ...vista };
+  }
+  const neto = () => importeDeFranja("Sueldo neto $");
+  const antiguedad = () => screen.getByLabelText("Años de Antigüedad");
+
+  it("con un recibo en pantalla, cambiar un dato lo vuelve a calcular sin tocar ningún botón, y sin el aviso de 'Cambiaste datos'", async () => {
+    const { inicial } = await conRecibo();
+    const antes = neto();
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    expect(screen.queryByText("Cambiaste datos.")).toBeNull();
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, antiguedad_años: 8 }, ultimoPeriodo)));
+    expect(neto()).not.toBe(antes);
+    expect(screen.queryByText("Cambiaste datos.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Recalcular" })).toBeNull();
+    // La dirección guarda la simulación que se ve, como cuando calcula la persona.
+    expect(new URLSearchParams(window.location.search).get("antiguedad_años")).toBe("8");
+  });
+
+  it("antes del primer recibo no calcula nada sola: la persona todavía está cargando sus datos", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={SIN_PAUSA} />);
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+    await new Promise((listo) => setTimeout(listo, 250));
+    expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
+    expect(screen.getByText("Tu recibo va a aparecer acá")).toBeTruthy();
+  });
+
+  it("no le saca el foco al campo que se está escribiendo ni mueve la página, ni siquiera en el celular", async () => {
+    const llamadas = [];
+    Element.prototype.scrollIntoView = function () {
+      llamadas.push(this);
+    };
+    // Una sola columna, como en el celular: ahí "Calcular liquidación" sí baja hasta el recibo.
+    window.matchMedia = vi.fn((q) => ({ matches: q === "not all and (min-width: 64rem)", media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      await conRecibo();
+      expect(llamadas).toHaveLength(1);
+      const campo = antiguedad();
+      campo.focus();
+      fireEvent.change(campo, { target: { value: "8" } });
+      await reciboAlDia();
+      expect(document.activeElement).toBe(campo);
+      expect(llamadas).toHaveLength(1);
+      // Con el botón sigue igual que siempre: baja al recibo y le da el foco al título.
+      fireEvent.click(botonCalcular());
+      await vi.waitFor(() => expect(llamadas).toHaveLength(2));
+      expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Simulación de recibo" }));
+    } finally {
+      delete Element.prototype.scrollIntoView;
+      delete window.matchMedia;
+    }
+  });
+
+  it("al escribir espera a que la persona pare: varias teclas seguidas son un solo recálculo, con lo último", async () => {
+    const { inicial } = await conRecibo({ alEscribir: 300, alElegir: 10 });
+    const antes = neto();
+    for (const valor of ["1", "12", "125", "12"]) fireEvent.change(antiguedad(), { target: { value: valor } });
+    // Todavía no pasó la pausa: sigue el recibo de antes.
+    await new Promise((listo) => setTimeout(listo, 100));
+    expect(neto()).toBe(antes);
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, antiguedad_años: 12 }, ultimoPeriodo)));
+    // Dos cuentas en la visita: la que pidió la persona y una sola de las que salieron solas.
+    const cinco = await screen.findByLabelText(/^5 de 5 estrellas/);
+    fireEvent.pointerDown(cinco, { pointerType: "touch" });
+    fireEvent.click(cinco);
+    await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(enviarCalificacion.mock.calls[0][0].writes[0].update.fields.calculos).toEqual({ integerValue: "2" });
+  });
+
+  it("si el dato no sirve no recalcula ni marca el campo: avisa que el recibo es el de antes, y 'Recalcular' dice qué campo es", async () => {
+    await conRecibo();
+    const antes = neto();
+    const horas = screen.getByLabelText("Horas Semanales (Jornada)");
+    fireEvent.change(horas, { target: { value: "-5" } });
+    expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
+    expect(neto()).toBe(antes);
+    // A mitad de escribir no se marca nada: todavía no apretó ningún botón.
+    expect(horas.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.queryByText("No puede ser negativo.")).toBeNull();
+    // El recibo viejo no dice que se está actualizando: no va a llegar otro solo.
+    expect(document.querySelector('[data-recibo] [aria-busy="true"]')).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Recalcular" }));
+    expect(await screen.findByText("No puede ser negativo.")).toBeTruthy();
+    expect(horas.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(horas);
+
+    // Corregido el dato, vuelve a recalcular sola y el aviso se va.
+    fireEvent.change(horas, { target: { value: "36" } });
+    await reciboAlDia();
+    expect(screen.queryByText("Cambiaste datos.")).toBeNull();
+    expect(screen.queryByText("No puede ser negativo.")).toBeNull();
+    expect(neto()).not.toBe(antes);
+  });
+
+  it("cambiar el mes va a buscar la escala de ese mes y recalcula sola con ella", async () => {
+    const { inicial } = await conRecibo();
+    leerDocumento.mockClear();
+    fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-07" } });
+    await vi.waitFor(() => expect(neto()).toBe(money(netoEsperado(inicial.valores, "2026-07"))), { timeout: 4000 });
+    expect(leerDocumento).toHaveBeenCalledWith(`convenios/${ID}/escalas/2026-07`);
+    // El recibo dice el mes con el que se calculó.
+    expect(screen.getByRole("heading", { name: "Simulación de recibo" }).nextElementSibling.textContent).toContain("Julio 2026");
+    expect(new URLSearchParams(window.location.search).get("periodo")).toBe("2026-07");
+  });
+
+  it("si no se puede leer la escala del mes nuevo, lo dice y deja el recibo de antes con su aviso", async () => {
+    await conRecibo();
+    const antes = neto();
+    leerDocumento.mockRejectedValueOnce(new Error("No se pudo leer la base de datos (HTTP 503). Probá de nuevo en unos segundos."));
+    fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-05" } });
+    expect(await screen.findByText(/No se pudo leer la base de datos/)).toBeTruthy();
+    expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
+    expect(neto()).toBe(antes);
+  });
+
+  it("mientras llega el recibo nuevo, el de antes se atenúa y le avisa al lector de pantalla que se está actualizando", async () => {
+    await conRecibo({ alEscribir: 300, alElegir: 10 });
+    const cuerpo = () => document.querySelector("[data-recibo] [data-resumen]").parentElement;
+    expect(cuerpo().getAttribute("aria-busy")).toBeNull();
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    expect(cuerpo().getAttribute("aria-busy")).toBe("true");
+    expect(cuerpo().className).toContain("opacity-50");
+    // El atenuado arranca con un atraso: un recálculo que llega enseguida no parpadea.
+    expect(cuerpo().className).toContain("delay-300");
+    await reciboAlDia();
+    expect(cuerpo().getAttribute("aria-busy")).toBeNull();
+    expect(cuerpo().className).not.toContain("delay-300");
+  });
+
+  it("la calificación que nadie tocó no se rearma con cada recálculo: es la misma, y no parpadea", async () => {
+    await conRecibo();
+    const tira = () => document.querySelector("[data-calificacion]");
+    await vi.waitFor(() => expect(tira()?.dataset.calificacion).toBe("flotando"), { timeout: 3000 });
+    const laDeAntes = tira();
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    // Mientras recalcula sola no se esconde (se escondía con "Cambiaste datos").
+    expect(tira().dataset.calificacion).toBe("flotando");
+    await reciboAlDia();
+    expect(tira()).toBe(laDeAntes);
+    expect(tira().dataset.calificacion).toBe("flotando");
+    // Y lo que califique es del recibo que está en pantalla: la segunda cuenta de la visita.
+    const cuatro = screen.getByLabelText(/^4 de 5 estrellas/);
+    fireEvent.pointerDown(cuatro, { pointerType: "touch" });
+    fireEvent.click(cuatro);
+    await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(enviarCalificacion.mock.calls[0][0].writes[0].update.fields).toMatchObject({ estrellas: { integerValue: "4" }, calculos: { integerValue: "2" } });
+  });
+
+  it("si calificó el recibo y después cambia un dato, el recibo nuevo lleva una tira nueva, que no lo vuelve a invitar", async () => {
+    await conRecibo();
+    const tira = () => document.querySelector("[data-calificacion]");
+    await vi.waitFor(() => expect(tira()?.dataset.calificacion).toBe("flotando"), { timeout: 3000 });
+    const laDeAntes = tira();
+    const cinco = screen.getByLabelText(/^5 de 5 estrellas/);
+    fireEvent.pointerDown(cinco, { pointerType: "touch" });
+    fireEvent.click(cinco);
+    await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1), { timeout: 3000 });
+
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    await reciboAlDia();
+    await vi.waitFor(() => expect(tira()?.hasAttribute("data-quieta")).toBe(true));
+    expect(tira()).not.toBe(laDeAntes);
+    expect(screen.getByRole("radiogroup", { name: "¿Te sirvió este cálculo?" })).toBeTruthy();
+    // Recalcular sola no manda ninguna calificación por su cuenta.
+    expect(enviarCalificacion).toHaveBeenCalledTimes(1);
+  });
+
+  it("'Calcular liquidación' sigue andando igual con un recibo en pantalla, y gana si llega antes que el recálculo solo", async () => {
+    const { inicial } = await conRecibo({ alEscribir: 400, alElegir: 400 });
+    fireEvent.change(antiguedad(), { target: { value: "8" } });
+    fireEvent.click(botonCalcular());
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, antiguedad_años: 8 }, ultimoPeriodo)));
+    // Pasada la pausa no sale otro cálculo: el recibo ya era el de esos datos.
+    await new Promise((listo) => setTimeout(listo, 600));
+    const tres = await screen.findByLabelText(/^3 de 5 estrellas/);
+    fireEvent.pointerDown(tres, { pointerType: "touch" });
+    fireEvent.click(tres);
+    await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(enviarCalificacion.mock.calls[0][0].writes[0].update.fields.calculos).toEqual({ integerValue: "2" });
+  });
+
+  // Los campos de feriados llegaron después (2/12/2026) y van en la grilla de
+  // los datos del puesto: tienen que recalcular como cualquier otro.
+  it("cargar un feriado con un recibo en pantalla lo recalcula solo, sin sacar el foco del campo", async () => {
+    const { inicial } = await conRecibo();
+    const antes = neto();
+    const campo = screen.getByLabelText("Feriados trabajados");
+    campo.focus();
+    fireEvent.change(campo, { target: { value: "1" } });
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, feriados_trabajados: 1 }, ultimoPeriodo)));
+    expect(neto()).not.toBe(antes);
+    expect(document.activeElement).toBe(campo);
+    const tabla = screen.getByRole("table", { name: "Haberes y descuentos del trabajador" });
+    expect(Array.from(tabla.querySelectorAll("tbody tr")).some((tr) => tr.cells[0].textContent.startsWith("Feriado trabajado (1 día)"))).toBe(true);
+    // Y el no trabajado, lo mismo: suma su renglón sin tocar ningún botón.
+    fireEvent.change(screen.getByLabelText("Feriados no trabajados"), { target: { value: "1" } });
+    await reciboAlDia();
+    expect(neto()).toBe(money(netoEsperado({ ...inicial.valores, feriados_trabajados: 1, feriados_no_trabajados: 1 }, ultimoPeriodo)));
+    expect(new URLSearchParams(window.location.search).get("feriados_no_trabajados")).toBe("1");
+  });
+
+  it("si los feriados cargados no pueden ser (más de 10 entre los dos), no recalcula: avisa y deja 'Recalcular', sin marcar los campos", async () => {
+    await conRecibo();
+    const antes = neto();
+    fireEvent.change(screen.getByLabelText("Feriados trabajados"), { target: { value: "6" } });
+    await reciboAlDia();
+    fireEvent.change(screen.getByLabelText("Feriados no trabajados"), { target: { value: "6" } });
+    expect(await screen.findByText("Cambiaste datos.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Recalcular" })).toBeTruthy();
+    // El recibo que se ve es el último que se pudo calcular (con 6 trabajados), y ningún campo quedó marcado.
+    expect(neto()).not.toBe(antes);
+    expect(screen.queryByText(/Entre los dos, 12 feriados/)).toBeNull();
+    // Con el botón, sí: dice qué campo es.
+    fireEvent.click(screen.getByRole("button", { name: "Recalcular" }));
+    expect(await screen.findAllByText("Entre los dos, 12 feriados en un mes no es posible (máximo 10).")).toHaveLength(2);
   });
 });
 
