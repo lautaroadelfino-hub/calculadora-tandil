@@ -18,7 +18,17 @@
 
 - 3/12/2026: las piezas tomaron la piel del rediseño "Portada D" (`docs/diseno.md`): `TarjetaConvenio`, `Boton`, `Chip`, `Campo`, `CampoNumero`, `Casilla`, `Plegable`, `Aviso`, `Modal`, `BandaResumen` y `EncabezadoRecibo`, con sus vistas previas. `tokens.css` tiene los colores por función con sus valores de día y de noche (`data-tema="noche"`), y `conventions.md` se reescribió con las reglas nuevas. Cambiaron props: `Chip` sin `tono`, `Boton` sin la variante `peligro`, `TarjetaConvenio` sin `color` y con `compacta`, `ultimoAcuerdo` y los links de abajo, `EncabezadoRecibo` sin `sello`, `BandaResumen` sin `notaCosto`. Las cuatro del recibo viejo quedaron como estaban, marcadas como formato anterior.
 - `styles.css` registra los tokens con `@theme inline reference`: las variables las escribe `tokens.css` (por eso de noche cambian) y no se repiten. Escanea también las vistas previas (`@source`) y deja en la hoja las clases de los tokens aunque ninguna pieza las use (`@source inline`).
-- **La re-sincronización quedó pendiente** (3/12/2026): en esta máquina no están los scripts staged (`.ds-sync/`) ni el skill `/design-sync`, que la arranca el dueño. Además claude.ai/design, donde está el proyecto de `config.json`, cierra el 14/12/2026: Claude Design pasó a vivir en Claude. Antes de re-sincronizar, ver adónde fue ese proyecto.
+- La re-sincronización con claude.ai/design quedó sin hacer (3/12/2026): en esta máquina no están los scripts staged (`.ds-sync/`) ni el skill `/design-sync`, y claude.ai/design, donde está el proyecto de `config.json`, cierra el 14/12/2026. En su lugar, el sistema se armó en Claude (abajo).
+
+## En Claude (desde el 3/12/2026)
+
+El dueño contestó "lo de design ok" a armar el sistema de diseño en Claude, que es donde pasó Claude Design. Es un artefacto del tipo Design System: https://claude.ai/artifact/AoJrUMMH59XQec8rLLFTcX ("LiquidAR"), privado hasta que el dueño lo comparta.
+
+- Lleva las once piezas nuevas (no las cuatro del recibo viejo), los tokens de día (`dia`) y de noche (`noche`), el README y una portada. Las piezas corren de verdad: `window.LiquidarUI`, con React 18 adentro del artefacto.
+- Todo sale de `.design-sync/claude/`: `node .design-sync/claude/armar.mjs` deja los archivos en `design/dist/ds-claude/sistema/project/`. Los textos (el README, el de cada pieza y la portada) están en `claude/textos/`, escritos a mano; las vistas, en `claude/vistas.mjs`; los tokens, en `claude/tokens.mjs`, y `test/piezasDeClaudeDesign.test.js` avisa si se desfasan de `design/src/tokens.css`.
+- Para mirar las vistas antes de subirlas: `--prueba` arma una hoja por vista y por tema en `design/dist/ds-claude/prueba/`, con un `tokens.css` como el que arma la página.
+- Para publicar un cambio: la herramienta Artifact, `publish` con `url` el del artefacto, `root` en `design/dist/ds-claude/sistema` y sólo los archivos que cambiaron (`index.d.ts` con `contentType: "text/plain"`). El índice (`project/design-system.json`) no lo vuelve a escribir el armador: se lee del artefacto, se le cambia `lastChange` y se manda último.
+- Si cambia la fuente de las reglas (`docs/diseno.md`), se cambia también `claude/textos/README.md`.
 
 ## Known render warns
 

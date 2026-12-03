@@ -156,7 +156,10 @@ en la calculadora.
 que lee Claude Design para armar pantallas con este diseño; están al día
 desde el 3/12/2026. Copian las clases de la app a mano: si cambia una
 pantalla, se cambia su pieza y su vista previa (`.design-sync/previews/`).
-Cómo se arman y se suben, en `.design-sync/NOTES.md`.
+Desde el 3/12/2026 el sistema de diseño también está en Claude, como
+artefacto: lo arma `.design-sync/claude/` con esas mismas piezas, y si
+cambian se vuelve a armar y a publicar. Cómo se arman y se suben, en
+`.design-sync/NOTES.md`.
 
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
