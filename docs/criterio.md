@@ -452,11 +452,15 @@ por una. Lo que cambió:
 - **Los años de antigüedad, enteros** (escribió: "solo año entero y no dejes
   que se complete con decimales solo numeros enteros"). Con 4,7 años se pagaba
   4,7%. El campo no deja escribir decimales (de "4,7" queda 4) y el motor no
-  liquida una fracción. En Camioneros, más de seis meses cuentan como un año
-  (ítem 6.1.5), y la calculadora lo dice abajo del campo (3/12/2026; el dueño:
-  "lo que diga la norma"). Ese texto se carga desde /admin, en Antigüedad
-  ("Aclaración abajo de los años"), y se guarda en la pregunta de los años
-  como `ayuda`.
+  liquida una fracción. En Camioneros (ítem 6.1.5) los años se cuentan una vez
+  por año, al 31 de diciembre, y si sobran más de seis meses se cuenta uno
+  más; ese número vale todo el año siguiente. La calculadora lo dice abajo del
+  campo (3/12/2026; el dueño: "lo que diga la norma"): "Al 31/12 del año
+  anterior. Más de 6 meses, un año más de antigüedad." El primer texto, "Más
+  de seis meses cuentan como un año.", el dueño lo leyó como "cada 6 meses 1
+  año"; el corto lo pidió él ("muy largo" al de antes, y sumó "de
+  antigüedad"). Ese texto se carga desde /admin, en Antigüedad ("Aclaración
+  abajo de los años"), y se guarda en la pregunta de los años como `ayuda`.
 - **Los renglones, siempre en el mismo orden** ("sí, orden fijo"): los
   descuentos del sindicato, los adicionales, lo que se paga por unidad y lo
   que paga el empleador van por nombre. Firestore devuelve esos mapas en un

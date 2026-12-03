@@ -203,10 +203,11 @@ describe("abrir y guardar sin tocar nada, con los convenios de producción", () 
 });
 
 describe("la aclaración abajo de los años (Camioneros, ítem 6.1.5; 3/12/2026)", () => {
-  // El campo de los años va en años enteros, y Camioneros cuenta como un año
-  // más de seis meses: la calculadora lo dice abajo del campo. El texto se
-  // carga desde /admin y vive en la pregunta de los años (`ayuda`).
-  const AYUDA = "Más de seis meses cuentan como un año.";
+  // El campo de los años va en años enteros, y Camioneros los cuenta al 31/12
+  // del año anterior, con más de seis meses como un año: la calculadora lo dice
+  // abajo del campo. El texto se carga desde /admin y vive en la pregunta de
+  // los años (`ayuda`).
+  const AYUDA = "Al 31/12 del año anterior. Más de 6 meses, un año más de antigüedad.";
   const antiguedad = (doc) => doc.inputs_requeridos.find((i) => i.id === "antiguedad_años");
   const sinAclaracion = () => {
     const doc = JSON.parse(JSON.stringify(camionerosVivo));
