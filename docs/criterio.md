@@ -462,6 +462,13 @@ por una. Lo que cambió:
   sueldo llega a pagar (`metodo.llegaAGanancias`, mirado sin cónyuge ni
   hijos y con las dos formas de tomar el aguinaldo).
 - **Los textos**: "(1 día)" en singular y los decimales con coma ("7,5 hs").
+- **Los km de Camioneros van en el recuadro de la casilla de larga distancia**
+  (escribió: "yo lo pondria en el mismo recuadro. cuadradito donde tildas, si,
+  aplica y si tildas al costadito se desbloquea para escribir"). Una cantidad
+  atada al sí de una pregunta (`cantidadesAtadas`, en
+  `lib/validacionEntradas.js`) se dibuja al lado de su casilla y queda
+  bloqueada hasta que se tilda; sin tildar vale cero. Antes era un campo
+  suelto: 5.000 km sin la casilla no pagaban nada y no avisaban.
 
 Lo que quedó como estaba, porque así lo contestó: los centavos (el motor no
 redondea cada renglón: sumar los renglones impresos puede dar hasta tres
