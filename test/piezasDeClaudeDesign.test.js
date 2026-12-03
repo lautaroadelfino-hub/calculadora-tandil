@@ -10,6 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
+import { COLORES, SOMBRAS, RADIOS } from "../.design-sync/claude/tokens.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
 const leer = (ruta) => readFileSync(new URL(ruta, RAIZ), "utf8").replace(/\r/g, "");
@@ -129,6 +130,46 @@ describe("las piezas tienen la piel nueva", () => {
     expect(variables(bloque(estilos, "@theme {"))["--font-sans"]).toMatch(/^"Figtree",/);
     expect(estilos).not.toMatch(/\bInter\b/);
     expect(JSON.parse(leer(".design-sync/config.json")).runtimeFontPrefixes).toEqual(["Figtree"]);
+  });
+});
+
+describe("el sistema de diseño en Claude tiene los valores del paquete (3/12/2026)", () => {
+  // .design-sync/claude/tokens.mjs arma el tokens.json del artefacto, con los
+  // nombres que usa la página de Claude (`papel`, no `--color-papel`). Los
+  // colores con significado son de Tailwind de día y su espejo de noche.
+  const tailwind = variables(bloque(leer("node_modules/tailwindcss/theme.css"), "@theme default {"));
+  const deDia = (t) => (typeof t.value === "string" ? t.value : t.value.dia);
+  const deNoche = (t) => (typeof t.value === "string" ? t.value : t.value.noche);
+
+  it("cada color, de día y de noche", () => {
+    for (const c of COLORES) {
+      const nombre = `--color-${c.name}`;
+      const dia = piezasDia[nombre] ?? tailwind[nombre];
+      const noche = piezasNoche[nombre] ?? appNoche[nombre] ?? dia;
+      expect([c.name, normal(deDia(c))]).toEqual([c.name, normal(dia ?? "falta")]);
+      expect([c.name, normal(deNoche(c))]).toEqual([c.name, normal(noche ?? "falta")]);
+    }
+  });
+
+  it("cada sombra, de día y de noche (de noche, con el color de su variable escrito)", () => {
+    const conColores = (v) => v.replace(/var\((--color-[a-z-]+)\)/g, (_, n) => piezasNoche[n] ?? piezasDia[n]);
+    for (const s of SOMBRAS) {
+      expect([s.name, normal(deDia(s))]).toEqual([s.name, normal(piezasDia[`--${s.name}`] ?? "falta")]);
+      expect([s.name, normal(deNoche(s))]).toEqual([s.name, normal(conColores(piezasNoche[`--${s.name}`] ?? "falta"))]);
+    }
+  });
+
+  it("los radios", () => {
+    for (const r of RADIOS) expect([r.name, r.value]).toEqual([r.name, piezasDia[`--${r.name}`]]);
+  });
+
+  it("no falta ningún color ni ninguna sombra del paquete", () => {
+    const colores = new Set(COLORES.map((c) => `--color-${c.name}`));
+    const sombras = new Set(SOMBRAS.map((s) => `--${s.name}`));
+    const faltan = [...Object.keys(piezasDia), ...Object.keys(piezasNoche)].filter(
+      (n) => (n.startsWith("--color-") && !colores.has(n)) || (n.startsWith("--shadow-") && !sombras.has(n))
+    );
+    expect(faltan).toEqual([]);
   });
 });
 

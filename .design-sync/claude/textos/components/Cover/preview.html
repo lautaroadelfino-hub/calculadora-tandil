@@ -1,0 +1,54 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>LiquidAR — portada</title>
+<style>
+  body { margin: 0; background: var(--fondo); }
+  .tapa { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--fondo); }
+  .tapa svg { position: absolute; left: 0; top: 0; }
+  .escenario { fill: var(--menta); }
+  .luz { fill: var(--menta-luz); }
+  .r-tarjeta { rx: var(--radius-tarjeta); ry: var(--radius-tarjeta); }
+  .pildora { rx: 20px; ry: 20px; }
+  .llena { fill: var(--bosque); }
+  .clara { fill: var(--papel); }
+  .texto { position: absolute; left: 48px; bottom: 44px; width: 440px; }
+  .nombre { margin: 0; font-family: var(--font-sans); font-size: 88px; font-weight: 800; line-height: .95; letter-spacing: -0.02em; color: var(--tinta); }
+  .bajada { margin: 14px 0 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.4; color: var(--tinta-suave); }
+</style></head>
+<body>
+<div class="tapa">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      bloques: menta (la losa, 464 x 256, radius-tarjeta), menta-luz (un disco de 120), bosque (3 píldoras) y papel (9 píldoras)
+      disposición: una losa alta que se sale por arriba y por la derecha, como el escenario de la portada, con las píldoras encima
+      patrón: píldoras, porque el README dice "botones y chips en píldora" y la portada es "todo en píldoras"
+      medidas: píldoras de 40 (las chicas del sitio) con 12 entre una y otra (spacing × 3); la losa, radius-tarjeta
+    -->
+    <defs>
+      <clipPath id="losa"><rect class="r-tarjeta" x="520" y="-24" width="464" height="256"/></clipPath>
+    </defs>
+    <rect class="escenario r-tarjeta" x="520" y="-24" width="464" height="256"/>
+    <g clip-path="url(#losa)">
+      <circle class="luz" cx="900" cy="24" r="120"/>
+      <rect class="pildora clara" x="552" y="40" width="104" height="40"/>
+      <rect class="pildora llena" x="668" y="40" width="72" height="40"/>
+      <rect class="pildora clara" x="752" y="40" width="136" height="40"/>
+      <rect class="pildora clara" x="900" y="40" width="96" height="40"/>
+      <rect class="pildora clara" x="552" y="92" width="72" height="40"/>
+      <rect class="pildora clara" x="636" y="92" width="152" height="40"/>
+      <rect class="pildora llena" x="800" y="92" width="88" height="40"/>
+      <rect class="pildora clara" x="900" y="92" width="120" height="40"/>
+      <rect class="pildora llena" x="552" y="144" width="184" height="40"/>
+      <rect class="pildora clara" x="748" y="144" width="104" height="40"/>
+      <rect class="pildora clara" x="864" y="144" width="64" height="40"/>
+      <rect class="pildora clara" x="940" y="144" width="128" height="40"/>
+    </g>
+  </svg>
+  <div class="texto">
+    <p class="nombre">LiquidAR</p>
+    <p class="bajada">Simula recibos de sueldo por convenio colectivo argentino.</p>
+  </div>
+</div>
+</body>
+</html>
