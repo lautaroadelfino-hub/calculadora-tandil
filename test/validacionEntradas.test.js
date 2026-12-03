@@ -3,7 +3,8 @@
 // revés: rechazaba 36,5 horas sin decir nada y aceptaba 999 pernoctes.
 
 import { describe, it, expect } from "vitest";
-import { normalizarEntradas, etiquetaDeCampo, camposNumericos, TOPES, CAMPOS_ENTEROS } from "../lib/validacionEntradas.js";
+import { normalizarEntradas, etiquetaDeCampo, camposNumericos, cantidadesAtadas, TOPES, CAMPOS_ENTEROS } from "../lib/validacionEntradas.js";
+import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
 
@@ -59,7 +60,7 @@ describe("lo que frena, y dice por qué", () => {
   });
 
   it("negativos", () => {
-    const r = normalizarEntradas(camioneros, base(camioneros, { km_recorridos: -50000 }), "2026-08");
+    const r = normalizarEntradas(camioneros, base(camioneros, { larga_distancia: true, km_recorridos: -50000 }), "2026-08");
     expect(r.errores.km_recorridos).toBe("No puede ser negativo.");
   });
 
@@ -70,7 +71,7 @@ describe("lo que frena, y dice por qué", () => {
     expect(c.errores.horas_extras_100).toMatch(/300/);
     expect(c.errores.antiguedad_años).toMatch(/60/);
     expect(c.errores.dias_vacaciones).toMatch(/35/);
-    const k = normalizarEntradas(camioneros, base(camioneros, { pernoctes: 999, dias_trabajados: 99, km_recorridos: 999999 }), "2026-08");
+    const k = normalizarEntradas(camioneros, base(camioneros, { pernoctes: 999, dias_trabajados: 99, larga_distancia: true, km_recorridos: 999999 }), "2026-08");
     expect(k.errores.pernoctes).toMatch(/máximo 31/);
     expect(k.errores.dias_trabajados).toMatch(/máximo 31/);
     expect(k.errores.km_recorridos).toMatch(/km en un mes/);
@@ -111,6 +112,42 @@ describe("la jornada completa es el máximo (el dueño, 2/12/2026: 'bloqueá, el
   it("el máximo es el del convenio: en Camioneros, 44", () => {
     expect(normalizarEntradas(camioneros, base(camioneros, { carga_horaria: 44 }), "2026-08").hayErrores).toBe(false);
     expect(normalizarEntradas(camioneros, base(camioneros, { carga_horaria: 45 }), "2026-08").errores.carga_horaria).toBe("El máximo es 44 hs, la jornada completa.");
+  });
+});
+
+describe("las cantidades atadas a una casilla (el dueño, 2/12/2026: 'si tildás, al costadito se desbloquea para escribir')", () => {
+  it("en Camioneros los km están atados a larga distancia; los días trabajados y los pernoctes, no", () => {
+    expect(cantidadesAtadas(camioneros)).toEqual({ km_recorridos: { pregunta: "larga_distancia", unidad: "km" } });
+  });
+
+  it("Comercio y Gastronómicos no tienen ninguna", () => {
+    expect(cantidadesAtadas(comercio)).toEqual({});
+    expect(cantidadesAtadas(gastronomicos)).toEqual({});
+    expect(cantidadesAtadas(undefined)).toEqual({});
+  });
+
+  it("una cantidad que usa alguna regla sin la pregunta, o por el no, no está atada", () => {
+    const suelta = JSON.parse(JSON.stringify(camioneros));
+    suelta.reglas_calculo.adicionales_por_unidad.peaje = { label: "Peaje", valor: "km_viatico", unidad: "km", naturaleza: "no_remunerativo", cantidad_de: "km_recorridos" };
+    expect(cantidadesAtadas(suelta)).toEqual({});
+    const porElNo = JSON.parse(JSON.stringify(camioneros));
+    porElNo.reglas_calculo.adicionales_por_unidad.km_viatico.cuando = false;
+    expect(cantidadesAtadas(porElNo)).toEqual({});
+  });
+
+  it("sin la casilla tildada, la cantidad vale cero diga lo que diga, y no frena", () => {
+    for (const km of [5000, "5000", 999999, -3, "muchos"]) {
+      const r = normalizarEntradas(camioneros, base(camioneros, { larga_distancia: false, km_recorridos: km }), "2026-08");
+      expect(r.hayErrores, String(km)).toBe(false);
+      expect(r.valores.km_recorridos, String(km)).toBe(0);
+    }
+  });
+
+  it("con la casilla tildada se revisa como siempre", () => {
+    const bien = normalizarEntradas(camioneros, base(camioneros, { larga_distancia: true, km_recorridos: "8.000" }), "2026-08");
+    expect(bien.hayErrores).toBe(false);
+    expect(bien.valores.km_recorridos).toBe(8000);
+    expect(normalizarEntradas(camioneros, base(camioneros, { larga_distancia: true, km_recorridos: "muchos" }), "2026-08").errores.km_recorridos).toMatch(/no es un número/);
   });
 });
 
