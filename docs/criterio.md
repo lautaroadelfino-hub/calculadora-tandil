@@ -98,8 +98,7 @@ pone rojo, el que se equivocó es el cambio.
 
 Los datos que el dueño actualiza viven en Firestore y se cargan desde `/admin`.
 Los archivos de `data/` sirven como **semilla** para la base vacía; después,
-cada mes se copia del anterior desde el panel o llega preparado por el vigía a
-la Bandeja (ver `docs/continuidad.md`, "El vigía").
+cada mes se copia del anterior desde el panel.
 
 El motivo es el que da la medición: los datos que viajan adentro del código
 aparecen al instante (el Panel Empleador está visible a los 710 ms) pero
@@ -111,9 +110,7 @@ mantiene una persona que no programa, **la segunda gana siempre**.
 `data/` (`calculoEmpleador.js`) se retiró junto con el panel del empleador, y
 las bases del art. 9 y las alícuotas de las contribuciones pasaron a Firestore
 (colección `parametros_contribuciones`, pestaña Contribuciones), con
-`data/contribuciones.seed.json` como semilla de la base vacía. Desde octubre de
-2026 las bases del art. 9 y el FFEP de cada mes los trae el vigía del Boletín
-Oficial (`scripts/vigia.mjs`) como borrador: nada más vive en el código.
+`data/contribuciones.seed.json` como semilla de la base vacía.
 
 **Se controla solo:** `test/criterio.test.js` lee el código del motor y de
 los módulos que usa, y falla si alguno importa de `data/`.
@@ -160,7 +157,7 @@ un dato que cambia por período clavado adentro del código.
   contribuciones, escala de Ganancias)? → es **dato del período**: va a
   Firestore con su pestaña en `/admin` (el patrón de Ganancias y de
   Contribuciones), con una semilla en `data/` sólo para la base vacía: el mes
-  siguiente se copia del anterior o lo prepara el vigía. La pantalla se la
+  siguiente se copia del anterior. La pantalla se la
   pasa al motor como tabla; el motor no la busca. Pasos 1, 2, 5 y 6.
 
 1. **Declarala** en `lib/vocabularioConvenios.js`. Si no está ahí, no existe.

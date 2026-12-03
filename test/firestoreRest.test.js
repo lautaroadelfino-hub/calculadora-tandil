@@ -19,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("la conversión al formato REST, para escribir (lib/firestoreValores.js: la usan el vigía y scripts/cargarMes.mjs)", () => {
+describe("la conversión al formato REST, para escribir (lib/firestoreValores.js: la usa scripts/cargarMes.mjs)", () => {
   it("vuelve igual después de ir y volver, con los mismos tipos que escribe el SDK", () => {
     const doc = {
       nombre: "Comercio", activo: true, nada: null, pct: 0.08333, entero: 1226349,
