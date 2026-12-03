@@ -112,14 +112,9 @@ Desde el 01/06/2026 el recibo muestra lo que paga el empleador por cada
 trabajador (art. 140 inc. j) LCT, Decreto 407/2026), antes del bruto. Para eso
 necesita la tabla del mes: alícuotas por régimen, detracción de la Ley 27.541,
 sumas fijas (FFEP y seguro colectivo de vida), bases del art. 9 y los criterios
-contables. Cada mes llega preparado: `/admin` → **Bandeja** (el vigía lee el
-Boletín Oficial: las bases del art. 9 de la Resolución de ANSES y el FFEP de la
-Disposición de la SRT) → **Abrir** → revisá → **Guardar y publicar**. Si no
-llegó: pestaña **Contribuciones** → período `AAAA-MM` → **Copiar del mes
-anterior** → cambiá las bases y el FFEP → **Guardar y publicar**.
-**Pendiente al 28/10/2026:** el vigía todavía no está configurado y su
-workflow está desactivado (qué falta, en `docs/continuidad.md`), así que por
-ahora nada llega a la Bandeja y se usa el camino de "si no llegó".
+contables. `/admin` → pestaña **Contribuciones** → período `AAAA-MM` →
+**Copiar del mes anterior** → cambiá las bases del art. 9 (Resolución de ANSES)
+y el FFEP (Disposición de la SRT) → **Guardar y publicar**.
 
 Si un mes no tiene tabla, la calculadora usa la del mes anterior más cercano y
 lo avisa; si no hay ninguna anterior, el recibo sale **sin la sección del

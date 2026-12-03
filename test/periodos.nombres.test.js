@@ -1,9 +1,9 @@
-// test/vigia/periodos.test.js
-// Los nombres de los meses como los usa el vigía: el título con mayúscula que
-// guarda producción, los nombres y abreviaturas que traen el Boletín y las
-// circulares, el mes siguiente y la fecha de hoy en la Argentina.
+// test/periodos.nombres.test.js
+// Los nombres de los meses: el título con mayúscula que guarda producción, los
+// nombres y abreviaturas que traen el Boletín y las circulares, el mes
+// siguiente y la fecha de hoy en la Argentina.
 import { describe, it, expect } from "vitest";
-import { tituloDePeriodo, periodoDeMes, mesSiguiente, hoyArgentina, periodoActual } from "../../lib/periodos.js";
+import { tituloDePeriodo, periodoDeMes, mesSiguiente, hoyArgentina, periodoActual } from "../lib/periodos.js";
 
 describe("tituloDePeriodo", () => {
   it("es el nombre con mayúscula que producción guarda en vigencia y mes_vigencia", () => {

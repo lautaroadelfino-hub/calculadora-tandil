@@ -6,21 +6,20 @@
 // detracción, sumas fijas universales, bases del art. 9 y los criterios
 // contables que el dueño puede cambiar sin desplegar.
 //
-// Cómo nace un mes: con un borrador de la Bandeja (el vigía lo armó con las
-// bases y el FFEP del Boletín Oficial) o con "Copiar del mes anterior" (la
-// última tabla cargada antes del período, con el nombre del mes nuevo). Las
-// dos cosas usan lib/vigia/contribuciones.js. La semilla
-// (data/contribuciones.seed.json) sólo sirve cuando la base está vacía.
+// Cómo nace un mes: con "Copiar del mes anterior" (la última tabla cargada
+// antes del período, con el nombre del mes nuevo), que usa
+// lib/contribucionesDelMes.js. La semilla (data/contribuciones.seed.json)
+// sólo sirve cuando la base está vacía.
 //
 // Toda la lógica (conversión, validación, unidades) vive en
 // lib/contribucionesForm.js, que tiene tests. Acá sólo hay pantalla.
 import { useState, useEffect, useCallback } from "react";
-import { doc, getDoc, collection, getDocs, writeBatch } from "firebase/firestore";
+import { doc, setDoc, getDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import semilla from "@/data/contribuciones.seed.json";
 import { aNumero as parseNum, formatearNumero as fmt } from "@/lib/numeros";
 import { esPeriodoValido, tituloDePeriodo } from "@/lib/periodos";
-import { armarTablaDelMes, copiarDelMesAnterior, lineasDePartes, lineasParaConfirmar } from "@/lib/vigia/contribuciones";
+import { armarTablaDelMes, copiarDelMesAnterior, lineasParaConfirmar } from "@/lib/contribucionesDelMes";
 import {
   tablaToForm, formToTabla, conceptoVacio, universalVacio, regimenVacio,
   UNIDADES, BASES_DE_CONTRIBUCION, CRITERIOS_CONTABLES,
@@ -30,12 +29,12 @@ import { RUBROS_DEL_COSTO_LABORAL } from "@/lib/vocabularioConvenios";
 
 const COLECCION = "parametros_contribuciones";
 
-export default function ContribucionesTab({ borrador = null, onBorradorCerrado }) {
+export default function ContribucionesTab() {
   const [periodoID, setPeriodoID] = useState("");
   const [form, setForm] = useState(() => tablaToForm({}));
   const [periodosCargados, setPeriodosCargados] = useState(null);
   const [guardando, setGuardando] = useState(false);
-  // De dónde salió lo que está en el formulario: { periodoBase, partes, borradorId, revisa }.
+  // De dónde salió lo que está en el formulario: { periodoBase }.
   const [origen, setOrigen] = useState(null);
 
   const cargarPeriodos = useCallback(async () => {
@@ -64,32 +63,6 @@ export default function ContribucionesTab({ borrador = null, onBorradorCerrado }
   };
   const ultimoAnteriorA = (ids, periodo) => ids.filter((id) => id < periodo).sort().pop() || null;
 
-  // El borrador se rearma al abrirlo contra el mes anterior VIGENTE: si el
-  // dueño corrigió ese mes después de que el borrador nació, no se publica una
-  // foto vieja. Una revisión se arma sobre lo publicado del mismo mes.
-  const abrirBorrador = useCallback(async (b) => {
-    try {
-      const partes = b.partes || {};
-      const ids = await idsCargados();
-      const periodoBase = b.revisa ? b.periodo : ultimoAnteriorA(ids, b.periodo);
-      const base = periodoBase ? await leerTabla(periodoBase) : null;
-      const datos = base
-        ? armarTablaDelMes(base, {
-          periodo: b.periodo,
-          bases: partes.bases_art9 ? partes.bases_art9.valor : null,
-          ffep: partes.ffep ? partes.ffep.valor : null,
-        })
-        : b.datos;
-      setPeriodoID(b.periodo);
-      setForm(tablaToForm(datos));
-      setOrigen({ periodoBase: base ? periodoBase : null, partes, borradorId: b.id, revisa: b.revisa || null });
-    } catch (e) {
-      console.error(e);
-      alert("No se pudo abrir el borrador: " + (e.message || e));
-    }
-  }, []);
-  useEffect(() => { if (borrador) abrirBorrador(borrador); }, [borrador, abrirBorrador]);
-
   const copiarAnterior = async () => {
     if (!esPeriodoValido(periodoID)) {
       return alert("Ingresá el período con formato AAAA-MM (ej: 2026-10). El mes va con dos dígitos.");
@@ -99,10 +72,10 @@ export default function ContribucionesTab({ borrador = null, onBorradorCerrado }
       const anterior = ultimoAnteriorA(ids, periodoID);
       if (anterior) {
         setForm(tablaToForm(copiarDelMesAnterior(await leerTabla(anterior), periodoID)));
-        setOrigen({ periodoBase: anterior, partes: null, borradorId: null, revisa: null });
+        setOrigen({ periodoBase: anterior });
       } else if (ids.length === 0) {
         setForm(tablaToForm(armarTablaDelMes(semilla, { periodo: periodoID })));
-        setOrigen({ periodoBase: "semilla", partes: null, borradorId: null, revisa: null });
+        setOrigen({ periodoBase: "semilla" });
       } else {
         alert(`No hay ningún período cargado antes de ${periodoID}. Elegí uno de los cargados para editarlo.`);
       }
@@ -177,35 +150,20 @@ export default function ContribucionesTab({ borrador = null, onBorradorCerrado }
       if (e instanceof ErrorDeFormulario) return alert("Antes de guardar, revisá esto:\n\n" + e.message);
       throw e;
     }
-    const lineas = lineasParaConfirmar({ datos, partes: origen ? origen.partes : null });
+    const lineas = lineasParaConfirmar({ datos });
     if (!window.confirm(`¿Guardar y publicar la tabla de contribuciones de ${tituloDePeriodo(periodoID)}?\n\n${lineas.join("\n")}`)) return;
     setGuardando(true);
     try {
-      // La tabla y la marca del borrador van en el mismo batch: o se publican
-      // las dos cosas o ninguna.
-      const batch = writeBatch(db);
-      batch.set(doc(db, COLECCION, periodoID), datos);
-      const marcaBorrador = Boolean(borrador && origen && origen.borradorId === borrador.id);
-      if (marcaBorrador) {
-        const ahora = new Date().toISOString();
-        batch.update(doc(db, "borradores", borrador.id), {
-          estado: "publicado", publicadoEl: ahora, publicadoComo: `${COLECCION}/${periodoID}`, actualizadoEl: ahora,
-        });
-      }
-      await batch.commit();
+      await setDoc(doc(db, COLECCION, periodoID), datos);
       alert(`Tabla de contribuciones de ${tituloDePeriodo(periodoID)} guardada.`);
       cargarPeriodos();
-      if (marcaBorrador) {
-        setOrigen(null);
-        if (onBorradorCerrado) onBorradorCerrado();
-      }
     } catch (e) {
       console.error(e);
       const texto = String(e.code || e.message || e);
       alert(
         "No se pudo guardar: " + (e.message || e.code || e) +
         (texto.includes("permission")
-          ? "\n\nSi dice 'permissions', falta pegar el bloque de parametros_contribuciones (y el de borradores) de firestore.rules en la consola de Firebase."
+          ? "\n\nSi dice 'permissions', falta pegar el bloque de parametros_contribuciones de firestore.rules en la consola de Firebase."
           : "")
       );
     } finally {
@@ -230,14 +188,9 @@ export default function ContribucionesTab({ borrador = null, onBorradorCerrado }
       {RUBROS_DEL_COSTO_LABORAL.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
     </select>
   );
-  const linksDelOrigen = origen && origen.partes
-    ? Object.entries(origen.partes).filter(([, p]) => p && p.avisoUrl).map(([k, p]) => ({ href: p.avisoUrl, texto: p.norma || k }))
-    : [];
   const textoDelOrigen = !origen ? ""
-    : origen.revisa ? `Revisión de ${tituloDePeriodo(periodoID)}, sobre lo publicado`
-      : origen.periodoBase === "semilla" ? "Armada desde la semilla"
-        : origen.periodoBase ? `Armada sobre ${tituloDePeriodo(origen.periodoBase)}`
-          : "Del borrador, tal cual";
+    : origen.periodoBase === "semilla" ? "Armada desde la semilla"
+      : `Armada sobre ${tituloDePeriodo(origen.periodoBase)}`;
 
   return (
     <div className="space-y-6">
@@ -261,18 +214,7 @@ export default function ContribucionesTab({ borrador = null, onBorradorCerrado }
             )}
           </div>
         </div>
-        {origen && (
-          <p className="text-xs text-indigo-900">
-            {textoDelOrigen}
-            {origen.partes ? ` · ${lineasDePartes(origen.partes).join(" · ")}` : ""}
-            {linksDelOrigen.map((l) => (
-              <span key={l.href}>
-                {" · "}
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className="underline">{l.texto}</a>
-              </span>
-            ))}
-          </p>
-        )}
+        {origen && <p className="text-xs text-indigo-900">{textoDelOrigen}</p>}
       </div>
 
       {!hayDatos ? (

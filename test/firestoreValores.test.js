@@ -1,9 +1,9 @@
-// test/vigia/firestoreValores.test.js
-// De JS al formato REST de Firestore y vuelta: lo que el vigía escribe tiene
-// que leerse igual que lo que escribe el panel con el SDK.
+// test/firestoreValores.test.js
+// De JS al formato REST de Firestore y vuelta: lo que scripts/cargarMes.mjs
+// escribe tiene que leerse igual que lo que escribe el panel con el SDK.
 import { describe, it, expect } from "vitest";
-import { valorARest, camposARest } from "../../lib/firestoreValores.js";
-import { camposDesdeRest, valorDesdeRest } from "../../lib/firestoreRest.js";
+import { valorARest, camposARest } from "../lib/firestoreValores.js";
+import { camposDesdeRest, valorDesdeRest } from "../lib/firestoreRest.js";
 
 describe("de JS a REST", () => {
   it("tipa cada escalar como lo hace el SDK", () => {
@@ -43,7 +43,7 @@ describe("ida y vuelta", () => {
     creadoEl: "2026-11-05T12:00:09.000Z",
   };
 
-  it("un borrador vuelve exactamente igual, con sus tipos", () => {
+  it("un documento vuelve exactamente igual, con sus tipos", () => {
     expect(camposDesdeRest(camposARest(escala))).toEqual(escala);
   });
 
