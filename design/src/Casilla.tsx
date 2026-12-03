@@ -23,7 +23,7 @@ export function Casilla({ id, label, checked, onChange, descripcion, conMarco = 
     : "min-h-11";
   return (
     <label htmlFor={id} className={`flex cursor-pointer items-center gap-2.5 text-[15px] text-tinta ${marco}`}>
-      <input id={id} name={id} type="checkbox" checked={checked} onChange={onChange} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-principal" />
+      <input id={id} name={id} type="checkbox" checked={checked} onChange={onChange} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-principal focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-principal" />
       <span>
         {label}
         {descripcion ? <span className="block text-[13px] text-tinta-suave">{descripcion}</span> : null}

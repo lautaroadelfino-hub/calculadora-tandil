@@ -27,6 +27,10 @@ Tiene modo noche, que se prende con el interruptor de la barra (ver abajo).
 - Movimiento: `cubic-bezier(.2,.8,.2,1)`; las tarjetas suben 6 px con el mouse;
   las entradas se animan solo con `transform`; con animaciones reducidas, nada.
 - Foco: contorno de 3 px del color principal (bosque de día, menta de noche).
+- Todo lo que se toca mide 44 px o más. Si se ve más chico (el interruptor, las
+  píldoras de 40), un `after` que no se ve completa la zona, y se cuenta desde
+  adentro del borde: con 1,5 px de borde, 3,5 de cada lado para pasar de 40 a
+  44 (el repaso final, 3/12/2026, encontró zonas de 41 y 42).
 - Las piezas que se repiten de una pantalla a otra (el ancho de la página, el
   título, la tarjeta, el chip, los dos botones en píldora, el link de texto y
   el foco) están en `components/piel.js`. Una pantalla nueva las toma de ahí.

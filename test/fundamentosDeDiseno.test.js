@@ -226,4 +226,26 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     }
     expect(piel).toMatch(/export const FOCO = "[^"]*focus-visible:outline-\[3px\][^"]*focus-visible:outline-principal[^"]*"/);
   });
+
+  // Lo que encontró el repaso final del rediseño (3/12/2026), con Tab de punta
+  // a punta en liquidar.ar: las casillas mostraban el contorno del navegador y
+  // los botones de abajo del recibo se tocaban en 40 px.
+  it("en la calculadora las casillas muestran el contorno del foco del sitio, no el del navegador", () => {
+    const calc = sinComentarios(leer("components/calculadora/CalculadoraConvenio.jsx"));
+    const casillas = calc.match(/<input\b[^>]*type="checkbox"[^>]*>/g) || [];
+    expect(casillas.length).toBeGreaterThanOrEqual(3);
+    for (const casilla of casillas) expect(casilla).toContain("${FOCO_DE_CASILLA}");
+    expect(calc).toMatch(/const FOCO_DE_CASILLA = "[^"]*focus-visible:outline-\[3px\][^"]*focus-visible:outline-principal[^"]*"/);
+  });
+
+  it("en la calculadora lo que se ve de 40 px se toca en 44: los botones de abajo del recibo y \"Recalcular\"", () => {
+    const calc = sinComentarios(leer("components/calculadora/CalculadoraConvenio.jsx"));
+    // El `after` se cuenta desde adentro del borde: 40 - 1,5 - 1,5 + 3,5 + 3,5 = 44.
+    const accion = (/const ACCION =\s*"([^"]*)"/.exec(calc)?.[1] ?? "").split(" ");
+    expect(accion).toEqual(expect.arrayContaining(["relative", "min-h-10", "border-[1.5px]", "after:absolute", "after:inset-x-0", "after:-inset-y-[3.5px]", "after:content-['']"]));
+    // "Recalcular" no tiene borde: 40 + 2 + 2.
+    const recalcular = calc.match(/className=\{`([^`]*)`\}\s*>\s*Recalcular/)?.[1] ?? "";
+    expect(recalcular.split(" ")).toEqual(expect.arrayContaining(["relative", "min-h-10", "after:absolute", "after:inset-x-0", "after:-inset-y-[2px]", "after:content-['']"]));
+    expect(recalcular).not.toMatch(/\bborder-\[/);
+  });
 });

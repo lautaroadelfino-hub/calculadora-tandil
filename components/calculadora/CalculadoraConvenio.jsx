@@ -110,9 +110,13 @@ const CELDA = "flex flex-col sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:pb-4"
 const ETIQUETA_DE_CELDA = `${ETIQUETA} mb-1.5 font-medium sm:self-end`;
 /** Cómo se nombra, al lado de su campo, la unidad de una cantidad atada a una casilla. */
 const UNIDAD_DE_CANTIDAD = { km: "km", dia: "días", viaje: "viajes" };
-/** Las acciones de abajo del recibo: píldoras con borde. */
+/** Las acciones de abajo del recibo: píldoras con borde. Se ven de 40 px y se
+ * tocan en 44: el `after`, que no se ve, suma 3,5 px arriba y 3,5 abajo desde
+ * adentro del borde (3/12/2026; medían 40 en el repaso final del rediseño). */
 const ACCION =
-  "inline-flex min-h-10 items-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 text-[14px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
+  "relative inline-flex min-h-10 items-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 text-[14px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[3.5px] after:content-['']";
+/** El contorno del foco de una casilla: el del sitio, no el del navegador (3/12/2026). */
+const FOCO_DE_CASILLA = "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-principal";
 
 /**
  * @param encabezado  el encabezado armado en el servidor (título con palabras
@@ -678,7 +682,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     {input.tipo === "boolean" && (
                       <span className={`flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none ${cantidadesDe(input.id).length > 0 ? "py-1" : ""}`}>
                         <span className="flex min-h-10 items-center gap-2.5">
-                          <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className="h-[18px] w-[18px] cursor-pointer accent-principal" />
+                          <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className={`h-[18px] w-[18px] cursor-pointer accent-principal ${FOCO_DE_CASILLA}`} />
                           <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
                         </span>
                         {/* La cantidad de esa pregunta, al costado: se escribe recién con la casilla tildada. */}
@@ -733,7 +737,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     name="incluir_sac"
                     checked={valoresUsuario.incluir_sac ?? false}
                     onChange={handleChange}
-                    className="h-[18px] w-[18px] accent-principal"
+                    className={`h-[18px] w-[18px] accent-principal ${FOCO_DE_CASILLA}`}
                   />
                   <span>Incluir SAC (medio aguinaldo)</span>
                 </label>
@@ -829,7 +833,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     name="conyuge"
                     checked={valoresUsuario.conyuge ?? false}
                     onChange={handleChange}
-                    className="h-[18px] w-[18px] accent-principal"
+                    className={`h-[18px] w-[18px] accent-principal ${FOCO_DE_CASILLA}`}
                   />
                   Cónyuge / conviviente a cargo
                 </label>
@@ -938,7 +942,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   <button
                     type="button"
                     onClick={() => formRef.current?.requestSubmit()}
-                    className={`inline-flex min-h-10 items-center rounded-full bg-principal px-4 text-[14px] font-semibold text-sobre-principal transition-[background-color] duration-[180ms] hover:bg-principal-hover motion-reduce:transition-none ${FOCO}`}
+                    className={`relative inline-flex min-h-10 items-center rounded-full bg-principal px-4 text-[14px] font-semibold text-sobre-principal transition-[background-color] duration-[180ms] hover:bg-principal-hover motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-[''] ${FOCO}`}
                   >
                     Recalcular
                   </button>
