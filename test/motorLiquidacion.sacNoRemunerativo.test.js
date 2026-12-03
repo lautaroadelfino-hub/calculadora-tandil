@@ -48,8 +48,8 @@ const comercioSinRegla = conRegla(comercio, undefined);
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
 const deComercio = (o = {}, periodo = "2026-09", convenio = comercio, opciones = conEmpleador) =>
   procesarRecibo(convenio, escalasComercio[periodo], { ...valoresIniciales(convenio.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5, ...o }, null, opciones);
-// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (8,333%).
-const NR_DEL_MES = 120000 * 1.05 * 1.08333;
+// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (la doceava parte).
+const NR_DEL_MES = 120000 * 1.05 * (1 + 1 / 12);
 
 describe("lo declara el convenio, y por defecto no", () => {
   it("Comercio lo declara; Camioneros y Gastronómicos no", () => {
@@ -74,9 +74,9 @@ describe("lo declara el convenio, y por defecto no", () => {
 });
 
 describe("sin incluir el SAC, el recibo es el de siempre", () => {
-  it("el canario de producción no se mueve: $1.251.841,10", () => {
-    expect(centavos(deComercio().totales.neto)).toBe(1251841.1);
-    expect(centavos(deComercio({ incluir_sac: false }).totales.neto)).toBe(1251841.1);
+  it("el canario de producción no se mueve: $1.251.844,95", () => {
+    expect(centavos(deComercio().totales.neto)).toBe(1251844.95);
+    expect(centavos(deComercio({ incluir_sac: false }).totales.neto)).toBe(1251844.95);
   });
 
   it("no hay renglón, y el recibo dice que el convenio lo paga pero que este mes dio cero", () => {
@@ -91,9 +91,9 @@ describe("Comercio con el SAC incluido: la mitad de las sumas no remunerativas, 
   const con = deComercio({ incluir_sac: true });
   const antes = deComercio({ incluir_sac: true }, "2026-09", comercioSinRegla);
 
-  it("Vendedor B, 5 años, septiembre de 2026: $68.249,79", () => {
+  it("Vendedor B, 5 años, septiembre de 2026: $68.250,00", () => {
     expect(monto(con, SAC_NR)).toBeCloseTo(NR_DEL_MES / 2, 4);
-    expect(centavos(monto(con, SAC_NR))).toBe(68249.79);
+    expect(centavos(monto(con, SAC_NR))).toBe(68250);
     expect(AGUINALDO.proporcionDeLaMejorRemuneracion).toBe(0.5);
     expect(con.metodo.sacNoRemunerativo).toBeCloseTo(NR_DEL_MES / 2, 4);
   });
@@ -104,9 +104,9 @@ describe("Comercio con el SAC incluido: la mitad de las sumas no remunerativas, 
     expect(monto(con, SAC_NR)).toBeCloseTo(delMes / 2, 6);
   });
 
-  it("el SAC de lo remunerativo no cambia: $697.483,85", () => {
+  it("el SAC de lo remunerativo no cambia: $697.485,99", () => {
     expect(monto(con, "SAC (medio aguinaldo)")).toBeCloseTo(monto(antes, "SAC (medio aguinaldo)"), 6);
-    expect(centavos(monto(con, "SAC (medio aguinaldo)"))).toBe(697483.85);
+    expect(centavos(monto(con, "SAC (medio aguinaldo)"))).toBe(697485.99);
   });
 
   it("es no remunerativo y con incidencia, y va con las demás sumas no remunerativas", () => {

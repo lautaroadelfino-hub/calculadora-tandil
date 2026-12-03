@@ -173,7 +173,8 @@ un dato que cambia por período clavado adentro del código.
 5. **Escribí el test**, y después borrá a propósito la línea del motor que lee
    el campo: si el test sigue en verde, el test no sirve.
 6. **Verificá que nada se movió:** `npm test`, el canario de producción del
-   README (Vendedor B, 5 años, septiembre 2026 → **$1.251.841,10**) y la foto
+   README (Vendedor B, 5 años, septiembre 2026 → **$1.251.844,95**; hasta el
+   2/12/2026, con el presentismo en 8,333%, $1.251.841,10) y la foto
    del motor: `node scripts/fotoDelMotor.mjs --comparar respaldos/foto-motor/<la última>.ndjson`
    tiene que dar cero diferencias salvo lo decidido. La foto vive en
    `respaldos/foto-motor/`, que está fuera de git: es una herramienta de esta
@@ -469,6 +470,13 @@ por una. Lo que cambió:
   `lib/validacionEntradas.js`) se dibuja al lado de su casilla y queda
   bloqueada hasta que se tilda; sin tildar vale cero. Antes era un campo
   suelto: 5.000 km sin la casilla no pagaban nada y no avisaban.
+
+Los datos se cargaron desde /admin ese mismo día a la noche: en Camioneros, el
+adicional por día de vacaciones; en Comercio, la doceava parte y la pregunta
+"¿Cobra el presentismo este mes?" (viene contestada que sí). Con eso el caso de
+referencia de producción pasó de $1.251.841,10 a **$1.251.844,95**, y sin
+presentismo da $1.155.541,49. Las capturas de `test/fixtures/` quedaron como
+la base.
 
 Lo que quedó como estaba, porque así lo contestó: los centavos (el motor no
 redondea cada renglón: sumar los renglones impresos puede dar hasta tres

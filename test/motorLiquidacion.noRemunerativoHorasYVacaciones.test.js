@@ -60,8 +60,8 @@ const sinLasDos = conReglas(comercio, { [HORAS]: undefined, [VACACIONES]: undefi
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
 const deComercio = (o = {}, convenio = comercio, periodo = "2026-09") =>
   procesarRecibo(convenio, escalasComercio[periodo], { ...valoresIniciales(convenio.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5, ...o }, null, conEmpleador);
-// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (8,333%).
-const NR_DEL_MES = 120000 * 1.05 * 1.08333;
+// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (la doceava parte).
+const NR_DEL_MES = 120000 * 1.05 * (1 + 1 / 12);
 
 describe("las declara el convenio, cada una por su lado, y por defecto no", () => {
   it("Comercio declara las dos; Camioneros y Gastronómicos, ninguna", () => {
@@ -103,9 +103,9 @@ describe("las declara el convenio, cada una por su lado, y por defecto no", () =
 });
 
 describe("sin horas extras ni vacaciones, el recibo es el de siempre", () => {
-  it("el canario de producción no se mueve: $1.251.841,10", () => {
+  it("el canario de producción no se mueve: $1.251.844,95", () => {
     const r = deComercio();
-    expect(centavos(r.totales.neto)).toBe(1251841.1);
+    expect(centavos(r.totales.neto)).toBe(1251844.95);
     expect(r.detalle.some((l) => /^(Horas Extras|Plus vacacional)/.test(l.concepto))).toBe(false);
     expect(r.metodo.noRemunerativoGeneraHorasExtras).toBe(true);
     expect(r.metodo.noRemunerativoGeneraVacaciones).toBe(true);
@@ -125,16 +125,16 @@ describe("Comercio: las horas extras de las sumas no remunerativas", () => {
     expect(centavos(con.metodo.valorHoraNoRemunerativo)).toBe(682.5);
   });
 
-  it("10 horas al 50% son $10.237,47 y 4 al 100%, $5.459,98: los mismos recargos", () => {
+  it("10 horas al 50% son $10.237,50 y 4 al 100%, $5.460,00: los mismos recargos", () => {
     expect(monto(con, `${H50_NR} (10 hs)`)).toBeCloseTo((NR_DEL_MES / 200) * RECARGOS_HORA_EXTRA.al50 * 10, 6);
-    expect(centavos(monto(con, `${H50_NR} (10 hs)`))).toBe(10237.47);
+    expect(centavos(monto(con, `${H50_NR} (10 hs)`))).toBe(10237.5);
     expect(monto(con, `${H100_NR} (4 hs)`)).toBeCloseTo((NR_DEL_MES / 200) * RECARGOS_HORA_EXTRA.al100 * 4, 6);
-    expect(centavos(monto(con, `${H100_NR} (4 hs)`))).toBe(5459.98);
+    expect(centavos(monto(con, `${H100_NR} (4 hs)`))).toBe(5460);
     expect(con.metodo.horasExtrasNoRemunerativas).toBeCloseTo(monto(con, H50_NR) + monto(con, H100_NR), 6);
   });
 
   it("guardan con las horas remunerativas la proporción de las sumas con lo fijo del mes", () => {
-    const proporcion = NR_DEL_MES / (1226349 * 1.05 * 1.08333);
+    const proporcion = NR_DEL_MES / (1226349 * 1.05 * (1 + 1 / 12));
     expect(monto(con, H50_NR) / monto(con, "Horas Extras 50% (10 hs)")).toBeCloseTo(proporcion, 8);
     expect(monto(con, H100_NR) / monto(con, "Horas Extras 100% (4 hs)")).toBeCloseTo(proporcion, 8);
   });
@@ -203,20 +203,20 @@ describe("Comercio: las vacaciones de las sumas no remunerativas", () => {
   const con = deComercio({ dias_vacaciones: 14 });
   const antes = deComercio({ dias_vacaciones: 14 }, sinLasDos);
 
-  it("14 días: la misma cuenta del plus (dividido 150) sobre lo no remunerativo del mes, $12.739,96", () => {
+  it("14 días: la misma cuenta del plus (dividido 150) sobre lo no remunerativo del mes, $12.740,00", () => {
     expect(DIVISORES.divisorVacaciones).toBe(150);
     expect(monto(con, `${PLUS_NR} (14 días)`)).toBeCloseTo((NR_DEL_MES / 150) * 14, 6);
-    expect(centavos(monto(con, `${PLUS_NR} (14 días)`))).toBe(12739.96);
+    expect(centavos(monto(con, `${PLUS_NR} (14 días)`))).toBe(12740);
     expect(con.metodo.plusVacacionalNoRemunerativo).toBeCloseTo(monto(con, PLUS_NR), 6);
   });
 
   it("guarda con el plus remunerativo la proporción de las sumas con lo fijo del mes", () => {
-    expect(monto(con, PLUS_NR) / monto(con, "Plus vacacional (14 días)")).toBeCloseTo(NR_DEL_MES / (1226349 * 1.05 * 1.08333), 8);
+    expect(monto(con, PLUS_NR) / monto(con, "Plus vacacional (14 días)")).toBeCloseTo(NR_DEL_MES / (1226349 * 1.05 * (1 + 1 / 12)), 8);
   });
 
-  it("el plus de lo remunerativo no cambia: $130.196,98", () => {
+  it("el plus de lo remunerativo no cambia: $130.197,39", () => {
     expect(monto(con, "Plus vacacional (14 días)")).toBeCloseTo(monto(antes, "Plus vacacional (14 días)"), 6);
-    expect(centavos(monto(con, "Plus vacacional (14 días)"))).toBe(130196.98);
+    expect(centavos(monto(con, "Plus vacacional (14 días)"))).toBe(130197.39);
     expect(con.totales.bruto).toBeCloseTo(antes.totales.bruto, 6);
   });
 
@@ -273,11 +273,11 @@ describe("todo junto, y lo que no se mezcla", () => {
   it("las horas extras del mes van a las vacaciones como promedio: divididas 25, por cada día (2/12/2026)", () => {
     const horasNR = monto(con, H50_NR) + monto(con, H100_NR);
     expect(monto(con, EXTRAS_EN_VACACIONES_NR)).toBeCloseTo((horasNR / 25) * 14, 6);
-    expect(centavos(monto(con, EXTRAS_EN_VACACIONES_NR))).toBe(8790.57);
+    expect(centavos(monto(con, EXTRAS_EN_VACACIONES_NR))).toBe(8790.6);
     // Y del lado remunerativo, lo mismo con las horas remunerativas.
     const horas = monto(con, "Horas Extras 50% (") + monto(con, "Horas Extras 100% (");
     expect(monto(con, "Horas extras en vacaciones (")).toBeCloseTo((horas / 25) * 14, 6);
-    expect(centavos(monto(con, "Horas extras en vacaciones ("))).toBe(89835.92);
+    expect(centavos(monto(con, "Horas extras en vacaciones ("))).toBe(89836.2);
     // Sin horas extras no hay renglón; sin vacaciones, tampoco.
     expect(linea(deComercio({ dias_vacaciones: 14 }), "Horas extras en vacaciones")).toBeUndefined();
     expect(linea(deComercio({ horas_extras_50: 10 }), "Horas extras en vacaciones")).toBeUndefined();

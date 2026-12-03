@@ -32,6 +32,8 @@ const escalaJulio = { mes_vigencia: "Julio 2026", categorias: { "Vendedor B": { 
 const entradasComercio = {
   categoria: "Vendedor B", carga_horaria: 24, antiguedad_años: 5, horas_extras_50: 10, horas_extras_100: 0,
   afiliado_sindicato: true, incluir_sac: true, dias_vacaciones: 7,
+  // La pregunta del presentismo de Comercio (2/12/2026) viene contestada que sí.
+  cobra_presentismo: true,
 };
 const rComercio = procesarRecibo(comercio, escalaJulio, entradasComercio, null, opciones);
 
@@ -74,9 +76,9 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
     // 1.177.947 × 1,05 × 1,08333; la suma no remunerativa, 120.000 × 1,05 × 1,08333.
     const r = procesarRecibo(comercio, escalaJulio, { ...entradasComercio, carga_horaria: 48, feriados_trabajados: 2 }, null, opciones);
     expect(celdasDeLinea(linea(r, "Feriado trabajado (2 días)")))
-      .toEqual({ unidad: "2 días", base: "$ 53.596,42", baseNota: "valor del día: $ 1.339.910,59 / 25" });
+      .toEqual({ unidad: "2 días", base: "$ 53.596,59", baseNota: "valor del día: $ 1.339.914,71 / 25" });
     expect(celdasDeLinea(linea(r, "Feriado trabajado No Remunerativo (2 días)")))
-      .toEqual({ unidad: "2 días", base: "$ 5.459,98", baseNota: "valor del día: $ 136.499,58 / 25" });
+      .toEqual({ unidad: "2 días", base: "$ 5.460,00", baseNota: "valor del día: $ 136.500,00 / 25" });
     // En la tabla del trabajador van con los haberes, cada uno con su explicación.
     const filas = filasTrabajador(r.detalle);
     const separador = filas.findIndex((f) => f.clase === "separador");
@@ -92,17 +94,17 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
   });
 
   it("el plus del feriado no trabajado muestra los días, el plus de cada uno y qué días se restan", () => {
-    // El mismo Vendedor B de julio: lo fijo del mes es 1.339.910,59; el plus, eso dividido 150.
+    // El mismo Vendedor B de julio: lo fijo del mes es 1.339.914,71; el plus, eso dividido 150.
     const r = procesarRecibo(comercio, escalaJulio, { ...entradasComercio, carga_horaria: 48, feriados_no_trabajados: 2 }, null, opciones);
     expect(celdasDeLinea(linea(r, "Plus feriado no trabajado (2 días)")))
-      .toEqual({ unidad: "2 días", base: "$ 8.932,74", baseNota: "el día a 25 menos el día a 30" });
+      .toEqual({ unidad: "2 días", base: "$ 8.932,76", baseNota: "el día a 25 menos el día a 30" });
     // Va con los haberes, con su explicación, y sin renglón no remunerativo.
     const filas = filasTrabajador(r.detalle);
     const separador = filas.findIndex((f) => f.clase === "separador");
     const delPlus = filas.filter((f) => f.linea && /feriado/i.test(f.linea.concepto));
     expect(delPlus).toHaveLength(1);
     expect(filas.indexOf(delPlus[0])).toBeLessThan(separador);
-    expect(delPlus[0].explicacion).toMatch(/^2 días × \$ ?8\.932,74 · el día dividido 25 \(\$[\d.,]+\) menos el dividido 30 \(\$[\d.,]+\), que ya está en el sueldo$/);
+    expect(delPlus[0].explicacion).toMatch(/^2 días × \$ ?8.932,76 · el día dividido 25 \(\$[\d.,]+\) menos el dividido 30 \(\$[\d.,]+\), que ya está en el sueldo$/);
     // Camioneros: el día es el jornal, dividido 24.
     const c = procesarRecibo(camioneros, escalasCamioneros["2026-08"], { ...porDefectoCamioneros, antiguedad_años: 5, feriados_no_trabajados: 1 }, null, { ...opciones, periodo: "2026-08" });
     expect(celdasDeLinea(linea(c, "Plus feriado no trabajado (1 día)"))).toMatchObject({ unidad: "1 día", baseNota: "el día a 24 menos el día a 30" });

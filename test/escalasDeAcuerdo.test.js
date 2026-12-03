@@ -342,7 +342,9 @@ describe("frasesDelMes", () => {
 describe("valoresDelMes", () => {
   it("Camioneros: los valores que una regla del convenio nombra, con su unidad", () => {
     const filas = valoresDelMes(convenioCamioneros, escalasCamioneros, ["2026-11"]);
-    expect(filas.map((f) => f.clave).sort()).toEqual(["comida", "km_hora_extra", "km_viatico", "pernoctada", "viatico_especial"]);
+    expect(filas.map((f) => f.clave).sort()).toEqual(["comida", "km_hora_extra", "km_viatico", "pernoctada", "plus_vacacional_dia", "viatico_especial"]);
+    // El adicional por día de vacaciones (ítem 3.3.2) lo nombra una regla desde el 2/12/2026: sale en la página del acuerdo.
+    expect(filas.find((f) => f.clave === "plus_vacacional_dia")).toEqual({ clave: "plus_vacacional_dia", nombre: "Adicional por vacaciones (ítem 3.3.2)", unidad: "por día", valores: [26753.19] });
     const comida = filas.find((f) => f.clave === "comida");
     expect(comida).toEqual({ clave: "comida", nombre: "Comida (ítem 4.1.12)", unidad: "por día", valores: [17524.83] });
     expect(filas.find((f) => f.clave === "km_viatico").unidad).toBe("por km");

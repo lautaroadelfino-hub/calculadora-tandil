@@ -20,7 +20,11 @@
 // La jornada que no pasa de la completa está en motorLiquidacion.jornadaTope;
 // el 1/12 de Ganancias, en motorLiquidacion.gananciasSac.
 //
-// Corre sobre las capturas vivas de test/fixtures/ (las de producción).
+// Corre sobre las capturas vivas de test/fixtures/ (las de producción), que
+// desde el 2/12/2026 a la noche ya traen lo que se cargó en /admin por estas
+// decisiones: en Comercio, la doceava parte y la pregunta del presentismo; en
+// Camioneros, el adicional por día de vacaciones. Donde hace falta comparar
+// con lo de antes, se arma sacándolo (`comercioDeAntes`, `camionerosDeAntes`).
 
 import { describe, it, expect } from "vitest";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
@@ -47,8 +51,15 @@ const conEmpleador = { tablaContribuciones: semilla, periodoContribuciones: "202
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
 const deComercio = (o = {}, convenio = comercio, periodo = "2026-09") =>
   procesarRecibo(convenio, escalasComercio[periodo], { ...valoresIniciales(convenio.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5, ...o }, null, conEmpleador);
+// Los dos convenios como estaban antes de cargar esos datos.
+const comercioDeAntes = copia(comercio);
+comercioDeAntes.reglas_calculo.presentismo = { aplica_sobre: comercio.reglas_calculo.presentismo.aplica_sobre, porcentaje: 0.08333 };
+comercioDeAntes.inputs_requeridos = comercio.inputs_requeridos.filter((i) => i.origen !== "presentismo");
+const camionerosDeAntes = copia(camioneros);
+delete camionerosDeAntes.reglas_calculo.adicionales_por_unidad.adicional_por_vacaciones_item_3_3_2;
 // Camioneros: el chofer de primera de noviembre de 2026, sin días trabajados (sin comida ni viático).
-const deCamioneros = (o = {}, convenio = camioneros, periodo = "2026-11") =>
+// Por defecto, sin el adicional por día de vacaciones: lo trae la sección que lo prueba.
+const deCamioneros = (o = {}, convenio = camionerosDeAntes, periodo = "2026-11") =>
   procesarRecibo(convenio, escalasCamioneros[periodo], { ...valoresIniciales(convenio.inputs_requeridos), dias_trabajados: 0, ...o }, null, conEmpleador);
 /** Lo fijo del mes de un recibo: de ahí salen la hora extra, el día del feriado y el plus. */
 const fijoDe = (r) => ["Sueldo Básico", "Antigüedad", "Presentismo"].reduce((suma, c) => suma + (r.detalle.find((l) => l.concepto === c)?.monto ?? 0), 0);
@@ -80,7 +91,7 @@ describe("los renglones salen siempre en el mismo orden, venga el convenio como 
   it("lo mismo los adicionales, lo que se paga por unidad y lo que paga el empleador: Camioneros con todo", () => {
     const todo = { antiguedad_años: 10, combustibles: true, caudales: true, materiales_peligrosos: true, dias_trabajados: 22, pernoctes: 3, afiliado_sindicato: true };
     const hoy = deCamioneros(todo);
-    const otroDia = deCamioneros(todo, conLosMapasAlReves(camioneros));
+    const otroDia = deCamioneros(todo, conLosMapasAlReves(camionerosDeAntes));
     expect(conceptos(otroDia)).toEqual(conceptos(hoy));
     expect(otroDia.totales).toEqual(hoy.totales);
     expect(conceptos(hoy).filter((c) => c.startsWith("Adicional")).length).toBe(3);
@@ -97,7 +108,7 @@ describe("el aguinaldo es la mitad de todo lo remunerativo del mes (art. 122 LCT
   it("sin nada variable es la mitad de lo fijo, como antes", () => {
     const r = deComercio({ incluir_sac: true });
     expect(monto(r, "SAC (medio aguinaldo)")).toBeCloseTo(fijoDe(r) / 2, 6);
-    expect(centavos(monto(r, "SAC (medio aguinaldo)"))).toBe(697483.85);
+    expect(centavos(monto(r, "SAC (medio aguinaldo)"))).toBe(697485.99);
     expect(linea(r, "SAC (medio aguinaldo)").detalle).toMatchObject({ tipo: "proporcion", alicuota: 0.5, baseLabel: "todo lo remunerativo del mes" });
   });
 
@@ -107,9 +118,9 @@ describe("el aguinaldo es la mitad de todo lo remunerativo del mes (art. 122 LCT
     expect(variable).toBeGreaterThan(0);
     expect(monto(r, "SAC (medio aguinaldo)")).toBeCloseTo((fijoDe(r) + variable) / 2, 6);
     expect(r.metodo.baseSac).toBeCloseTo(fijoDe(r) + variable, 6);
-    // El caso que se le mostró al dueño: 10 hs al 50%, 4 al 100% y un feriado trabajado.
+    // El caso que se le mostró al dueño: 10 hs al 50%, 4 al 100% y un feriado trabajado (eran $805.593,84 con el presentismo en 8,333%).
     const mostrado = deComercio({ incluir_sac: true, horas_extras_50: 10, horas_extras_100: 4, feriados_trabajados: 1 });
-    expect(centavos(monto(mostrado, "SAC (medio aguinaldo)"))).toBe(805593.84);
+    expect(centavos(monto(mostrado, "SAC (medio aguinaldo)"))).toBe(805596.32);
   });
 
   it("las vacaciones también cuentan: el plus y las horas extras en vacaciones", () => {
@@ -160,7 +171,7 @@ describe("las vacaciones: el día sale del divisor del convenio, y las horas ext
   it("Comercio y Gastronómicos no declaran divisor: el plus sigue siendo lo fijo dividido 150, al centavo", () => {
     const r = deComercio({ dias_vacaciones: 14 });
     expect(monto(r, "Plus vacacional (14 días)")).toBe((fijoDe(r) / 150) * 14);
-    expect(centavos(monto(r, "Plus vacacional (14 días)"))).toBe(130196.98);
+    expect(centavos(monto(r, "Plus vacacional (14 días)"))).toBe(130197.39);
     expect(r.metodo.divisorPlusVacacional).toBe(150);
     const g = procesarRecibo(gastronomicos, escalasGastronomicos["2026-07"], { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", dias_vacaciones: 14 }, null, conEmpleador);
     expect(g.metodo.divisorPlusVacacional).toBe(150);
@@ -187,7 +198,7 @@ describe("las vacaciones: el día sale del divisor del convenio, y las horas ext
     const r = deComercio({ horas_extras_50: 10, horas_extras_100: 4, dias_vacaciones: 14 });
     const horas = monto(r, "Horas Extras 50% (") + monto(r, "Horas Extras 100% (");
     expect(monto(r, "Horas extras en vacaciones (14 días)")).toBeCloseTo((horas / 25) * 14, 6);
-    expect(centavos(monto(r, "Horas extras en vacaciones (14 días)"))).toBe(89835.92);
+    expect(centavos(monto(r, "Horas extras en vacaciones (14 días)"))).toBe(89836.2);
     expect(r.metodo.horasExtrasEnVacaciones).toBe(monto(r, "Horas extras en vacaciones (14 días)"));
     expect(linea(r, "Horas extras en vacaciones").detalle).toMatchObject({ tipo: "vacaciones", cantidad: 14, baseLabel: "las horas extras del mes / 25" });
     // En Camioneros, por 24; y las horas por km no entran.
@@ -225,11 +236,17 @@ describe("las vacaciones: el día sale del divisor del convenio, y las horas ext
 
 describe("lo que el convenio paga por día de vacaciones (Camioneros, ítem 3.3.2: 'sumarlo, con aportes')", () => {
   const NOMBRE = "Adicional por vacaciones (ítem 3.3.2)";
-  const conAdicional = copia(camioneros);
-  conAdicional.reglas_calculo.adicionales_por_unidad.plus_vacacional = {
-    label: NOMBRE, valor: "plus_vacacional_dia", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_vacaciones",
-  };
+  const CLAVE = "adicional_por_vacaciones_item_3_3_2";
+  // El convenio de producción ya lo trae (se cargó desde /admin el 2/12/2026).
+  const conAdicional = camioneros;
   const porDia = escalasCamioneros["2026-11"].valores_del_periodo.plus_vacacional_dia;
+
+  it("está cargado en el convenio como un adicional por día, remunerativo, que cuenta los días de vacaciones", () => {
+    expect(conAdicional.reglas_calculo.adicionales_por_unidad[CLAVE]).toEqual({
+      label: NOMBRE, valor: "plus_vacacional_dia", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_vacaciones",
+    });
+    expect(camionerosDeAntes.reglas_calculo.adicionales_por_unidad[CLAVE]).toBeUndefined();
+  });
 
   it("la cantidad sale de los días de vacaciones, que la calculadora pregunta siempre: el convenio no declara la pregunta", () => {
     expect(CANTIDADES_UNIVERSALES).toEqual(["dias_vacaciones"]);
@@ -238,6 +255,14 @@ describe("lo que el convenio paga por día de vacaciones (Camioneros, ítem 3.3.
     const r = deCamioneros({ dias_vacaciones: 14 }, conAdicional);
     expect(linea(r, NOMBRE)).toMatchObject({ concepto: `${NOMBRE} (14 días)`, tipo: "remunerativo", detalle: { tipo: "por_unidad", cantidad: 14, unidad: "dia", valorUnitario: porDia } });
     expect(centavos(monto(r, NOMBRE))).toBe(374544.66);
+  });
+
+  it("el caso que se comprobó en liquidar.ar al cargarlo: 14 días, chofer de primera con 5 años", () => {
+    const r = deCamioneros({ antiguedad_años: 5, dias_vacaciones: 14 }, conAdicional);
+    expect(centavos(monto(r, "Antigüedad"))).toBe(75991.93);
+    expect(centavos(monto(r, "Plus vacacional"))).toBe(140298.51);
+    expect(centavos(monto(r, NOMBRE))).toBe(374544.66);
+    expect(centavos(r.totales.neto)).toBe(1390893.99);
   });
 
   it("sin vacaciones no hay renglón, y con un día va en singular", () => {
@@ -286,14 +311,16 @@ describe("lo que el convenio paga por día de vacaciones (Camioneros, ítem 3.3.
     const fila = form.porUnidad.find((u) => u.label === NOMBRE);
     expect(fila).toMatchObject({ unidad: "dia", naturaleza: "remunerativo", cantidadDe: "dias_vacaciones", preguntaCantidad: "" });
     const guardado = formToConvenio(form, conAdicional);
-    expect(guardado.reglas_calculo.adicionales_por_unidad.plus_vacacional).toEqual(conAdicional.reglas_calculo.adicionales_por_unidad.plus_vacacional);
+    expect(guardado.reglas_calculo.adicionales_por_unidad).toEqual(conAdicional.reglas_calculo.adicionales_por_unidad);
     expect(guardado.inputs_requeridos).toEqual(conAdicional.inputs_requeridos);
-    // Y cargarlo de cero desde el panel, sobre el convenio de producción, da lo mismo.
+  });
+
+  it("cargarlo de cero desde el panel sobre el convenio de antes da, exacto, el de producción", () => {
     const deCero = formToConvenio(
-      { ...convenioToForm(camioneros), porUnidad: [...convenioToForm(camioneros).porUnidad, { label: NOMBRE, valor: "plus_vacacional_dia", unidad: "dia", naturaleza: "remunerativo", cantidadDe: "dias_vacaciones", preguntaCantidad: "", cantidadPorDefecto: "" }] },
-      camioneros
+      { ...convenioToForm(camionerosDeAntes), porUnidad: [...convenioToForm(camionerosDeAntes).porUnidad, { label: NOMBRE, valor: "plus_vacacional_dia", unidad: "dia", naturaleza: "remunerativo", cantidadDe: "dias_vacaciones", preguntaCantidad: "", cantidadPorDefecto: "" }] },
+      camionerosDeAntes
     );
-    expect(Object.values(deCero.reglas_calculo.adicionales_por_unidad).find((u) => u.label === NOMBRE)).toEqual(conAdicional.reglas_calculo.adicionales_por_unidad.plus_vacacional);
+    expect(deCero.reglas_calculo).toEqual(camioneros.reglas_calculo);
     expect(deCero.inputs_requeridos).toEqual(camioneros.inputs_requeridos);
   });
 
@@ -305,30 +332,45 @@ describe("lo que el convenio paga por día de vacaciones (Camioneros, ítem 3.3.
 
   it("una cantidad que no es una pregunta del convenio ni una de la calculadora sigue frenando", () => {
     const mal = copia(conAdicional);
-    mal.reglas_calculo.adicionales_por_unidad.plus_vacacional.cantidad_de = "dias_de_licencia";
+    mal.reglas_calculo.adicionales_por_unidad[CLAVE].cantidad_de = "dias_de_licencia";
     expect(() => deCamioneros({ dias_vacaciones: 14 }, mal)).toThrow(/"dias_de_licencia", que este convenio no le hace al usuario/);
   });
 });
 
 describe("el presentismo que se puede perder (Comercio, art. 40: 'agregar la pregunta')", () => {
   const PREGUNTA = "¿Cobra el presentismo este mes?";
-  const conPregunta = copia(comercio);
-  conPregunta.reglas_calculo.presentismo.depende_de = PREGUNTA_DEL_PRESENTISMO;
-  conPregunta.inputs_requeridos.push({ id: PREGUNTA_DEL_PRESENTISMO, tipo: "boolean", label: PREGUNTA, default: true, origen: "presentismo" });
+  // El convenio de producción ya trae la pregunta (se cargó desde /admin el 2/12/2026).
+  const conPregunta = comercio;
+  // El mismo convenio sin la pregunta: el presentismo se paga siempre.
+  const sinPregunta = copia(comercio);
+  delete sinPregunta.reglas_calculo.presentismo.depende_de;
+  sinPregunta.inputs_requeridos = comercio.inputs_requeridos.filter((i) => i.origen !== "presentismo");
 
-  it("viene contestada que sí: el recibo es el de siempre", () => {
+  it("está cargada en el convenio: el presentismo cuelga de la pregunta, que es la última", () => {
+    expect(conPregunta.reglas_calculo.presentismo.depende_de).toBe(PREGUNTA_DEL_PRESENTISMO);
+    expect(conPregunta.inputs_requeridos[conPregunta.inputs_requeridos.length - 1]).toEqual({ id: PREGUNTA_DEL_PRESENTISMO, tipo: "boolean", label: PREGUNTA, default: true, origen: "presentismo" });
+  });
+
+  it("viene contestada que sí: el recibo es el mismo que sin la pregunta", () => {
     expect(valoresIniciales(conPregunta.inputs_requeridos)[PREGUNTA_DEL_PRESENTISMO]).toBe(true);
-    expect(deComercio({}, conPregunta).totales).toEqual(deComercio().totales);
-    expect(conceptos(deComercio({}, conPregunta))).toEqual(conceptos(deComercio()));
+    expect(deComercio({}, conPregunta).totales).toEqual(deComercio({}, sinPregunta).totales);
+    expect(conceptos(deComercio({}, conPregunta))).toEqual(conceptos(deComercio({}, sinPregunta)));
   });
 
   it("si contesta que no, no hay presentismo: ni el remunerativo ni el de las sumas no remunerativas", () => {
     const sin = deComercio({ [PREGUNTA_DEL_PRESENTISMO]: false }, conPregunta);
     expect(linea(sin, "Presentismo")).toBeUndefined();
     expect(conceptos(sin).some((c) => /resentismo/.test(c))).toBe(false);
-    // Lo que se le mostró al dueño: el neto baja de $1.251.841,10 a $1.155.541,49.
-    expect(centavos(deComercio().totales.neto)).toBe(1251841.1);
+    // Lo que se comprobó en liquidar.ar al cargarla: de $1.251.844,95 baja a $1.155.541,49.
+    expect(centavos(deComercio().totales.neto)).toBe(1251844.95);
     expect(centavos(sin.totales.neto)).toBe(1155541.49);
+  });
+
+  it("quien llama al motor sin contestarla no cobra presentismo: la pregunta manda", () => {
+    const sinContestar = { ...valoresIniciales(conPregunta.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5 };
+    delete sinContestar[PREGUNTA_DEL_PRESENTISMO];
+    const r = procesarRecibo(conPregunta, escalasComercio["2026-09"], sinContestar, null, conEmpleador);
+    expect(linea(r, "Presentismo")).toBeUndefined();
   });
 
   it("sin presentismo, todo lo que sale de lo fijo baja con él: la hora extra, el feriado, el aguinaldo y el plus", () => {
@@ -357,32 +399,37 @@ describe("el presentismo que se puede perder (Comercio, art. 40: 'agregar la pre
     expect(guardado.inputs_requeridos).toEqual(conPregunta.inputs_requeridos);
   });
 
-  it("tildarla en el panel sobre el Comercio de producción crea la pregunta, al final; destildarla la saca", () => {
-    const conLaTilde = formToConvenio({ ...convenioToForm(comercio), presentismoCondicional: true, presentismoPregunta: PREGUNTA }, comercio);
-    expect(conLaTilde.reglas_calculo.presentismo.depende_de).toBe(PREGUNTA_DEL_PRESENTISMO);
-    expect(conLaTilde.inputs_requeridos).toEqual([...comercio.inputs_requeridos, { id: PREGUNTA_DEL_PRESENTISMO, tipo: "boolean", label: PREGUNTA, default: true, origen: "presentismo" }]);
+  it("tildarla en el panel sobre el convenio sin la pregunta la crea, al final; destildarla la saca", () => {
+    const conLaTilde = formToConvenio({ ...convenioToForm(sinPregunta), presentismoCondicional: true, presentismoPregunta: PREGUNTA }, sinPregunta);
+    expect(conLaTilde.reglas_calculo.presentismo).toEqual(conPregunta.reglas_calculo.presentismo);
+    expect(conLaTilde.inputs_requeridos).toEqual(conPregunta.inputs_requeridos);
     const sinLaTilde = formToConvenio({ ...convenioToForm(conLaTilde), presentismoCondicional: false }, conLaTilde);
     expect(sinLaTilde.reglas_calculo.presentismo.depende_de).toBeUndefined();
-    expect(sinLaTilde.inputs_requeridos).toEqual(comercio.inputs_requeridos);
+    expect(sinLaTilde.inputs_requeridos).toEqual(sinPregunta.inputs_requeridos);
   });
 
   it("sin escribir la pregunta, el panel no deja guardar", () => {
-    expect(() => formToConvenio({ ...convenioToForm(comercio), presentismoCondicional: true, presentismoPregunta: "  " }, comercio)).toThrow(/escribí la pregunta/);
+    expect(() => formToConvenio({ ...convenioToForm(sinPregunta), presentismoCondicional: true, presentismoPregunta: "  " }, sinPregunta)).toThrow(/escribí la pregunta/);
   });
 });
 
 describe("el presentismo de Comercio es la doceava parte (art. 40: 'corregirlo')", () => {
-  it("el panel acepta 1/12 y guarda la fracción exacta, no 8,333%", () => {
-    const guardado = formToConvenio({ ...convenioToForm(comercio), presentismoPct: "1/12" }, comercio);
+  it("está cargada en el convenio, exacta, y el panel la muestra como 1/12", () => {
+    expect(comercio.reglas_calculo.presentismo.porcentaje).toBe(1 / 12);
+    expect(convenioToForm(comercio).presentismoPct).toBe("1/12");
+    // Abrir y guardar no la redondea.
+    expect(formToConvenio(convenioToForm(comercio), comercio).reglas_calculo.presentismo.porcentaje).toBe(1 / 12);
+  });
+
+  it("el panel acepta 1/12 sobre el convenio de antes y guarda la fracción exacta, no 8,333%", () => {
+    const guardado = formToConvenio({ ...convenioToForm(comercioDeAntes), presentismoPct: "1/12" }, comercioDeAntes);
     expect(guardado.reglas_calculo.presentismo.porcentaje).toBe(1 / 12);
     expect(convenioToForm(guardado).presentismoPct).toBe("1/12");
-    // Abrir y guardar de nuevo no la redondea.
-    expect(formToConvenio(convenioToForm(guardado), guardado).reglas_calculo.presentismo.porcentaje).toBe(1 / 12);
   });
 
   it("un porcentaje común se sigue leyendo y mostrando como porcentaje", () => {
-    expect(convenioToForm(comercio).presentismoPct).toBe(8.333);
-    expect(formToConvenio(convenioToForm(comercio), comercio).reglas_calculo.presentismo.porcentaje).toBe(0.08333);
+    expect(convenioToForm(comercioDeAntes).presentismoPct).toBe(8.333);
+    expect(formToConvenio(convenioToForm(comercioDeAntes), comercioDeAntes).reglas_calculo.presentismo.porcentaje).toBe(0.08333);
     const diez = formToConvenio({ ...convenioToForm(comercio), presentismoPct: "10" }, comercio);
     expect(diez.reglas_calculo.presentismo.porcentaje).toBe(0.1);
     expect(convenioToForm(diez).presentismoPct).toBe(10);
@@ -395,14 +442,16 @@ describe("el presentismo de Comercio es la doceava parte (art. 40: 'corregirlo')
   });
 
   it("con la doceava parte el presentismo es la base dividida 12: cuatro pesos más que con 8,333%", () => {
-    const exacto = formToConvenio({ ...convenioToForm(comercio), presentismoPct: "1/12" }, comercio);
+    const antes = deComercio({}, comercioDeAntes);
     const hoy = deComercio();
-    const corregido = deComercio({}, exacto);
     const base = monto(hoy, "Sueldo Básico") + monto(hoy, "Antigüedad");
-    expect(monto(corregido, "Presentismo")).toBeCloseTo(base / 12, 6);
-    expect(centavos(monto(hoy, "Presentismo"))).toBe(107301.25);
-    expect(centavos(monto(corregido, "Presentismo"))).toBe(107305.54);
-    expect(centavos(monto(corregido, "Presentismo No Remunerativo"))).toBe(10500);
+    expect(monto(hoy, "Presentismo")).toBeCloseTo(base / 12, 6);
+    expect(centavos(monto(antes, "Presentismo"))).toBe(107301.25);
+    expect(centavos(monto(hoy, "Presentismo"))).toBe(107305.54);
+    expect(centavos(monto(hoy, "Presentismo No Remunerativo"))).toBe(10500);
+    // El caso de referencia de producción, antes y después de corregirlo.
+    expect(centavos(antes.totales.neto)).toBe(1251841.1);
+    expect(centavos(hoy.totales.neto)).toBe(1251844.95);
   });
 });
 

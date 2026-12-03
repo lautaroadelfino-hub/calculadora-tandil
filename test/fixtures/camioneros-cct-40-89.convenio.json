@@ -94,6 +94,13 @@
         "valor": "comida",
         "con_incidencia": false,
         "cuando": false
+      },
+      "adicional_por_vacaciones_item_3_3_2": {
+        "label": "Adicional por vacaciones (ítem 3.3.2)",
+        "valor": "plus_vacacional_dia",
+        "unidad": "dia",
+        "naturaleza": "remunerativo",
+        "cantidad_de": "dias_vacaciones"
       }
     },
     "jornada": {

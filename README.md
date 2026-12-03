@@ -342,9 +342,12 @@ forma más rápida de romper producción sin que nadie se entere.
 2. `npm run build`.
 3. Pushear a una rama que no sea `main` y mirar la preview que arma Cloudflare.
 4. Probar a mano en producción: Comercio con Vendedor B, 5 años, jornada 48,
-   no afiliado, **septiembre 2026 → neto $1.251.841,10** (con la tabla de
+   no afiliado, con la casilla del presentismo tildada como viene,
+   **septiembre 2026 → neto $1.251.844,95** (con la tabla de
    contribuciones de septiembre y Ganancias jul-dic 2026). Si cambió sin que lo
-   hayas decidido, algo se rompió.
+   hayas decidido, algo se rompió. Hasta el 2/12/2026 eran $1.251.841,10: ese
+   día el presentismo de Comercio pasó de 8,333% a la doceava parte exacta
+   (art. 40). Destildando la casilla del presentismo da $1.155.541,49.
 
    Ojo, son dos canarios distintos. Los tests con pesos fijos usan la foto
    congelada del 13/9/2026 en `test/fixtures/patron/`, que da

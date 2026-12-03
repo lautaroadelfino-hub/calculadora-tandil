@@ -16,7 +16,8 @@
     },
     "presentismo": {
       "aplica_sobre": "basico_mas_antiguedad",
-      "porcentaje": 0.08333
+      "porcentaje": 0.08333333333333333,
+      "depende_de": "cobra_presentismo"
     },
     "retenciones_sindicales": {
       "faecys": {
@@ -104,6 +105,13 @@
       "default": false,
       "id": "afiliado_sindicato",
       "label": "Afiliado al Sindicato (SEC)"
+    },
+    {
+      "id": "cobra_presentismo",
+      "tipo": "boolean",
+      "label": "¿Cobra el presentismo este mes?",
+      "default": true,
+      "origen": "presentismo"
     }
   ]
 }

@@ -18,6 +18,7 @@
 
 import { describe, it, expect } from "vitest";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
+import { CANTIDADES_UNIVERSALES } from "../lib/vocabularioConvenios.js";
 import semilla from "../data/contribuciones.seed.json";
 import convenio from "./fixtures/camioneros-cct-40-89.convenio.json";
 import escalas from "./fixtures/camioneros-cct-40-89.escalas.json";
@@ -39,7 +40,9 @@ describe("Camioneros: el convenio cargado es coherente con el modelo", () => {
   });
 
   it("toda pregunta de la que depende una regla está declarada", () => {
-    const ids = new Set(convenio.inputs_requeridos.map((i) => i.id));
+    // Las cantidades pueden salir también de un campo que la calculadora pregunta siempre:
+    // los días de vacaciones, para el adicional del ítem 3.3.2 (2/12/2026).
+    const ids = new Set([...convenio.inputs_requeridos.map((i) => i.id), ...CANTIDADES_UNIVERSALES]);
     const reglas = convenio.reglas_calculo;
     for (const r of Object.values({ ...reglas.adicionales_remunerativos, ...reglas.adicionales_por_unidad })) {
       if (r.depende_de) expect(ids.has(r.depende_de), r.depende_de).toBe(true);
@@ -100,7 +103,10 @@ describe("Camioneros: canarios de agosto 2026", () => {
       ...porDefecto, antiguedad_años: 10, larga_distancia: true, km_recorridos: 8000, afiliado_sindicato: false, dias_trabajados: 0,
       incluir_sac: true, dias_vacaciones: 14, horas_extras_50: 10,
     }, null, opciones);
-    expect(money(linea(r, "Antigüedad").monto)).toBe(176450.8); // 10% de (básico + km)
+    // Desde el 2/12/2026 el convenio paga además el adicional por día de vacaciones (ítem 3.3.2):
+    // 14 días × $25.132,45. Es remunerativo, así que también lleva antigüedad.
+    expect(money(linea(r, "Adicional por vacaciones").monto)).toBe(351854.3);
+    expect(money(linea(r, "Antigüedad").monto)).toBe(211636.23); // 10% de (básico + km + el adicional de vacaciones)
     expect(money(r.metodo.antiguedadSobreVariables)).toBe(68859.75); // 10% de los km
     expect(money(linea(r, "Jubilación").detalle.base)).toBe(money(r.totales.bruto));
     // La remuneración habitual: básico + 10% del básico.
@@ -112,11 +118,14 @@ describe("Camioneros: canarios de agosto 2026", () => {
     expect(money(linea(r, "Plus vacacional").monto)).toBe(138075.17); // habitual / 120 × 14
     expect(money(linea(r, "Horas extras en vacaciones").monto)).toBe(53935.61); // las horas extras / 24 × 14
     // El aguinaldo (2/12/2026): la mitad de todo lo remunerativo del mes, sin
-    // los km ni su antigüedad, que siguen afuera.
-    const paraElSac = habitual + linea(r, "Horas Extras 50%").monto + linea(r, "Plus vacacional").monto + linea(r, "Horas extras en vacaciones").monto;
+    // los km ni su antigüedad, que siguen afuera. El adicional por día de
+    // vacaciones es parte de las vacaciones: entra, con su antigüedad.
+    const paraElSac =
+      habitual + linea(r, "Horas Extras 50%").monto + linea(r, "Plus vacacional").monto + linea(r, "Horas extras en vacaciones").monto +
+      linea(r, "Adicional por vacaciones").monto * 1.1;
     expect(linea(r, "SAC").detalle.base).toBeCloseTo(paraElSac, 2);
-    expect(money(linea(r, "SAC").detalle.base)).toBe(1467973.33);
-    expect(money(linea(r, "SAC").monto)).toBe(733986.66);
+    expect(money(linea(r, "SAC").detalle.base)).toBe(1855013.06);
+    expect(money(linea(r, "SAC").monto)).toBe(927506.53);
     expect(linea(r, "SAC").detalle.baseLabel).toBe("todo lo remunerativo del mes, sin lo que se paga por km, día o viaje");
     expect(r.totales.bruto - linea(r, "SAC").monto - linea(r, "SAC").detalle.base).toBeCloseTo(linea(r, "Horas extraordinarias por km").monto + r.metodo.antiguedadSobreVariables, 2);
     expect(money(linea(r, "Contribución solidaria").detalle.base)).toBe(habitual);

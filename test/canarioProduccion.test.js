@@ -1,6 +1,6 @@
 // test/canarioProduccion.test.js
 // El canario de producción del README: Comercio, Vendedor B, 5 años, jornada
-// 48, no afiliado, septiembre 2026 → neto $1.251.841,10, verificado a mano en
+// 48, no afiliado, septiembre 2026 → neto $1.251.844,95, verificado a mano en
 // la app. Corre sobre las capturas vivas de test/fixtures/ (las que refresca
 // scripts/capturarFixtures.mjs), no sobre la foto congelada de patron/.
 //
@@ -25,27 +25,29 @@ describe("canario de producción: Comercio, Vendedor B, 5 años, septiembre 2026
     horas_extras_50: 0,
     horas_extras_100: 0,
     afiliado_sindicato: false,
+    // La pregunta del presentismo (2/12/2026) viene contestada que sí.
+    cobra_presentismo: true,
   });
 
   it("básico, antigüedad (1 % por año) y presentismo (8,33 % sobre básico más antigüedad)", () => {
     expect(money(linea(recibo, "Sueldo Básico").monto)).toBe(1226349);
     expect(money(linea(recibo, "Antigüedad").monto)).toBe(61317.45);
-    expect(money(linea(recibo, "Presentismo").monto)).toBe(107301.25);
+    expect(money(linea(recibo, "Presentismo").monto)).toBe(107305.54);
   });
 
   it("la suma no remunerativa del acuerdo, con su antigüedad y su presentismo", () => {
     expect(money(linea(recibo, "Asignación No Remunerativa Base").monto)).toBe(120000);
     expect(money(linea(recibo, "Antigüedad No Remunerativa").monto)).toBe(6000);
-    expect(money(linea(recibo, "Presentismo No Remunerativo").monto)).toBe(10499.58);
+    expect(money(linea(recibo, "Presentismo No Remunerativo").monto)).toBe(10500);
   });
 
   it("totales", () => {
-    expect(money(recibo.totales.bruto)).toBe(1394967.7);
-    expect(money(recibo.totales.noRemunerativo)).toBe(136499.58);
-    expect(money(recibo.totales.retenciones)).toBe(279626.18);
+    expect(money(recibo.totales.bruto)).toBe(1394971.99);
+    expect(money(recibo.totales.noRemunerativo)).toBe(136500);
+    expect(money(recibo.totales.retenciones)).toBe(279627.04);
   });
 
-  it("NETO A COBRAR: $1.251.841,10", () => {
-    expect(money(recibo.totales.neto)).toBe(1251841.1);
+  it("NETO A COBRAR: $1.251.844,95", () => {
+    expect(money(recibo.totales.neto)).toBe(1251844.95);
   });
 });
