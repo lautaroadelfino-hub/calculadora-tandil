@@ -475,7 +475,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
             <label htmlFor="antiguedadAclaracion" className="block text-xs font-medium text-slate-600 mb-1">Aclaración abajo de los años (opcional)</label>
             <input id="antiguedadAclaracion" name="antiguedadAclaracion" value={form.antiguedadAclaracion || ""} onChange={(e) => set("antiguedadAclaracion", e.target.value)} className={inp} />
             <p className="text-[11px] text-slate-400 mt-1">
-              La calculadora la muestra abajo del campo. Camioneros cuenta como un año más de seis meses (ítem 6.1.5).
+              La calculadora la muestra abajo del campo. Camioneros cuenta los años al 31/12 del año anterior, y más de seis meses como uno (ítem 6.1.5).
             </p>
           </div>
         </div>

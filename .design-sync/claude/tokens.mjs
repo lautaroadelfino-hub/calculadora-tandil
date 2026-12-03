@@ -88,7 +88,7 @@ export const LETRA = {
         { name: "boton", fontSize: "16px", lineHeight: 1.5, fontWeight: 700, sample: "Calcular liquidación", usage: "El botón lleno de 52 px. El de 44 va en 15 px; el botón con borde, en 600." },
         { name: "etiqueta", fontSize: "15px", lineHeight: 1.5, fontWeight: 500, sample: "Años de Antigüedad", usage: "El label de un campo. El texto de siempre va en 15 px y 400." },
         { name: "chip", fontSize: "13px", lineHeight: 1.5, fontWeight: 700, sample: "CCT 40/89", usage: "El chip." },
-        { name: "aclaracion", fontSize: "13px", lineHeight: 1.5, fontWeight: 400, sample: "Más de seis meses cuentan como un año.", usage: "Aclaraciones debajo de un campo y avisos, en `tinta-suave`; los errores, en `rose-700`." },
+        { name: "aclaracion", fontSize: "13px", lineHeight: 1.5, fontWeight: 400, sample: "Al 31/12 del año anterior. Más de 6 meses, un año más de antigüedad.", usage: "Aclaraciones debajo de un campo y avisos, en `tinta-suave`; los errores, en `rose-700`." },
       ],
     },
     {

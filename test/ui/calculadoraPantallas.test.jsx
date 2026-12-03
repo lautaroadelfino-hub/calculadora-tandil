@@ -146,12 +146,13 @@ describe("Camioneros: los kilómetros van en el recuadro de larga distancia", ()
   });
 });
 
-describe("Camioneros dice abajo de los años que más de seis meses cuentan como un año (ítem 6.1.5)", () => {
-  // El dueño, 3/12/2026: "lo que diga la norma". El texto se carga desde /admin.
+describe("Camioneros dice abajo de los años cómo se cuentan (ítem 6.1.5)", () => {
+  // El dueño, 3/12/2026: "lo que diga la norma". El texto se carga desde /admin;
+  // el corte al 31/12 se sumó ese mismo día ("de antigüedad" es suyo).
   it("la aclaración va abajo del campo, y el campo la anuncia", async () => {
     await abrir(CAMIONEROS, "2026-11");
     const años = screen.getByLabelText("Años de Antigüedad");
-    const aclaracion = screen.getByText("Más de seis meses cuentan como un año.");
+    const aclaracion = screen.getByText("Al 31/12 del año anterior. Más de 6 meses, un año más de antigüedad.");
     expect(aclaracion.id).toBe("antiguedad_años-ayuda");
     expect(años.getAttribute("aria-describedby")).toBe("antiguedad_años-ayuda");
     expect(años.closest("div").contains(aclaracion)).toBe(true);
@@ -159,7 +160,8 @@ describe("Camioneros dice abajo de los años que más de seis meses cuentan como
 
   it("Comercio, que cuenta los años cumplidos, no dice nada", async () => {
     await abrir(COMERCIO, "2026-09");
-    expect(screen.queryByText(/seis meses/)).toBeNull();
+    expect(screen.queryByText(/31\/12/)).toBeNull();
+    expect(document.getElementById("antiguedad_años-ayuda")).toBeNull();
     expect(screen.getByLabelText("Años de Antigüedad").hasAttribute("aria-describedby")).toBe(false);
   });
 });

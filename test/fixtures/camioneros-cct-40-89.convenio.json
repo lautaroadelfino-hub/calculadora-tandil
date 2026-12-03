@@ -211,7 +211,7 @@
       "default": 0,
       "label": "Años de Antigüedad",
       "tipo": "number",
-      "ayuda": "Más de seis meses cuentan como un año."
+      "ayuda": "Al 31/12 del año anterior. Más de 6 meses, un año más de antigüedad."
     },
     {
       "label": "Horas Extras al 50%",
