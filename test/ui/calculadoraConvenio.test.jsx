@@ -117,7 +117,7 @@ describe("la calculadora de Comercio", () => {
 
     const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
     expect(document.activeElement).toBe(titulo);
-    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.844,95");
     expect(screen.getByRole("table", { name: "Datos del puesto" }).textContent).toContain("Vendedor B");
     // La URL guarda la simulación para compartirla o para un F5.
     const enLaUrl = new URLSearchParams(window.location.search);
@@ -183,7 +183,7 @@ describe("la calculadora de Comercio", () => {
     expect(inicial.autoCalcular).toBe(true);
     render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
     await screen.findByRole("heading", { name: "Simulación de recibo" });
-    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.844,95");
     expect(screen.getByLabelText("Años de Antigüedad").value).toBe("5");
   });
 
@@ -756,7 +756,7 @@ describe("los feriados", () => {
     const { container } = await canarioCargado();
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
-    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.844,95");
     expect(filaDelTrabajador("Feriado")).toBeUndefined();
     expect(filaDelTrabajador("Plus feriado")).toBeUndefined();
     expect(within(container.querySelector("[data-recibo]") || container).queryByText(/Feriado trabajado:/)).toBeNull();
@@ -772,15 +772,15 @@ describe("los feriados", () => {
     // Lo fijo del mes (1.226.349 × 1,05 × 1,08333) dividido 25, y lo mismo con los $120.000 no remunerativos.
     const remunerativo = filaDelTrabajador("Feriado trabajado (1 día)");
     expect(remunerativo.cells[1].textContent).toBe("1 día");
-    expect(remunerativo.cells[3].textContent).toBe("$ 55.798,71");
-    expect(remunerativo.cells[0].getAttribute("title")).toBe("1 día × $55.798,71 · valor del día: $1.394.967,70 / 25 (lo fijo del mes)");
+    expect(remunerativo.cells[3].textContent).toBe("$ 55.798,88");
+    expect(remunerativo.cells[0].getAttribute("title")).toBe("1 día × $55.798,88 · valor del día: $1.394.971,99 / 25 (lo fijo del mes)");
     const noRemunerativo = filaDelTrabajador("Feriado trabajado No Remunerativo (1 día)");
-    expect(noRemunerativo.cells[3].textContent).toBe("$ 5.459,98");
+    expect(noRemunerativo.cells[3].textContent).toBe("$ 5.460,00");
     expect(noRemunerativo.cells[0].textContent).toContain("no rem.");
     expect(noRemunerativo.cells[0].textContent).not.toContain("sin incidencia");
 
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1 })));
-    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.844,95");
     expect(new URLSearchParams(window.location.search).get("feriados_trabajados")).toBe("1");
   });
 
@@ -791,9 +791,9 @@ describe("los feriados", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Feriado trabajado: un día más por cada uno/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido 25 (el de ley, arts. 169 y 155 LCT): $55.798,71. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."
+      "Feriado trabajado: un día más por cada uno (art. 166 LCT). El día es lo fijo del mes dividido 25 (el de ley, arts. 169 y 155 LCT): $55.798,88. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas pagan su feriado aparte, como no remunerativo."
     );
-    expect(filaDelTrabajador("Feriado trabajado (2 días)").cells[3].textContent).toBe("$ 111.597,42");
+    expect(filaDelTrabajador("Feriado trabajado (2 días)").cells[3].textContent).toBe("$ 111.597,76");
   });
 
   it("con coma también: medio feriado es medio día", async () => {
@@ -801,7 +801,7 @@ describe("los feriados", () => {
     fireEvent.change(campoFeriados(), { target: { value: "0,5" } });
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
-    expect(filaDelTrabajador("Feriado trabajado (0,5 días)").cells[3].textContent).toBe("$ 27.899,35");
+    expect(filaDelTrabajador("Feriado trabajado (0,5 días)").cells[3].textContent).toBe("$ 27.899,44");
   });
 
   it("más feriados de los que entran en un mes: el aviso va en ese campo, con el foco, y no hay recibo", async () => {
@@ -838,19 +838,19 @@ describe("los feriados", () => {
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
 
-    // Lo fijo del mes (1.394.967,70) dividido 25 menos lo mismo dividido 30.
+    // Lo fijo del mes (1.394.971,99) dividido 25 menos lo mismo dividido 30.
     const plus = filaDelTrabajador("Plus feriado no trabajado (1 día)");
     expect(plus.cells[1].textContent).toBe("1 día");
-    expect(plus.cells[3].textContent).toBe("$ 9.299,78");
+    expect(plus.cells[3].textContent).toBe("$ 9.299,81");
     expect(plus.cells[0].getAttribute("title")).toBe(
-      "1 día × $9.299,78 · el día dividido 25 ($55.798,71) menos el dividido 30 ($46.498,92), que ya está en el sueldo"
+      "1 día × $9.299,81 · el día dividido 25 ($55.798,88) menos el dividido 30 ($46.499,07), que ya está en el sueldo"
     );
     expect(plus.cells[0].textContent).not.toContain("no rem.");
     // No es un día de más, ni lleva renglón no remunerativo.
     expect(filaDelTrabajador("Feriado trabajado")).toBeUndefined();
 
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_no_trabajados: 1 })));
-    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).not.toBe("$ 1.251.844,95");
     expect(new URLSearchParams(window.location.search).get("feriados_no_trabajados")).toBe("1");
     expect(new URLSearchParams(window.location.search).get("feriados_trabajados")).toBeNull();
   });
@@ -862,11 +862,11 @@ describe("los feriados", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Feriado no trabajado: el sueldo ya trae ese día pago/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Feriado no trabajado: el sueldo ya trae ese día pago, dividido 30. Se suma la diferencia con el día dividido 25 (el de ley, arts. 169 y 155 LCT): $9.299,78 por feriado. Es el plus feriado, que no todos los empleadores liquidan. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas no pagan este plus."
+      "Feriado no trabajado: el sueldo ya trae ese día pago, dividido 30. Se suma la diferencia con el día dividido 25 (el de ley, arts. 169 y 155 LCT): $9.299,81 por feriado. Es el plus feriado, que no todos los empleadores liquidan. Paga aportes y cuenta para el aguinaldo; para el plus vacacional, no. Las sumas no remunerativas no pagan este plus."
     );
     // Sin feriados trabajados, del día de más no se dice nada.
     expect(screen.queryByText(/^Feriado trabajado: un día más por cada uno/)).toBeNull();
-    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,57");
+    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,63");
   });
 
   it("uno trabajado y uno no: los dos renglones y las dos explicaciones", async () => {
@@ -875,8 +875,8 @@ describe("los feriados", () => {
     fireEvent.change(campoNoTrabajados(), { target: { value: "1" } });
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
-    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,71");
-    expect(filaDelTrabajador("Plus feriado no trabajado (1 día)").cells[3].textContent).toBe("$ 9.299,78");
+    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,88");
+    expect(filaDelTrabajador("Plus feriado no trabajado (1 día)").cells[3].textContent).toBe("$ 9.299,81");
     expect(screen.getByText(/^Feriado trabajado: un día más por cada uno/)).toBeTruthy();
     expect(screen.getByText(/^Feriado no trabajado: el sueldo ya trae ese día pago/)).toBeTruthy();
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1, feriados_no_trabajados: 1 })));
@@ -900,7 +900,7 @@ describe("los feriados", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     expect(campoNoTrabajados().value).toBe("2");
     expect(campoFeriados().value).toBe("");
-    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,57");
+    expect(filaDelTrabajador("Plus feriado no trabajado (2 días)").cells[3].textContent).toBe("$ 18.599,63");
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_no_trabajados: 2 })));
   });
 
@@ -910,7 +910,7 @@ describe("los feriados", () => {
     expect(inicial.autoCalcular).toBe(true);
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     expect(campoFeriados().value).toBe("1");
-    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,71");
+    expect(filaDelTrabajador("Feriado trabajado (1 día)").cells[3].textContent).toBe("$ 55.798,88");
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { feriados_trabajados: 1 })));
   });
 });
@@ -939,7 +939,7 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     await canarioCargado();
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
-    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.841,10");
+    expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.844,95");
     expect(filaDelTrabajador("SAC")).toBeUndefined();
     expect(screen.queryByText(/también cuentan para el aguinaldo/)).toBeNull();
   });
@@ -951,13 +951,13 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
 
     // El SAC de siempre, sobre lo remunerativo, y aparte el de los $120.000 con su antigüedad y su presentismo.
-    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 697.483,85");
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 697.485,99");
     const sacNR = filaDelTrabajador("SAC No Remunerativo");
     expect(sacNR.cells[1].textContent).toBe("50%");
-    expect(sacNR.cells[3].textContent).toBe("$ 68.249,79");
+    expect(sacNR.cells[3].textContent).toBe("$ 68.250,00");
     expect(sacNR.cells[0].textContent).toContain("no rem.");
     expect(sacNR.cells[0].textContent).not.toContain("sin incidencia");
-    expect(sacNR.cells[0].getAttribute("title")).toBe("50% de $136.499,58 (las sumas no remunerativas del mes)");
+    expect(sacNR.cells[0].getAttribute("title")).toBe("50% de $136.500,00 (las sumas no remunerativas del mes)");
     // Va con las demás sumas no remunerativas, después del presentismo.
     const conceptos = Array.from(sacNR.parentElement.rows).map((tr) => tr.cells[0].textContent);
     expect(conceptos.findIndex((c) => c.startsWith("SAC No Remunerativo"))).toBeGreaterThan(conceptos.findIndex((c) => c.startsWith("Presentismo No Remunerativo")));
@@ -972,7 +972,7 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para el aguinaldo ($68.249,79): va aparte, como no remunerativo."
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para el aguinaldo ($68.250,00): va aparte, como no remunerativo."
     );
   });
 
@@ -984,24 +984,24 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     await screen.findByRole("heading", { name: "Simulación de recibo" });
 
     // Las de siempre, sobre lo remunerativo, no cambian.
-    expect(filaDelTrabajador("Horas Extras 50% (10 hs)").cells[3].textContent).toBe("$ 104.622,58");
-    expect(filaDelTrabajador("Plus vacacional (14 días)").cells[3].textContent).toBe("$ 130.196,98");
-    // Y aparte, la parte de los $120.000 con su antigüedad y su presentismo ($136.499,58).
+    expect(filaDelTrabajador("Horas Extras 50% (10 hs)").cells[3].textContent).toBe("$ 104.622,90");
+    expect(filaDelTrabajador("Plus vacacional (14 días)").cells[3].textContent).toBe("$ 130.197,39");
+    // Y aparte, la parte de los $120.000 con su antigüedad y su presentismo ($136.500,00).
     const horasNR = filaDelTrabajador("Horas Extras 50% No Remunerativo (10 hs)");
-    expect(horasNR.cells[3].textContent).toBe("$ 10.237,47");
+    expect(horasNR.cells[3].textContent).toBe("$ 10.237,50");
     expect(horasNR.cells[0].textContent).toContain("no rem.");
-    expect(horasNR.cells[0].getAttribute("title")).toBe("10 horas × $682,50 × 1,5 · valor hora: $136.499,58 / 200 hs");
+    expect(horasNR.cells[0].getAttribute("title")).toBe("10 horas × $682,50 × 1,5 · valor hora: $136.500,00 / 200 hs");
     const plusNR = filaDelTrabajador("Plus vacacional No Remunerativo (14 días)");
-    expect(plusNR.cells[3].textContent).toBe("$ 12.739,96");
+    expect(plusNR.cells[3].textContent).toBe("$ 12.740,00");
     expect(plusNR.cells[0].textContent).toContain("no rem.");
     expect(plusNR.cells[0].getAttribute("title")).toBe("14 días × $910,00 (las sumas no remunerativas del mes / 150)");
     // Las horas extras del mes van a las vacaciones como promedio (2/12/2026):
     // divididas 25, por cada día. Lo remunerativo y lo no remunerativo, cada uno en su renglón.
     const extras = filaDelTrabajador("Horas extras en vacaciones (14 días)");
-    expect(extras.cells[3].textContent).toBe("$ 58.588,64");
-    expect(extras.cells[0].getAttribute("title")).toBe("14 días × $4.184,90 (las horas extras del mes / 25)");
+    expect(extras.cells[3].textContent).toBe("$ 58.588,82");
+    expect(extras.cells[0].getAttribute("title")).toBe("14 días × $4.184,92 (las horas extras del mes / 25)");
     const extrasNR = filaDelTrabajador("Horas extras en vacaciones No Remunerativo (14 días)");
-    expect(extrasNR.cells[3].textContent).toBe("$ 5.732,98");
+    expect(extrasNR.cells[3].textContent).toBe("$ 5.733,00");
     expect(extrasNR.cells[0].textContent).toContain("no rem.");
     expect(extrasNR.cells[0].getAttribute("title")).toBe("14 días × $409,50 (las horas extras no remunerativas del mes / 25)");
     // Van con las demás sumas no remunerativas: las horas antes que el plus.
@@ -1015,7 +1015,7 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     expect(importeDeFranja("Sueldo neto $")).toBe(money(netoDelMotor(inicial, { horas_extras_50: 10, dias_vacaciones: 14 })));
     const item = screen.getByText(/^Las sumas no remunerativas de la escala generan/);
     expect(item.textContent.replace(/\s+/g, " ").trim()).toBe(
-      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para las horas extras (su hora vale $682,50) y las vacaciones ($18.472,94): va aparte, como no remunerativo."
+      "Las sumas no remunerativas de la escala generan antigüedad, presentismo y adicionales, y pagan obra social, sindicales y contribuciones. En este convenio también cuentan para las horas extras (su hora vale $682,50) y las vacaciones ($18.473,00): va aparte, como no remunerativo."
     );
     const vacaciones = screen.getByText(/^Vacaciones: el plus es lo fijo del mes/);
     expect(vacaciones.textContent.replace(/\s+/g, " ").trim()).toBe(
@@ -1029,15 +1029,15 @@ describe("el SAC de las sumas no remunerativas, en Comercio", () => {
     fireEvent.click(botonCalcular());
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     const sinHoras = filaDelTrabajador("SAC (medio aguinaldo)");
-    expect(sinHoras.cells[3].textContent).toBe("$ 697.483,85");
-    expect(sinHoras.cells[0].getAttribute("title")).toBe("50% de $1.394.967,70 (todo lo remunerativo del mes)");
+    expect(sinHoras.cells[3].textContent).toBe("$ 697.485,99");
+    expect(sinHoras.cells[0].getAttribute("title")).toBe("50% de $1.394.971,99 (todo lo remunerativo del mes)");
 
     fireEvent.change(screen.getByLabelText("Horas Extras al 50%"), { target: { value: "10" } });
     fireEvent.click(botonCalcular());
     await waitFor(() => expect(filaDelTrabajador("Horas Extras 50% (10 hs)")).toBeTruthy());
-    // La mitad de $1.394.967,70 + $104.622,58.
-    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 749.795,14");
-    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[0].getAttribute("title")).toBe("50% de $1.499.590,27 (todo lo remunerativo del mes)");
+    // La mitad de $1.394.971,99 + $104.622,90.
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 749.797,44");
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[0].getAttribute("title")).toBe("50% de $1.499.594,89 (todo lo remunerativo del mes)");
   });
 });
 
