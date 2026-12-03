@@ -8,7 +8,7 @@
   "cssEntry": "dist/styles.css",
   "tokensGlob": "src/tokens.css",
   "runtimeFontPrefixes": [
-    "Inter"
+    "Figtree"
   ],
   "overrides": {
     "Aviso": {

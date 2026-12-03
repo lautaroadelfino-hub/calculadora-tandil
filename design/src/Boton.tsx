@@ -1,33 +1,40 @@
 import type { ReactNode, ButtonHTMLAttributes } from "react";
 
 export interface BotonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
-  /** El peso visual: primario (verde, la acción principal de la pantalla), secundario (blanco con borde), enlace (texto subrayado) o peligro (rojo). */
-  variante?: "primario" | "secundario" | "enlace" | "peligro";
-  /** Tamaño: md es el del botón "Calcular liquidación"; sm, el de acciones secundarias. */
+  /** El peso visual: primario (lleno, la acción principal de la pantalla), secundario (con borde, las demás acciones) o enlace (texto subrayado). */
+  variante?: "primario" | "secundario" | "enlace";
+  /** Tamaño: md es el de "Calcular liquidación" (52 px); sm, el de las demás acciones (44 px). */
   tamano?: "md" | "sm";
   /** Ocupa todo el ancho (en la calculadora, el botón principal siempre lo hace). */
   ancho?: boolean;
   children: ReactNode;
 }
 
+// QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): el rediseño "Portada D". Los botones van
+// en píldora (rounded-full): el lleno en el color principal y el otro con
+// borde, como `BOTON_PRINCIPAL` y `BOTON_SUAVE` de components/piel.js. Se fue
+// la variante "peligro" (roja): ninguna pantalla pública la usa.
 const VARIANTES: Record<NonNullable<BotonProps["variante"]>, string> = {
-  primario: "bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md hover:shadow-lg rounded-xl",
-  secundario: "bg-white hover:bg-slate-50 text-slate-800 font-semibold border border-slate-300 shadow-sm rounded-xl",
-  enlace: "text-emerald-700 hover:text-emerald-900 font-medium underline underline-offset-2 rounded",
-  peligro: "bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl",
+  primario: "rounded-full bg-principal font-bold text-sobre-principal hover:bg-principal-hover",
+  secundario: "rounded-full border-[1.5px] border-borde-pildora bg-papel font-semibold text-tinta hover:border-borde-hover hover:bg-hoja-hover",
+  enlace: "rounded-[4px] font-semibold text-tinta underline decoration-borde-hover underline-offset-4 hover:decoration-tinta",
 };
 const TAMANOS: Record<NonNullable<BotonProps["tamano"]>, string> = {
-  md: "px-4 py-3.5 text-base",
-  sm: "px-3 py-1.5 text-sm",
+  md: "inline-flex h-[52px] items-center justify-center px-5 text-[16px]",
+  sm: "inline-flex min-h-11 items-center justify-center px-[18px] py-2 text-[15px]",
 };
+/** Color en 0,18 s y, al apretar, se achica apenas; con animaciones reducidas, nada. */
+const MOVIMIENTO = "[transition:background-color_.18s,border-color_.18s,scale_.12s] active:scale-[.98] motion-reduce:transition-none";
+/** El foco: un contorno de 3 px del color principal. */
+const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 
-/** Botón de LiquidAR. El primario es verde y ancho; el enlace es sólo texto subrayado. */
+/** Botón de LiquidAR, en píldora: el primario es lleno; el secundario, con borde; el enlace es sólo texto subrayado. */
 export function Boton({ variante = "primario", tamano = "md", ancho = false, children, type = "button", ...resto }: BotonProps) {
-  const padding = variante === "enlace" ? "" : TAMANOS[tamano];
+  const forma = variante === "enlace" ? "text-[15px]" : `${TAMANOS[tamano]} text-center ${MOVIMIENTO}`;
   return (
     <button
       type={type}
-      className={`${VARIANTES[variante]} ${padding} ${ancho ? "w-full" : ""} transition-all disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400`}
+      className={`${VARIANTES[variante]} ${forma} ${ancho ? "w-full" : ""} ${FOCO} disabled:cursor-not-allowed disabled:opacity-60`}
       {...resto}
     >
       {children}

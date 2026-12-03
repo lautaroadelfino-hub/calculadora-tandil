@@ -147,6 +147,13 @@ en la calculadora.
 - Detrás, el velo de los modales: negro al 50 %, sin esmerilar. Es el único
   negro del sitio público y lo único semitransparente.
 
+## Las piezas de Claude Design
+`design/` (el paquete `liquidar-ui`) y `.design-sync/conventions.md` son lo
+que lee Claude Design para armar pantallas con este diseño; están al día
+desde el 3/12/2026. Copian las clases de la app a mano: si cambia una
+pantalla, se cambia su pieza y su vista previa (`.design-sync/previews/`).
+Cómo se arman y se suben, en `.design-sync/NOTES.md`.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su

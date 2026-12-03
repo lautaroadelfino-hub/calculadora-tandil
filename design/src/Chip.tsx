@@ -1,24 +1,17 @@
 import type { ReactNode } from "react";
 
 export interface ChipProps {
-  /** El color del chip según qué cuenta: neutro (CCT), verde (escalas vigentes), índigo (empleador), celeste (no remunerativo), ámbar (atención), rosa (descuento). */
-  tono?: "neutro" | "verde" | "indigo" | "celeste" | "ambar" | "rosa";
   children: ReactNode;
 }
 
-const TONOS: Record<NonNullable<ChipProps["tono"]>, string> = {
-  neutro: "bg-slate-100 text-slate-700",
-  verde: "bg-emerald-50 text-emerald-800",
-  indigo: "bg-indigo-50 text-indigo-800",
-  celeste: "bg-sky-50 text-sky-800",
-  ambar: "bg-amber-50 text-amber-900",
-  rosa: "bg-rose-50 text-rose-700",
-};
+// QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): el rediseño "Portada D". Hay un solo
+// chip, en píldora y sin colores (`CHIP` de components/piel.js): los chips de
+// colores están entre "lo que no va" de docs/diseno.md. Se fue `tono`.
 
-/** Etiqueta chica y redondeada: "CCT 40/89", "Escalas hasta Agosto 2026", "sin incidencia". Envuelve si no entra; nunca se corta con puntos suspensivos. */
-export function Chip({ tono = "neutro", children }: ChipProps) {
+/** Etiqueta en píldora: "CCT 40/89", "Escala salarial". Una sola, sin colores. Envuelve si no entra; nunca se corta con puntos suspensivos. */
+export function Chip({ children }: ChipProps) {
   return (
-    <span className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-medium [overflow-wrap:anywhere] ${TONOS[tono]}`}>
+    <span className="inline-block rounded-full bg-hoja px-[11px] py-[5px] text-[13px] font-bold text-tinta [overflow-wrap:anywhere]">
       {children}
     </span>
   );

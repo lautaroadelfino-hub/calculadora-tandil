@@ -17,7 +17,12 @@ const TONOS: Record<NonNullable<SeccionReciboProps["tono"]>, string> = {
   rosa: "text-rose-500",
 };
 
-/** Una sección del recibo: título con línea debajo y sus líneas apiladas. */
+// El recibo de la app sigue, desde el 23/9/2026, el modelo del Anexo III del
+// Decreto 407/2026 (components/calculadora/ReciboOficial.jsx), que no está en
+// este paquete. Esta pieza es del formato anterior y no tomó la piel del
+// rediseño (3/12/2026): queda de referencia, no para pantallas nuevas.
+
+/** Formato anterior al recibo oficial: una sección del recibo, título con línea debajo y sus líneas apiladas. */
 export function SeccionRecibo({ titulo, tono = "neutro", nota, children }: SeccionReciboProps) {
   return (
     <section>

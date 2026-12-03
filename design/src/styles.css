@@ -1,20 +1,73 @@
 /* design/src/styles.css
    La hoja de estilos de las piezas de LiquidAR. Tailwind v4 genera sólo las
-   utilidades que usan los componentes de src/. Los colores son la paleta de
-   Tailwind que ya usa la app (emerald, slate, indigo, sky, rose, amber, teal);
-   los nombres de marca están en tokens.css. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+   utilidades que usan los componentes de src/ y sus vistas previas, más las
+   de los tokens (abajo), para armar pantallas nuevas.
+
+   QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): el rediseño "Portada D". La fuente es
+   Figtree (era Inter) y los colores son los de tokens.css, por su función
+   (`papel`, `tinta`, `principal`); de la paleta de Tailwind quedan sólo los
+   colores con significado de la calculadora: índigo (empleador), celeste (no
+   remunerativo), rosa (descuentos y errores) y ámbar (avisos). */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap");
 @import "tailwindcss";
 @import "./tokens.css";
 @source "./";
+@source "../../.design-sync/previews";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Los nombres de tokens.css, como clases (`bg-papel`, `rounded-tarjeta`).
+   "reference": las variables ya las escribe tokens.css, y de noche cambian;
+   acá no se repiten. "inline": cada clase lee la variable, así sigue al modo
+   noche. */
+@theme inline reference {
+  --color-menta: var(--color-menta);
+  --color-menta-luz: var(--color-menta-luz);
+  --color-bosque: var(--color-bosque);
+  --color-bosque-hover: var(--color-bosque-hover);
+  --color-bosque-suave: var(--color-bosque-suave);
+  --color-musgo: var(--color-musgo);
+  --color-fondo: var(--color-fondo);
+  --color-papel: var(--color-papel);
+  --color-tinta: var(--color-tinta);
+  --color-tinta-suave: var(--color-tinta-suave);
+  --color-principal: var(--color-principal);
+  --color-principal-hover: var(--color-principal-hover);
+  --color-sobre-principal: var(--color-sobre-principal);
+  --color-escenario: var(--color-escenario);
+  --color-escenario-luz: var(--color-escenario-luz);
+  --color-escenario-luz-dos: var(--color-escenario-luz-dos);
+  --color-sobre-escenario: var(--color-sobre-escenario);
+  --color-linea: var(--color-linea);
+  --color-borde-pildora: var(--color-borde-pildora);
+  --color-borde-hover: var(--color-borde-hover);
+  --color-hoja: var(--color-hoja);
+  --color-hoja-hover: var(--color-hoja-hover);
+  --radius-tarjeta: var(--radius-tarjeta);
+  --radius-tarjeta-compacta: var(--radius-tarjeta-compacta);
+  --shadow-tarjeta: var(--shadow-tarjeta);
+  --shadow-tarjeta-compacta: var(--shadow-tarjeta-compacta);
+  --shadow-tarjeta-arriba: var(--shadow-tarjeta-arriba);
+  --shadow-buscador: var(--shadow-buscador);
+  --ease-suave: var(--ease-suave);
+  --animate-subir: var(--animate-subir);
+  --animate-deriva: var(--animate-deriva);
+}
+
+/* Las clases de los tokens, aunque ninguna pieza las use todavía: una
+   pantalla nueva armada con estas piezas las encuentra en la hoja. */
+@source inline("bg-{fondo,papel,principal,escenario,hoja,menta,bosque}");
+@source inline("hover:bg-{principal-hover,hoja-hover,bosque-hover}");
+@source inline("text-{tinta,tinta-suave,sobre-principal,sobre-escenario,bosque,bosque-suave,musgo,menta}");
+@source inline("{,hover:}border-{linea,borde-pildora,borde-hover}");
+@source inline("{,hover:}shadow-{tarjeta,tarjeta-compacta,tarjeta-arriba,buscador}");
+@source inline("rounded-{tarjeta,tarjeta-compacta,full} ease-suave motion-safe:animate-subir motion-safe:animate-deriva accent-principal");
 
 body {
   font-family: var(--font-sans);
-  color: var(--color-slate-800);
-  background: var(--color-slate-50);
+  color: var(--color-tinta);
+  background: var(--color-fondo);
   font-variant-numeric: tabular-nums;
 }
