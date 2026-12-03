@@ -17,7 +17,7 @@ const VACIO = {
   id: "", nombre: "", cct: "", activo: true, sector: "privado",
   jornadaHoras: "", jornadaDivisor: "", jornadaDivisorDias: "",
   nrGeneraAdicionales: true, nrGeneraSac: false, nrGeneraHorasExtras: false, nrGeneraVacaciones: false,
-  antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico",
+  antiguedadModo: "lineal", antiguedadPct: "", antiguedadTramos: [], antiguedadBase: "basico", antiguedadAclaracion: "",
   porUnidad: [],
   presentismoPct: "", presentismoBase: "basico_mas_antiguedad",
   presentismoCondicional: false, presentismoDependeDe: "", presentismoPregunta: "", presentismoPreguntaPorDefecto: true,
@@ -470,6 +470,14 @@ export default function ConveniosTab({ onConveniosChanged }) {
               </div>
             </div>
           )}
+
+          <div className="sm:max-w-md">
+            <label htmlFor="antiguedadAclaracion" className="block text-xs font-medium text-slate-600 mb-1">Aclaración abajo de los años (opcional)</label>
+            <input id="antiguedadAclaracion" name="antiguedadAclaracion" value={form.antiguedadAclaracion || ""} onChange={(e) => set("antiguedadAclaracion", e.target.value)} className={inp} />
+            <p className="text-[11px] text-slate-400 mt-1">
+              La calculadora la muestra abajo del campo. Camioneros cuenta como un año más de seis meses (ítem 6.1.5).
+            </p>
+          </div>
         </div>
 
         {/* Presentismo */}

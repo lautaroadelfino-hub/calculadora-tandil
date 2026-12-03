@@ -201,3 +201,41 @@ describe("abrir y guardar sin tocar nada, con los convenios de producción", () 
     expect(guardado.inputs_requeridos.find((i) => i.id === form.adicionales[0].id).label).toBe("¿Texto nuevo?");
   });
 });
+
+describe("la aclaración abajo de los años (Camioneros, ítem 6.1.5; 3/12/2026)", () => {
+  // El campo de los años va en años enteros, y Camioneros cuenta como un año
+  // más de seis meses: la calculadora lo dice abajo del campo. El texto se
+  // carga desde /admin y vive en la pregunta de los años (`ayuda`).
+  const AYUDA = "Más de seis meses cuentan como un año.";
+  const antiguedad = (doc) => doc.inputs_requeridos.find((i) => i.id === "antiguedad_años");
+  const sinAclaracion = () => {
+    const doc = JSON.parse(JSON.stringify(camionerosVivo));
+    delete antiguedad(doc).ayuda;
+    return doc;
+  };
+
+  it("el panel la lee de la pregunta de los años", () => {
+    expect(convenioToForm(camionerosVivo).antiguedadAclaracion).toBe(AYUDA);
+    expect(convenioToForm(comercioVivo).antiguedadAclaracion).toBe("");
+  });
+
+  it("cargarla cambia sólo eso, y la pregunta no se mueve de lugar", () => {
+    const antes = sinAclaracion();
+    const guardado = formToConvenio({ ...convenioToForm(antes), antiguedadAclaracion: `  ${AYUDA} ` }, antes);
+    expect(antiguedad(guardado).ayuda).toBe(AYUDA);
+    expect(sortDeep(guardado)).toEqual(sortDeep(camionerosVivo));
+    expect(guardado.inputs_requeridos.map((i) => i.id)).toEqual(antes.inputs_requeridos.map((i) => i.id));
+  });
+
+  it("vaciarla deja la pregunta como estaba antes, sin `ayuda`", () => {
+    const guardado = formToConvenio({ ...convenioToForm(camionerosVivo), antiguedadAclaracion: "   " }, camionerosVivo);
+    expect("ayuda" in antiguedad(guardado)).toBe(false);
+    expect(sortDeep(guardado)).toEqual(sortDeep(sinAclaracion()));
+  });
+
+  it("un formulario que no la trae no la toca", () => {
+    const form = convenioToForm(camionerosVivo);
+    delete form.antiguedadAclaracion;
+    expect(antiguedad(formToConvenio(form, camionerosVivo)).ayuda).toBe(AYUDA);
+  });
+});

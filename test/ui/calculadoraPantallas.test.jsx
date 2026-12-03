@@ -146,6 +146,24 @@ describe("Camioneros: los kilómetros van en el recuadro de larga distancia", ()
   });
 });
 
+describe("Camioneros dice abajo de los años que más de seis meses cuentan como un año (ítem 6.1.5)", () => {
+  // El dueño, 3/12/2026: "lo que diga la norma". El texto se carga desde /admin.
+  it("la aclaración va abajo del campo, y el campo la anuncia", async () => {
+    await abrir(CAMIONEROS, "2026-11");
+    const años = screen.getByLabelText("Años de Antigüedad");
+    const aclaracion = screen.getByText("Más de seis meses cuentan como un año.");
+    expect(aclaracion.id).toBe("antiguedad_años-ayuda");
+    expect(años.getAttribute("aria-describedby")).toBe("antiguedad_años-ayuda");
+    expect(años.closest("div").contains(aclaracion)).toBe(true);
+  });
+
+  it("Comercio, que cuenta los años cumplidos, no dice nada", async () => {
+    await abrir(COMERCIO, "2026-09");
+    expect(screen.queryByText(/seis meses/)).toBeNull();
+    expect(screen.getByLabelText("Años de Antigüedad").hasAttribute("aria-describedby")).toBe(false);
+  });
+});
+
 describe("Comercio: una casilla sin cantidad atada queda igual", () => {
   it("la del sindicato es sólo la casilla", async () => {
     await abrir(COMERCIO, "2026-09");

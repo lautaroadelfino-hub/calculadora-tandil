@@ -678,7 +678,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                         {input.opciones.map(op => <option key={op} value={op}>{op}</option>)}
                       </select>
                     )}
-                    {input.tipo === "number" && campoNumero(input.id, "w-full", "", CAMPOS_ENTEROS.includes(input.id))}
+                    {input.tipo === "number" && campoNumero(input.id, "w-full", input.ayuda ? `${input.id}-ayuda` : "", CAMPOS_ENTEROS.includes(input.id))}
                     {input.tipo === "boolean" && (
                       <span className={`flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none ${cantidadesDe(input.id).length > 0 ? "py-1" : ""}`}>
                         <span className="flex min-h-10 items-center gap-2.5">
@@ -718,6 +718,9 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                       </>
                     ) : (
                       <>
+                        {/* La aclaración que el convenio pone abajo de un campo, desde /admin
+                            (3/12/2026; Camioneros: más de seis meses cuentan como un año). */}
+                        {input.tipo === "number" && input.ayuda && <span id={`${input.id}-ayuda`} className={`${ACLARACION} mt-1.5`}>{input.ayuda}</span>}
                         {descartaDecimales === input.id && <span role="status" className={`${ACLARACION} mt-1.5`}>Van años enteros.</span>}
                         {cantidadesDe(input.id).map((cantidad) => <Fragment key={cantidad.id}>{mensajeError(cantidad.id)}</Fragment>)}
                       </>
