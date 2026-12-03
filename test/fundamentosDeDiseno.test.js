@@ -153,6 +153,8 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     // El acceso al panel y el panelcito flotante de admin (2/12/2026).
     "app/login/page.jsx",
     "components/AuthNavFloating.jsx",
+    // El cartel de "Reportar error / sugerencia" (3/12/2026): el último de la Fase 4.
+    "components/ReportModal.jsx",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 
