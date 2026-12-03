@@ -410,11 +410,20 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
     "app/calcular/[convenioId]/loading.js",
     "app/login/page.jsx",
     "components/AuthNavFloating.jsx",
+    "components/ReportModal.jsx",
   ];
   const DE_MARCA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|decoration|placeholder|divide)-(?:white|black|bosque|bosque-hover|bosque-suave|menta|menta-luz|musgo)(?![\w-])/g;
+  // El velo de los modales: negro con transparencia, igual de día y de noche
+  // (app/globals.css). Es el único negro que puede ir; sin transparencia, no.
+  const VELO = /(?<![\w:-])bg-black\/\d{2}(?![\w-])/g;
+
+  it("el velo negro está sólo en el cartel de 'Reportar error'", () => {
+    const conVelo = CON_COLORES_POR_FUNCION.filter((ruta) => sinComentarios(leer(ruta)).match(VELO));
+    expect(conVelo).toEqual(["components/ReportModal.jsx"]);
+  });
 
   it.each(CON_COLORES_POR_FUNCION)("%s no usa colores fijos, salvo las letras del isotipo y el dibujo del interruptor", (ruta) => {
-    const usos = [...sinComentarios(leer(ruta)).matchAll(DE_MARCA)].map((m) => m[0].trim().replace(/^["'`:]/, ""));
+    const usos = [...sinComentarios(leer(ruta)).replace(VELO, "").matchAll(DE_MARCA)].map((m) => m[0].trim().replace(/^["'`:]/, ""));
     // Lo único fijo: menta de día y bosque de noche, sobre el color principal (que de noche es la menta).
     expect(usos.filter((uso) => uso !== "text-menta" && uso !== "text-bosque")).toEqual([]);
     const fuente = sinComentarios(leer(ruta));

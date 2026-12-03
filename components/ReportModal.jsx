@@ -1,7 +1,28 @@
+// QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): la piel del rediseño (Fase 4,
+// docs/diseno.md). Era lo último del sitio público con la de antes: grises de
+// Tailwind, el foco azul, el fondo esmerilado y botones cuadrados. Ahora es una
+// tarjeta del sitio, con los campos de la calculadora (48 px, letra de 16), los
+// botones en píldora y la ✕ redonda del menú del celular; con los colores por
+// función, de noche cambia sola. No cambian los textos ni lo que hace. De paso:
+// el error va en rosa, como en el resto del sitio (era ámbar, el color de los
+// avisos), y si no hay conexión ya no muestra el mensaje del navegador en
+// inglés ("Failed to fetch").
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { urlSinDatosSensibles } from "@/lib/permalink";
+import { FOCO, BOTON_PRINCIPAL, BOTON_SUAVE } from "@/components/piel";
+
+/** Los campos, como los de la calculadora y el login. */
+const CAMPO =
+  "mt-1.5 block min-h-12 w-full rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 text-[16px] text-tinta transition-[border-color] duration-[180ms] placeholder:text-tinta-suave hover:border-borde-hover focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-principal motion-reduce:transition-none";
+const ETIQUETA = "block text-[15px] font-medium text-tinta";
+/** La ✕: el botón redondo de 44 px del menú del celular. */
+const CERRAR =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-papel text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
+/** Lo que se dice después de "Enviar reporte". */
+const GRACIAS = "¡Gracias! Recibimos tu reporte.";
+const NO_SALIO = "Error al enviar. Probá nuevamente.";
 
 // La página que viaja con el reporte, sin lo que la URL de una simulación dice
 // de la persona: afiliación sindical, hijos con discapacidad, cónyuge e hijos
@@ -36,6 +57,33 @@ function contextoLegible(context) {
     filas.push([nombre, typeof valor === "object" ? JSON.stringify(valor) : String(valor)]);
   }
   return filas;
+}
+
+/**
+ * "Datos que se envían", plegado. Dice "Ver" y "Ocultar" como los paneles de la
+ * calculadora: sin el triángulo de antes, con el borde de los campos parecía un
+ * campo más. Va sobre la hoja y sin borde. Se arma de nuevo cada vez que se
+ * abre el cartel, así que arranca cerrado. En el celular cada dato va abajo de
+ * su nombre: en dos columnas, la página quedaba en una tira de 11 renglones.
+ */
+function DatosQueSeEnvian({ filas }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <details onToggle={(e) => setAbierto(e.currentTarget.open)} className="rounded-[18px] bg-hoja text-[14px]">
+      <summary className={`flex min-h-12 cursor-pointer select-none list-none items-center justify-between gap-2 rounded-[18px] px-4 [&::-webkit-details-marker]:hidden ${FOCO}`}>
+        <span className="font-semibold text-tinta">Datos que se envían</span>
+        <span className="font-semibold text-tinta-suave">{abierto ? "Ocultar" : "Ver"}</span>
+      </summary>
+      <dl className="grid gap-x-3 px-4 pb-3 text-[13px] sm:grid-cols-[auto_1fr] sm:gap-y-1.5">
+        {filas.map(([k, v]) => (
+          <React.Fragment key={k}>
+            <dt className="mt-2 font-semibold text-tinta-suave first:mt-0 sm:mt-0">{k}</dt>
+            <dd className="text-tinta [overflow-wrap:anywhere]">{v}</dd>
+          </React.Fragment>
+        ))}
+      </dl>
+    </details>
+  );
 }
 
 export default function ReportModal({ open, onClose, triggerRef, context }) {
@@ -148,12 +196,9 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error || "No se pudo enviar el reporte.");
-      }
+      if (!res.ok) throw new Error(`Formspree contestó ${res.status}`);
 
-      setMsg("¡Gracias! Recibimos tu reporte.");
+      setMsg(GRACIAS);
       setDescripcion("");
       setEmail("");
 
@@ -161,8 +206,10 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
       setTimeout(() => {
         handleClose();
       }, 700);
-    } catch (err) {
-      setMsg(err.message || "Error al enviar. Probá nuevamente.");
+    } catch {
+      // Lo que dicen el navegador sin conexión ("Failed to fetch") o Formspree
+      // viene en inglés: a la persona se le dice siempre lo mismo, en castellano.
+      setMsg(NO_SALIO);
     } finally {
       setSending(false);
     }
@@ -180,6 +227,8 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
   // `items-center`, cuando el panel no entraba (el celular acostado, o uno chico
   // con "Datos que se envían" abierto) se cortaba por arriba y por abajo, y no
   // había forma de llegar a la ✕ ni a "Enviar" (revisión del 27/11/2026).
+  // El velo es negro y sin esmerilar: el vidrio no va en el sitio
+  // (docs/diseno.md), y el negro es el mismo de día y de noche.
   return createPortal(
     <div
       ref={backdropRef}
@@ -189,52 +238,50 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
       aria-labelledby="report-title"
       aria-describedby="report-desc"
       data-flotante=""
-      className="fixed inset-0 z-[60] flex justify-center overflow-y-auto overscroll-contain bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex justify-center overflow-y-auto overscroll-contain bg-black/50 p-4"
     >
       <div
         ref={panelRef}
         role="document"
-        className="my-auto w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl outline-none"
+        className="my-auto w-full max-w-lg rounded-tarjeta border border-linea bg-papel p-5 text-tinta shadow-tarjeta-arriba motion-safe:animate-subir sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="report-title" className="text-lg font-semibold text-slate-800">
-              Reportar error / sugerencia
+            {/* Sin cortar antes de la barra: en un celular de 360 px quedaba "/ sugerencia" abajo. */}
+            <h2 id="report-title" className="text-balance text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[24px]">
+              Reportar <span className="whitespace-nowrap">error /</span> sugerencia
             </h2>
-            <p id="report-desc" className="text-sm text-slate-500 mt-1">
+            <p id="report-desc" className="mt-1.5 text-[15px] text-tinta-suave">
               Contanos qué no funcionó o qué te gustaría mejorar.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="rounded-lg px-2 py-1 text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300"
-            aria-label="Cerrar"
-          >
-            ✕
+          <button type="button" onClick={handleClose} className={`${CERRAR} ${FOCO} -mr-1 -mt-1`} aria-label="Cerrar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="mt-4 space-y-3">
+        <form onSubmit={onSubmit} className="mt-5 space-y-4">
           <label className="block">
-            <span className="block text-sm font-medium text-slate-700">Tu email (opcional)</span>
+            <span className={ETIQUETA}>Tu email (opcional)</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border px-3 py-2 outline-none border-slate-200 focus:ring-2 focus:ring-blue-500"
+              className={CAMPO}
               placeholder="tu@email.com"
               autoComplete="email"
             />
           </label>
 
           <label className="block">
-            <span className="block text-sm font-medium text-slate-700">Descripción</span>
+            <span className={ETIQUETA}>Descripción</span>
             <textarea
               ref={textareaRef}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              className="mt-1 w-full rounded-lg border px-3 py-2 outline-none border-slate-200 focus:ring-2 focus:ring-blue-500 min-h-[120px]"
+              className={`${CAMPO} min-h-[120px] py-3`}
               placeholder="Ej: la antigüedad de Vendedor B con 5 años no coincide con mi recibo."
               required
             />
@@ -242,25 +289,13 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
 
           {/* Lo que viaja con el reporte, legible, incluida la página. */}
           {filas.length > 0 || paginaParaElReporte() ? (
-            <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
-              <summary className="cursor-pointer select-none font-medium text-slate-700">
-                Datos que se envían
-              </summary>
-              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                {[...filas, ["Página", paginaParaElReporte()]].filter(([, v]) => v).map(([k, v]) => (
-                  <React.Fragment key={k}>
-                    <dt className="font-medium text-slate-500">{k}</dt>
-                    <dd className="text-slate-700 [overflow-wrap:anywhere]">{v}</dd>
-                  </React.Fragment>
-                ))}
-              </dl>
-            </details>
+            <DatosQueSeEnvian filas={[...filas, ["Página", paginaParaElReporte()]].filter(([, v]) => v)} />
           ) : null}
 
           {msg && (
             <p
-              className={`text-sm ${
-                msg.startsWith("¡Gracias") ? "text-green-700" : "text-amber-700"
+              className={`rounded-[14px] px-3 py-2.5 text-[14px] font-medium ${
+                msg === GRACIAS ? "bg-hoja text-tinta" : "border border-rose-300 bg-rose-50 text-rose-800"
               }`}
               role="status"
             >
@@ -268,19 +303,11 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="rounded-xl px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200"
-            >
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button type="button" onClick={handleClose} className={`${BOTON_SUAVE} ${FOCO}`}>
               Cancelar
             </button>
-            <button
-              type="submit"
-              disabled={sending}
-              className="rounded-xl px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={sending} className={`${BOTON_PRINCIPAL} ${FOCO} disabled:opacity-60`}>
               {sending ? "Enviando…" : "Enviar reporte"}
             </button>
           </div>

@@ -130,13 +130,31 @@ que se abre con Ctrl + Alt + L o con `?admin=1`), desde el 2/12/2026.
   lleno; "Salir" o "Ingresar", con borde). El panel de administración queda
   afuera del rediseño.
 
+## El cartel de "Reportar error / sugerencia"
+`components/ReportModal.jsx`, desde el 3/12/2026. Es el mismo en la portada y
+en la calculadora.
+- Una tarjeta de 24 px de radio con la sombra de lo que va arriba
+  (`shadow-tarjeta-arriba`), que sube al abrirse. Los campos son los de la
+  calculadora (48 px, letra de 16); "Enviar reporte" es el botón lleno y
+  "Cancelar", el de borde; la ✕ es el botón redondo de 44 px del menú del
+  celular, con la cruz dibujada.
+- "Datos que se envían" va sobre `hoja`, sin borde (con borde parecía un
+  campo más), y se abre con "Ver" y "Ocultar", como los paneles de la
+  calculadora. En el celular cada dato va abajo de su nombre.
+- El error va en rosa y el agradecimiento sobre `hoja`. El mensaje es siempre
+  el nuestro: lo que dicen el navegador sin conexión o Formspree viene en
+  inglés.
+- Detrás, el velo de los modales: negro al 50 %, sin esmerilar. Es el único
+  negro del sitio público y lo único semitransparente.
+
 ## Lo que no va
 - Dibujos, ilustraciones, pictogramas, emojis e íconos decorativos. Los pocos
   que hay dicen algo, no adornan: el sol y la luna del interruptor (son su
   rótulo), las estrellas y la flecha de la calificación, el ícono de descarga
   de /acuerdos, las puntas de "anterior" y "siguiente" de un acuerdo, el del
   menú del celular (con 4 links o más) y la torta del recibo.
-- Degradés (salvo las luces del escenario), vidrio esmerilado, fondos semitransparentes.
+- Degradés (salvo las luces del escenario), vidrio esmerilado, fondos semitransparentes
+  (salvo el velo negro detrás de un cartel).
 - Títulos gigantes o negros, líneas finas tipo formulario, tablas en la portada.
 - Rótulos en mayúsculas chiquitas, chips de colores, "→" pegado a un link.
 - Grupos por sector y buscador en la portada: es una sola grilla alfabética
