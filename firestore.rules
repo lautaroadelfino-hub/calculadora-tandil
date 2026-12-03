@@ -18,9 +18,10 @@ rules_version = '2';
 //   - se lee sin registro sólo lo que el sitio necesita: los convenios y sus
 //     escalas, las tablas de Ganancias, las de contribuciones, las novedades y
 //     los acuerdos. Todo lo demás está cerrado hasta que se abra a propósito acá;
-//   - sin registro se puede escribir una sola cosa: crear una calificación de
-//     la tarjeta del recibo (y completarla durante el día siguiente), con
-//     una forma validada campo por campo (ver "Calificaciones", abajo);
+//   - sin registro se pueden escribir dos cosas, con una forma validada campo
+//     por campo: crear una calificación de la tarjeta del recibo (y
+//     completarla durante el día siguiente) y crear un reporte de "Reportar
+//     error / sugerencia" (ver "Calificaciones" y "Reportes", abajo);
 //   - escribe únicamente el administrador, identificado por el UID de su
 //     usuario de Firebase Authentication (desde el 11/10/2026; antes era por el
 //     mail, y cambiar el mail obligaba a republicar las reglas).
@@ -85,9 +86,9 @@ service cloud.firestore {
 
     // --- Calificaciones de la gente (lib/calificaciones.js) -------------
     // La tarjeta "¿Te sirvió este cálculo?" del pie del recibo (desde el
-    // 26/11/2026). Es lo único que alguien sin sesión puede escribir, y por eso
-    // se valida todo: cualquiera puede CREAR una calificación con esta forma
-    // exacta (y de un convenio que existe), y cambiar lo que contestó
+    // 26/11/2026). Con los reportes (abajo), es lo único que alguien sin sesión
+    // puede escribir, y por eso se valida todo: cualquiera puede CREAR una
+    // calificación con esta forma exacta (y de un convenio que existe), y cambiar lo que contestó
     // (estrellas, motivos, perfil y comentario) durante un día (1440 minutos)
     // desde que la creó. Para cambiarla hay que conocer su id, que es al azar y sólo lo sabe
     // el navegador que la creó. Nadie más que el administrador las lee o las
@@ -134,6 +135,32 @@ service cloud.firestore {
                .hasOnly(['estrellas', 'motivos', 'perfil', 'comentario', 'actualizadoEl'])
           && request.resource.data.actualizadoEl == request.time
           && calificacionValida(request.resource.data);
+    }
+
+    // --- Reportes de la gente (lib/reportes.js) -------------------------
+    // El cartel "Reportar error / sugerencia" (components/ReportModal.jsx),
+    // desde el 3/12/2026; hasta ese día iba a Formspree. Cualquiera puede
+    // CREAR un reporte con esta forma exacta. Nadie lo puede cambiar después,
+    // y sólo el administrador los lee (en /admin, pestaña Mensajes) y los
+    // borra. La hora la pone el servidor (`request.time`), no el navegador.
+    // Los largos son los de lib/reportes.js: si se cambian allá, se cambian
+    // acá y se vuelve a pegar en la consola.
+    function reporteValido(d) {
+      return d.keys().hasAll(['descripcion', 'creadoEl'])
+          && d.keys().hasOnly(['descripcion', 'email', 'pagina', 'contexto', 'entorno', 'creadoEl'])
+          && d.descripcion is string && d.descripcion.size() >= 1 && d.descripcion.size() <= 2000
+          && (!('email' in d) || (d.email is string && d.email.size() <= 254 && d.email.matches('^[^@ ]+@[^@ ]+$')))
+          && (!('pagina' in d) || (d.pagina is string && d.pagina.size() <= 2000 && d.pagina.matches('^https?://.+$')))
+          && (!('contexto' in d) || (d.contexto is string && d.contexto.size() >= 1 && d.contexto.size() <= 2000))
+          && (!('entorno' in d) || d.entorno in ['prueba'])
+          && d.creadoEl is timestamp;
+    }
+
+    match /reportes/{reporteId} {
+      allow read, delete: if esAdmin();
+      allow create: if reporteId.matches('^[A-Za-z0-9]{20}$')
+          && reporteValido(request.resource.data)
+          && request.resource.data.creadoEl == request.time;
     }
 
     // --- Todo lo demás está cerrado ------------------------------------

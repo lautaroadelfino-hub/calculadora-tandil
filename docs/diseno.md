@@ -146,8 +146,9 @@ en la calculadora.
   campo más), y se abre con "Ver" y "Ocultar", como los paneles de la
   calculadora. En el celular cada dato va abajo de su nombre.
 - El error va en rosa y el agradecimiento sobre `hoja`. El mensaje es siempre
-  el nuestro: lo que dicen el navegador sin conexión o Formspree viene en
-  inglés.
+  el nuestro: lo que dicen el navegador sin conexión o Firestore viene en
+  inglés. El reporte se guarda en Firestore y se lee en /admin, en Mensajes
+  (`lib/reportes.js`); hasta el 3/12/2026 iba a Formspree.
 - Detrás, el velo de los modales: negro al 50 %, sin esmerilar. Es el único
   negro del sitio público y lo único semitransparente.
 

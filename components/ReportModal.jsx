@@ -7,10 +7,17 @@
 // el error va en rosa, como en el resto del sitio (era ámbar, el color de los
 // avisos), y si no hay conexión ya no muestra el mensaje del navegador en
 // inglés ("Failed to fetch").
+//
+// ADÓNDE VA (3/12/2026, más tarde): ya no a Formspree, que lo mandaba por
+// mail. Se guarda en Firestore, como las calificaciones, y se lee en /admin, en
+// Mensajes (lib/reportes.js). El dueño: "todo llega a /admin". No cambian los
+// textos ni la forma; lo que se guarda es lo mismo que se mandaba.
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { urlSinDatosSensibles } from "@/lib/permalink";
+import { entornoDe } from "@/lib/calificaciones";
+import { MAX_DESCRIPCION, MAX_EMAIL, escrituraDeReporte, enviarReporte, nuevoIdDeReporte } from "@/lib/reportes";
 import { FOCO, BOTON_PRINCIPAL, BOTON_SUAVE } from "@/components/piel";
 
 /** Los campos, como los de la calculadora y el login. */
@@ -167,7 +174,7 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
     if (e.target === backdropRef.current) handleClose();
   };
 
-  // Enviar a Formspree (JSON)
+  // Se guarda en Firestore (lib/reportes.js); se lee en /admin, en Mensajes.
   const onSubmit = async (e) => {
     e.preventDefault();
     if (!descripcion.trim()) {
@@ -180,23 +187,17 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
     setMsg("");
 
     try {
-      const payload = {
-        email: email || undefined,
-        descripcion,
-        pagina: paginaParaElReporte() || undefined,
-        contexto: contextoLegible(context).map(([k, v]) => `${k}: ${v}`).join("\n") || "(sin contexto)",
-      };
-
-      const res = await fetch("https://formspree.io/f/manaynzy", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) throw new Error(`Formspree contestó ${res.status}`);
+      await enviarReporte(
+        escrituraDeReporte({
+          id: nuevoIdDeReporte(),
+          descripcion,
+          email,
+          pagina: paginaParaElReporte(),
+          contexto: contextoLegible(context).map(([k, v]) => `${k}: ${v}`).join("\n"),
+          // Desde la PC o una preview va marcado de prueba, como las calificaciones.
+          entorno: entornoDe(window.location.hostname),
+        })
+      );
 
       setMsg(GRACIAS);
       setDescripcion("");
@@ -207,7 +208,7 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
         handleClose();
       }, 700);
     } catch {
-      // Lo que dicen el navegador sin conexión ("Failed to fetch") o Formspree
+      // Lo que dicen el navegador sin conexión ("Failed to fetch") o Firestore
       // viene en inglés: a la persona se le dice siempre lo mismo, en castellano.
       setMsg(NO_SALIO);
     } finally {
@@ -272,6 +273,7 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
               className={CAMPO}
               placeholder="tu@email.com"
               autoComplete="email"
+              maxLength={MAX_EMAIL}
             />
           </label>
 
@@ -284,6 +286,7 @@ export default function ReportModal({ open, onClose, triggerRef, context }) {
               className={`${CAMPO} min-h-[120px] py-3`}
               placeholder="Ej: la antigüedad de Vendedor B con 5 años no coincide con mi recibo."
               required
+              maxLength={MAX_DESCRIPCION}
             />
           </label>
 

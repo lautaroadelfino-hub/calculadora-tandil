@@ -245,12 +245,23 @@ nada (el panel lo marca). Lo que más conviene mirar:
   siempre, reglas sin pegar: ver `docs/continuidad.md`).
 
 Quien no llega a calcular (por un error) no ve el botón: para eso el aviso
-del error trae "Reportar error / sugerencia", que manda un mail. Ese mail
-lleva la página sin la afiliación sindical ni los datos de la familia.
+del error trae "Reportar error / sugerencia". El reporte lleva la página sin
+la afiliación sindical ni los datos de la familia.
+
+**Los reportes** de "Reportar error / sugerencia" (en la portada, al pie del
+recibo y en el aviso de error) se guardan en la base desde el 3/12/2026 (hasta
+ese día iban por mail, con Formspree): `lib/reportes.js`. Se leen en `/admin`
+→ pestaña **Mensajes**, que es la primera y la que se abre al entrar: ahí
+están juntos los reportes y los comentarios de las calificaciones, lo más
+nuevo arriba y marcado "nuevo". No avisan por mail ni por otro lado. Cada
+reporte trae lo que escribió la persona, su mail si lo dejó (para
+contestarle), la página del cálculo y los datos que vio en "Datos que se
+envían". Los hechos desde la PC o una preview van marcados de prueba, como las
+calificaciones.
 
 **Antes de que funcione hay que pegar las reglas** (ver `firestore.rules`, más
-abajo): las calificaciones son lo único que alguien sin sesión puede escribir
-en la base, y las reglas validan cada campo. Sin el bloque de
+abajo): las calificaciones y los reportes son lo único que alguien sin sesión
+puede escribir en la base, y las reglas validan cada campo. Sin el bloque de
 "calificaciones" en la consola, el botón dice "No pudimos guardar tu
 calificación" y la pestaña, que no puede leerlas. Si algún día se cambian
 los motivos, los perfiles o cualquier dato que se guarda, se cambian en
