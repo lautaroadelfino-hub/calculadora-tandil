@@ -14,12 +14,18 @@ export interface CampoNumeroProps {
   placeholder?: string;
 }
 
-/** Campo numérico de la calculadora: un input de texto con teclado decimal, borde verde al foco y rosa con error. Nunca deja que el navegador frene el envío en silencio. */
+// QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): el rediseño "Portada D". Los campos son
+// los de la calculadora: 48 px de alto, letra de 16 (en el celular, con
+// menos, el navegador agranda la página al tocarlo), radio 14 y borde de
+// 1,5 px; el foco, un contorno de 3 px (nada de `outline-none`, que lo
+// apaga). Con error, rosa también sin foco.
+const CAMPO =
+  "min-h-12 rounded-[14px] border-[1.5px] px-3.5 text-[16px] text-tinta transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2";
+const CAMPO_BIEN = "border-borde-pildora bg-papel hover:border-borde-hover focus-visible:outline-principal";
+const CAMPO_MAL = "border-rose-400 bg-rose-50 focus-visible:outline-rose-400";
+
+/** Campo numérico de la calculadora: un input de texto con teclado decimal, de 48 px, rosa con error. Nunca deja que el navegador frene el envío en silencio. */
 export function CampoNumero({ id, label, value, onChange, ayuda, error, ancho = "completo", placeholder }: CampoNumeroProps) {
-  const base = "border rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white outline-none transition-colors focus:ring-2";
-  const estado = error
-    ? "border-rose-400 bg-rose-50 focus:border-rose-500 focus:ring-rose-100"
-    : "border-slate-300 focus:border-emerald-600 focus:ring-emerald-400";
   return (
     <Campo label={label} htmlFor={id} ayuda={ayuda} error={error}>
       <input
@@ -33,7 +39,7 @@ export function CampoNumero({ id, label, value, onChange, ayuda, error, ancho = 
         placeholder={placeholder}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`${base} ${estado} ${ancho === "corto" ? "w-24 text-center" : "w-full"}`}
+        className={`${CAMPO} ${error ? CAMPO_MAL : CAMPO_BIEN} ${ancho === "corto" ? "w-24 text-center" : "w-full"}`}
       />
     </Campo>
   );

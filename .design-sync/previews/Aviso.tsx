@@ -1,12 +1,4 @@
-import { Aviso, Boton } from "liquidar-ui";
-
-export const DatosCambiados = () => (
-  <div style={{ width: 520 }}>
-    <Aviso tono="atencion" titulo="Cambiaste datos." accion={<Boton tamano="sm">Recalcular</Boton>}>
-      Este recibo es de los datos anteriores.
-    </Aviso>
-  </div>
-);
+import { Aviso } from "liquidar-ui";
 
 export const TablaDeOtroMes = () => (
   <div style={{ width: 520 }}>
@@ -16,24 +8,22 @@ export const TablaDeOtroMes = () => (
   </div>
 );
 
-export const Supuesto = () => (
+export const UnDatoQueNoSeUso = () => (
   <div style={{ width: 520 }}>
     <Aviso tono="info">
-      Cargaste 60 hs semanales, más que la jornada completa de 48: el básico se calculó por jornada completa. Las horas que exceden la jornada se pagan como horas extras, no como más básico.
+      Este convenio no usa la antigüedad: los años que cargaste no cambian el resultado.
     </Aviso>
   </div>
 );
 
 export const Error = () => (
   <div style={{ width: 520 }}>
-    <Aviso tono="error" titulo="Revisá estos datos antes de calcular:">
-      Horas semanales: cargá las horas que trabaja. La jornada completa de este convenio es de 44 hs.
-    </Aviso>
+    <Aviso tono="error">Error al enviar. Probá nuevamente.</Aviso>
   </div>
 );
 
 export const Exito = () => (
   <div style={{ width: 520 }}>
-    <Aviso tono="exito">Link copiado. Pegalo donde quieras: abre esta misma simulación.</Aviso>
+    <Aviso tono="exito">Link copiado.</Aviso>
   </div>
 );

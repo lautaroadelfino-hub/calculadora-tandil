@@ -18,7 +18,12 @@ const COLORES = {
   retencion: { concepto: "text-slate-600", importe: "text-rose-600" },
 };
 
-/** Una línea del recibo: concepto a la izquierda con su explicación debajo, importe a la derecha con números tabulares. */
+// El recibo de la app sigue, desde el 23/9/2026, el modelo del Anexo III del
+// Decreto 407/2026 (components/calculadora/ReciboOficial.jsx), que no está en
+// este paquete. Esta pieza es del formato anterior y no tomó la piel del
+// rediseño (3/12/2026): queda de referencia, no para pantallas nuevas.
+
+/** Formato anterior al recibo oficial: una línea del recibo, concepto con su explicación debajo e importe a la derecha. */
 export function LineaRecibo({ concepto, importe, explicacion, tipo = "remunerativo", sinIncidencia = false }: LineaReciboProps) {
   const c = COLORES[tipo];
   return (

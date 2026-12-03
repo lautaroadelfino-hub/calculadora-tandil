@@ -20,7 +20,12 @@ export interface ComposicionCargasProps {
   costoLaboral: number;
 }
 
-/** La composición de las cargas sociales: por rubro, cuánto pone el empleador y cuánto el trabajador (barra índigo/rosa), el % de las cargas y el % del costo laboral, y la fila de total. */
+// El recibo de la app sigue, desde el 23/9/2026, el modelo del Anexo III del
+// Decreto 407/2026 (components/calculadora/ReciboOficial.jsx), que no está en
+// este paquete. Esta pieza es del formato anterior y no tomó la piel del
+// rediseño (3/12/2026): queda de referencia, no para pantallas nuevas.
+
+/** Formato anterior al recibo oficial: la composición de las cargas sociales, por rubro, cuánto pone el empleador y cuánto el trabajador (barra índigo/rosa), el % de las cargas y el % del costo laboral, y la fila de total. */
 export function ComposicionCargas({ rubros, totalCargas, costoLaboral }: ComposicionCargasProps) {
   return (
     <div>

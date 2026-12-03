@@ -8,16 +8,16 @@ export const Primario = () => (
 
 export const Variantes = () => (
   <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-    <Boton tamano="sm">Recalcular</Boton>
-    <Boton variante="secundario" tamano="sm">Descargar CSV de este mes</Boton>
-    <Boton variante="enlace">Copiar link de esta simulación</Boton>
-    <Boton variante="peligro" tamano="sm">Quitar</Boton>
+    <Boton tamano="sm">Enviar reporte</Boton>
+    <Boton variante="secundario" tamano="sm">Copiar link</Boton>
+    <Boton variante="secundario" tamano="sm">Imprimir o guardar en PDF</Boton>
+    <Boton variante="enlace">Reportar error / sugerencia</Boton>
   </div>
 );
 
 export const Deshabilitado = () => (
   <div style={{ display: "flex", gap: 12 }}>
-    <Boton disabled>Enviando…</Boton>
-    <Boton variante="secundario" tamano="sm" disabled>Guardar cambios</Boton>
+    <Boton tamano="sm" disabled>Enviando…</Boton>
+    <Boton variante="secundario" tamano="sm" disabled>Cancelar</Boton>
   </div>
 );

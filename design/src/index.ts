@@ -1,7 +1,10 @@
 // design/src/index.ts
 // Las piezas de interfaz de LiquidAR. Cada una es la versión presentacional de
 // lo que hoy vive en app/ y components/: mismas clases, mismos colores, sin
-// Firestore ni estado de la página.
+// Firestore ni estado de la página. Desde el 3/12/2026 con la piel del
+// rediseño "Portada D", salvo SeccionRecibo, LineaRecibo, TablaEmpleador y
+// ComposicionCargas, que son del recibo anterior al modelo oficial del
+// Anexo III y quedan de referencia.
 export { Boton } from "./Boton";
 export type { BotonProps } from "./Boton";
 export { Chip } from "./Chip";

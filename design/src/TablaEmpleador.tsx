@@ -23,7 +23,12 @@ export interface TablaEmpleadorProps {
   nota?: string;
 }
 
-/** Las contribuciones a cargo del empleador: tabla de cuatro columnas (concepto, base, unidad, importe) en escritorio y lista apilada en el celular, con subtotal, bruto y costo laboral total. Va antes del bruto, como manda el Decreto 407/2026. */
+// El recibo de la app sigue, desde el 23/9/2026, el modelo del Anexo III del
+// Decreto 407/2026 (components/calculadora/ReciboOficial.jsx), que no está en
+// este paquete. Esta pieza es del formato anterior y no tomó la piel del
+// rediseño (3/12/2026): queda de referencia, no para pantallas nuevas.
+
+/** Formato anterior al recibo oficial: las contribuciones a cargo del empleador, tabla de cuatro columnas (concepto, base, unidad, importe) en escritorio y lista apilada en el celular, con subtotal, bruto y costo laboral total. Va antes del bruto, como manda el Decreto 407/2026. */
 export function TablaEmpleador({ filas, subtotal, brutoMasNoRemunerativo, costoLaboral, nota }: TablaEmpleadorProps) {
   const unidadDe = (l: FilaEmpleador) => (l.unidad === "porcentaje" ? (l.alicuota != null ? pct(l.alicuota) : "sin dato") : "suma fija");
   return (

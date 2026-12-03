@@ -8,8 +8,8 @@ export const PreguntaDelConvenio = () => (
 );
 
 export const OpcionSuelta = () => (
-  <div style={{ width: 360, display: "grid", gap: 12 }}>
-    <Casilla id="sac" label="Incluir SAC (medio aguinaldo)" checked descripcion="También sube las contribuciones del empleador." />
+  <div style={{ width: 360, display: "grid", gap: 4 }}>
+    <Casilla id="sac" label="Incluir SAC (medio aguinaldo)" checked />
     <Casilla id="conyuge" label="Cónyuge / conviviente a cargo" checked={false} />
   </div>
 );
