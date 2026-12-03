@@ -24,7 +24,7 @@
 //   --prueba  arma una hoja por vista y por tema en design/dist/ds-claude/prueba,
 //             con un tokens.css como el de la página, para mirarlas en Chrome.
 // Salida: design/dist/ds-claude/sistema/project/ (ignorado por git).
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execSync } from "node:child_process";
@@ -91,7 +91,15 @@ for (const v of VISTAS) {
 }
 
 // 3. Los textos escritos a mano: el README, el de cada pieza y la portada.
-cpSync(join(AQUI, "textos"), P, { recursive: true });
+// Salen con \n: en Windows git los deja con \r\n (core.autocrlf), y lo que se
+// publica tiene que salir igual en cualquier máquina.
+const copiarTextos = (desde, hasta) => {
+  for (const f of readdirSync(desde, { withFileTypes: true })) {
+    if (f.isDirectory()) copiarTextos(join(desde, f.name), join(hasta, f.name));
+    else escribir(join(hasta, f.name), leer(join(desde, f.name)).replace(/\r\n/g, "\n"));
+  }
+};
+copiarTextos(join(AQUI, "textos"), P);
 
 // 4. bundle.js: una sola función que deja las piezas en window.LiquidarUI y usa el React de la página.
 escribir(
