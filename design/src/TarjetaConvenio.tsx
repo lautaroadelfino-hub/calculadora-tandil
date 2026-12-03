@@ -53,8 +53,8 @@ const PIEZAS = {
     renglon: `${RENGLON} gap-2.5 py-[9px] text-[14px]`,
     principal: `${PILDORA} ${PRINCIPAL} mt-2.5 h-[46px] text-[15px]`,
     dos: "mt-2 grid grid-cols-2 gap-2",
-    // Se ven de 40 px; un borde invisible de 2 px arriba y abajo completa los 44 que se tocan.
-    suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']`,
+    // Se ven de 40 px; un borde invisible de 3,5 px arriba y abajo (contado desde adentro del borde) completa los 44 que se tocan.
+    suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[3.5px] after:content-['']`,
   },
 };
 

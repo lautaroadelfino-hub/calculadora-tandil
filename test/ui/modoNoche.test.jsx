@@ -465,9 +465,11 @@ describe("el interruptor", () => {
   it("se toca en 44 px de alto en los dos tamaños, aunque se vea de 24 y de 28", () => {
     render(<InterruptorDeNoche />);
     const pista = clases(interruptor());
-    // Chico: 24 px (h-6) más 10 arriba y 10 abajo. Desde 520 px: 28 (h-7) más 8 y 8.
-    expect(pista).toEqual(expect.arrayContaining(["h-6", "w-10", "after:absolute", "after:-inset-y-[10px]", "after:content-['']"]));
-    expect(pista).toEqual(expect.arrayContaining(["min-[520px]:h-7", "min-[520px]:w-[52px]", "min-[520px]:after:-inset-y-2"]));
+    // El `after` se cuenta desde adentro del borde (1,5 px arriba y 1,5 abajo).
+    // Chico: 24 px (h-6) menos el borde, 21, más 11,5 arriba y 11,5 abajo.
+    // Desde 520 px: 28 (h-7) menos el borde, 25, más 9,5 y 9,5. Con 10 y 8 medía 42 (3/12/2026).
+    expect(pista).toEqual(expect.arrayContaining(["h-6", "w-10", "border-[1.5px]", "after:absolute", "after:-inset-y-[11.5px]", "after:content-['']"]));
+    expect(pista).toEqual(expect.arrayContaining(["min-[520px]:h-7", "min-[520px]:w-[52px]", "min-[520px]:after:-inset-y-[9.5px]"]));
   });
 
   it("el foco se ve, y con animaciones reducidas la perilla no se desliza", () => {

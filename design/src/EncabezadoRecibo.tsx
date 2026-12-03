@@ -32,7 +32,7 @@ export function EncabezadoRecibo({ titulo = "Simulación de recibo", subtitulo, 
           <button
             type="button"
             onClick={onRecalcular}
-            className="inline-flex min-h-10 items-center rounded-full bg-principal px-4 text-[14px] font-semibold text-sobre-principal transition-[background-color] duration-[180ms] hover:bg-principal-hover focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal motion-reduce:transition-none"
+            className="relative inline-flex min-h-10 items-center rounded-full bg-principal px-4 text-[14px] font-semibold text-sobre-principal transition-[background-color] duration-[180ms] hover:bg-principal-hover focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']"
           >
             Recalcular
           </button>

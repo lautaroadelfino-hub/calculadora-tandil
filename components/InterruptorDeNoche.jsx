@@ -18,6 +18,10 @@
 // - En el celular es más chico (40 x 24 px; desde 520 px, 52 x 28) para entrar
 //   en la barra al lado de los tres links. La zona que se toca mide 44 px de
 //   alto en los dos tamaños: la completa el `after`, que no se ve.
+//   QUÉ CAMBIÓ Y POR QUÉ (3/12/2026): el `after` se mide desde adentro del
+//   borde, no desde afuera. Con 10 y 8 px la zona medía 42 (medido en
+//   liquidar.ar en el repaso final del rediseño); con 11,5 y 9,5 mide 44
+//   aunque el borde se dibuje de 1,5 px, y 45 donde se dibuja de 1.
 // - La elección queda guardada en el navegador (lib/tema.js).
 // - Al tocarlo, la página entera pasa de un tema al otro con un fundido corto
 //   (donde el navegador lo sabe hacer; con animaciones reducidas, de golpe).
@@ -27,7 +31,7 @@ import { alCambiarElTema, aplicarTema, conFundido, estaDeNoche, guardarTema } fr
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const PISTA =
-  "relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border-[1.5px] border-borde-pildora bg-hoja px-[1.5px] transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none after:absolute after:-inset-x-1 after:-inset-y-[10px] after:content-[''] min-[520px]:h-7 min-[520px]:w-[52px] min-[520px]:after:-inset-y-2";
+  "relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border-[1.5px] border-borde-pildora bg-hoja px-[1.5px] transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none after:absolute after:-inset-x-1 after:-inset-y-[11.5px] after:content-[''] min-[520px]:h-7 min-[520px]:w-[52px] min-[520px]:after:-inset-y-[9.5px]";
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 // La perilla recorre lo que le deja la pista: 16 px en el tamaño chico y 24 en el grande.
 const PERILLA =

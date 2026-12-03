@@ -227,8 +227,10 @@ describe("con muchos convenios", () => {
     render(<Portada convenios={convenios(UMBRAL_COMPACTA)} />);
     for (const link of within(tarjetas()[0]).getAllByRole("link").slice(1)) {
       expect(clases(link)).toContain("h-10");
-      // El borde invisible que completa la zona que se toca: 2 px arriba y 2 abajo.
-      expect(clases(link)).toEqual(expect.arrayContaining(["relative", "after:absolute", "after:inset-x-0", "after:-inset-y-[2px]", "after:content-['']"]));
+      // El borde invisible que completa la zona que se toca: 3,5 px arriba y 3,5
+      // abajo, contados desde adentro del borde de 1,5 (40 - 3 + 7 = 44). Con 2
+      // medía 41 (3/12/2026).
+      expect(clases(link)).toEqual(expect.arrayContaining(["relative", "border-[1.5px]", "after:absolute", "after:inset-x-0", "after:-inset-y-[3.5px]", "after:content-['']"]));
     }
   });
 

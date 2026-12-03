@@ -129,9 +129,10 @@ const PIEZAS = {
     principal: `${PILDORA} ${PRINCIPAL} mt-2.5 h-[46px] text-[15px]`,
     dos: "mt-2 grid grid-cols-2 gap-2",
     // La maqueta las dibuja de 40 px y los botones del sitio se tocan en 44 o
-    // más: se ven de 40, y un borde invisible de 2 px arriba y abajo (el
-    // `after`) completa los 44 de la zona que se toca.
-    suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[2px] after:content-['']`,
+    // más: se ven de 40, y un borde invisible arriba y abajo (el `after`)
+    // completa los 44 de la zona que se toca. Se cuenta desde adentro del borde
+    // de 1,5 px: por eso 3,5 y no 2, que daba 41 (3/12/2026).
+    suave: `${PILDORA} ${SUAVE} relative h-10 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-[3.5px] after:content-['']`,
     descripcion: "mt-2 text-[14px] text-tinta-suave [overflow-wrap:anywhere]",
   },
 };
