@@ -224,7 +224,7 @@ describe("la calculadora de Comercio", () => {
     });
     // Nada del sueldo viaja con la calificación.
     expect(Object.keys(campos).some((k) => /neto|bruto|antig|basico|importe/i.test(k))).toBe(false);
-    expect(JSON.stringify(campos)).not.toContain("1251841");
+    expect(JSON.stringify(campos)).not.toContain("1251844");
 
     // Cambia un dato después de calificar y el recibo se recalcula solo, sin
     // tocar ningún botón: cada recibo lleva su tira y se puede calificar. Como

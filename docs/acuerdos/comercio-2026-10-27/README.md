@@ -115,6 +115,16 @@ README), calculado con el motor sobre estas escalas:
 | Noviembre | $1.453.163,15 | $1.323.688,44 |
 | Diciembre | $1.505.011,38 | $1.318.927,58 |
 
+Esos números son los del día de la carga. Desde el 2/12/2026 el presentismo es
+la doceava parte exacta (antes, 8,333%) y todos suben unos pesos:
+
+| Mes | Bruto | Neto |
+|---|---|---|
+| Septiembre | $1.394.971,99 | $1.251.844,95 |
+| Octubre | $1.424.070,38 | $1.300.269,15 |
+| Noviembre | $1.453.167,63 | $1.323.692,44 |
+| Diciembre | $1.505.016,01 | $1.318.931,64 |
+
 Diciembre da un neto menor que noviembre aunque el bruto sube: se va la
 cuota de $25.000 y los $20.000 que pasan al básico pagan aportes.
 

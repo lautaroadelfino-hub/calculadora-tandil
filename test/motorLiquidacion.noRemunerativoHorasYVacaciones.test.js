@@ -60,8 +60,8 @@ const sinLasDos = conReglas(comercio, { [HORAS]: undefined, [VACACIONES]: undefi
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
 const deComercio = (o = {}, convenio = comercio, periodo = "2026-09") =>
   procesarRecibo(convenio, escalasComercio[periodo], { ...valoresIniciales(convenio.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5, ...o }, null, conEmpleador);
-// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (8,333%).
-const NR_DEL_MES = 120000 * 1.05 * 1.08333;
+// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (la doceava parte).
+const NR_DEL_MES = 120000 * 1.05 * (1 + 1 / 12);
 
 describe("las declara el convenio, cada una por su lado, y por defecto no", () => {
   it("Comercio declara las dos; Camioneros y Gastronómicos, ninguna", () => {
@@ -134,7 +134,7 @@ describe("Comercio: las horas extras de las sumas no remunerativas", () => {
   });
 
   it("guardan con las horas remunerativas la proporción de las sumas con lo fijo del mes", () => {
-    const proporcion = NR_DEL_MES / (1226349 * 1.05 * 1.08333);
+    const proporcion = NR_DEL_MES / (1226349 * 1.05 * (1 + 1 / 12));
     expect(monto(con, H50_NR) / monto(con, "Horas Extras 50% (10 hs)")).toBeCloseTo(proporcion, 8);
     expect(monto(con, H100_NR) / monto(con, "Horas Extras 100% (4 hs)")).toBeCloseTo(proporcion, 8);
   });
@@ -211,7 +211,7 @@ describe("Comercio: las vacaciones de las sumas no remunerativas", () => {
   });
 
   it("guarda con el plus remunerativo la proporción de las sumas con lo fijo del mes", () => {
-    expect(monto(con, PLUS_NR) / monto(con, "Plus vacacional (14 días)")).toBeCloseTo(NR_DEL_MES / (1226349 * 1.05 * 1.08333), 8);
+    expect(monto(con, PLUS_NR) / monto(con, "Plus vacacional (14 días)")).toBeCloseTo(NR_DEL_MES / (1226349 * 1.05 * (1 + 1 / 12)), 8);
   });
 
   it("el plus de lo remunerativo no cambia: $130.197,39", () => {

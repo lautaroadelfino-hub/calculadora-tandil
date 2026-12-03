@@ -85,9 +85,9 @@ describe("Comercio (CCT 130/75): la ley tal cual, el día es lo fijo del mes div
   const con = deComercio({ feriados_trabajados: 1 });
 
   it("un feriado trabajado suma un día: (básico + antigüedad + presentismo) / 25", () => {
-    // Vendedor B de septiembre: 1.226.349 + 5% + 8,333% de las dos cosas.
+    // Vendedor B de septiembre: 1.226.349 + 5% + la doceava parte de las dos cosas.
     const basico = 1226349;
-    const fijo = basico * 1.05 * 1.08333;
+    const fijo = basico * 1.05 * (1 + 1 / 12);
     expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
     expect(monto(con, "Feriado trabajado (1 día)")).toBeCloseTo(fijo / 25, 4);
     expect(centavos(monto(con, "Feriado trabajado (1 día)"))).toBe(55798.88);
@@ -108,8 +108,8 @@ describe("Comercio (CCT 130/75): la ley tal cual, el día es lo fijo del mes div
   });
 
   it("las sumas no remunerativas pagan su feriado aparte, como no remunerativo: 'sí en Comercio'", () => {
-    // $120.000 no remunerativos, con su antigüedad (5%) y su presentismo (8,333%).
-    const noRemunerativoFijo = 120000 * 1.05 * 1.08333;
+    // $120.000 no remunerativos, con su antigüedad (5%) y su presentismo (la doceava parte).
+    const noRemunerativoFijo = 120000 * 1.05 * (1 + 1 / 12);
     const nr = linea(con, "Feriado trabajado No Remunerativo (1 día)");
     expect(nr.tipo).toBe("no_remunerativo");
     expect(nr.sinIncidencia).toBeUndefined();
@@ -124,7 +124,7 @@ describe("Comercio (CCT 130/75): la ley tal cual, el día es lo fijo del mes div
     const julio = deComercio({ feriados_trabajados: 1 }, "2026-07");
     expect(julio.detalle.some((l) => l.sinIncidencia)).toBe(true);
     // La base no remunerativa del feriado son los $120.000 con sus adicionales: los $25.000 no entran.
-    expect(linea(julio, "Feriado trabajado No Remunerativo").monto).toBeCloseTo((120000 * 1.05 * 1.08333) / 25, 4);
+    expect(linea(julio, "Feriado trabajado No Remunerativo").monto).toBeCloseTo((120000 * 1.05 * (1 + 1 / 12)) / 25, 4);
   });
 
   it("dos feriados son dos días; medio feriado, medio día", () => {
@@ -356,7 +356,7 @@ describe("Comercio: el feriado no trabajado paga el plus feriado, el día a 25 m
   const PLUS = "Plus feriado no trabajado";
 
   it("un feriado no trabajado suma lo fijo del mes dividido 25 menos lo mismo dividido 30: $9.299,81", () => {
-    const fijo = 1226349 * 1.05 * 1.08333;
+    const fijo = 1226349 * 1.05 * (1 + 1 / 12);
     expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
     expect(monto(con, `${PLUS} (1 día)`)).toBeCloseTo(fijo / 25 - fijo / 30, 4);
     expect(centavos(monto(con, `${PLUS} (1 día)`))).toBe(9299.81);

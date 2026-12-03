@@ -104,7 +104,7 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
     const delPlus = filas.filter((f) => f.linea && /feriado/i.test(f.linea.concepto));
     expect(delPlus).toHaveLength(1);
     expect(filas.indexOf(delPlus[0])).toBeLessThan(separador);
-    expect(delPlus[0].explicacion).toMatch(/^2 días × \$ ?8\.932,74 · el día dividido 25 \(\$[\d.,]+\) menos el dividido 30 \(\$[\d.,]+\), que ya está en el sueldo$/);
+    expect(delPlus[0].explicacion).toMatch(/^2 días × \$ ?8.932,76 · el día dividido 25 \(\$[\d.,]+\) menos el dividido 30 \(\$[\d.,]+\), que ya está en el sueldo$/);
     // Camioneros: el día es el jornal, dividido 24.
     const c = procesarRecibo(camioneros, escalasCamioneros["2026-08"], { ...porDefectoCamioneros, antiguedad_años: 5, feriados_no_trabajados: 1 }, null, { ...opciones, periodo: "2026-08" });
     expect(celdasDeLinea(linea(c, "Plus feriado no trabajado (1 día)"))).toMatchObject({ unidad: "1 día", baseNota: "el día a 24 menos el día a 30" });

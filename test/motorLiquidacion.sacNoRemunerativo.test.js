@@ -48,8 +48,8 @@ const comercioSinRegla = conRegla(comercio, undefined);
 // Comercio: el canario de producción (Vendedor B, 5 años, septiembre 2026).
 const deComercio = (o = {}, periodo = "2026-09", convenio = comercio, opciones = conEmpleador) =>
   procesarRecibo(convenio, escalasComercio[periodo], { ...valoresIniciales(convenio.inputs_requeridos), categoria: "Vendedor B", antiguedad_años: 5, ...o }, null, opciones);
-// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (8,333%).
-const NR_DEL_MES = 120000 * 1.05 * 1.08333;
+// Los $120.000 no remunerativos con su antigüedad (5%) y su presentismo (la doceava parte).
+const NR_DEL_MES = 120000 * 1.05 * (1 + 1 / 12);
 
 describe("lo declara el convenio, y por defecto no", () => {
   it("Comercio lo declara; Camioneros y Gastronómicos no", () => {
