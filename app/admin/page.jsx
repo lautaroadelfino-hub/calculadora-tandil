@@ -1,7 +1,11 @@
 "use client";
 // Panel de administración con secciones:
-//   Escalas paritarias · Convenios (reglas) · Ganancias · Contribuciones · Acuerdos · Novedades · Calificaciones
+//   Mensajes · Escalas paritarias · Convenios (reglas) · Ganancias · Contribuciones · Acuerdos · Novedades · Calificaciones
 // Cada sección vive en components/admin/*.jsx.
+//
+// Mensajes va primero y es la que se abre al entrar: lo que escribió la gente
+// (los reportes y los comentarios de las calificaciones) no avisa por ningún
+// otro lado (components/admin/MensajesTab.jsx).
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { collection, getDocs } from "firebase/firestore";
@@ -9,6 +13,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { db, auth } from "@/lib/firebase";
 import { marcarSesion, borrarMarcaDeSesion } from "@/lib/sesion";
 
+import MensajesTab from "@/components/admin/MensajesTab";
 import EscalasTab from "@/components/admin/EscalasTab";
 import ConveniosTab from "@/components/admin/ConveniosTab";
 import GananciasTab from "@/components/admin/GananciasTab";
@@ -18,6 +23,7 @@ import AcuerdosTab from "@/components/admin/AcuerdosTab";
 import CalificacionesTab from "@/components/admin/CalificacionesTab";
 
 const TABS = [
+  { id: "mensajes", label: "Mensajes", icon: "✉️" },
   { id: "escalas", label: "Escalas paritarias", icon: "📊" },
   { id: "convenios", label: "Convenios", icon: "⚙️" },
   { id: "ganancias", label: "Ganancias", icon: "💰" },
@@ -33,7 +39,7 @@ export default function AdminPage() {
   const [verificando, setVerificando] = useState(true);
   const [accesoPermitido, setAccesoPermitido] = useState(false);
   const [convenios, setConvenios] = useState([]);
-  const [tabActiva, setTabActiva] = useState("escalas");
+  const [tabActiva, setTabActiva] = useState("mensajes");
 
   useEffect(() => {
     if (!auth) return;
@@ -98,7 +104,7 @@ export default function AdminPage() {
       <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-800">Panel de Administración</h1>
-          <p className="text-gray-500 text-sm mt-1">Escalas, convenios, impuestos, contribuciones patronales, acuerdos, novedades y calificaciones</p>
+          <p className="text-gray-500 text-sm mt-1">Mensajes, escalas, convenios, impuestos, contribuciones patronales, acuerdos, novedades y calificaciones</p>
         </div>
         <button
           onClick={cerrarSesion}
@@ -130,6 +136,7 @@ export default function AdminPage() {
 
       {/* Contenido de la pestaña activa */}
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6">
+        {tabActiva === "mensajes" && <MensajesTab convenios={convenios} />}
         {tabActiva === "escalas" && <EscalasTab convenios={convenios} />}
         {tabActiva === "convenios" && (
           <ConveniosTab convenios={convenios} onConveniosChanged={cargarConveniosActivos} />

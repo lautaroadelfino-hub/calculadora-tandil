@@ -12,7 +12,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 | GitHub (`lautaroadelfino-hub/calculadora-tandil`) | la cuenta del dueño | El código. Todo lo que llega a `main` se despliega solo |
 | Cloudflare Pages | la cuenta del dueño | Construye y publica el sitio en cada push; variables de entorno del build |
 | Dominio `liquidar.ar` | la cuenta del dueño en el registrador | DNS apuntando a Cloudflare |
-| Formspree (formulario `manaynzy`, el botón "Reportar error / sugerencia") | `info@liquidar.ar` | Cada envío llega por mail a `info@liquidar.ar`; el formulario se administra en formspree.io con esa cuenta |
+| Formspree (formulario `manaynzy`) | `info@liquidar.ar` | **Sin uso desde el 3/12/2026.** Los reportes de "Reportar error / sugerencia" se guardan en Firestore y se leen en `/admin` → Mensajes. La cuenta se puede cerrar |
 
 ## Qué se rompe si...
 
@@ -34,15 +34,21 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   Hasta entonces, `next` se queda en `^16`.
 - **Firestore no responde:** el sitio muestra "No pudimos traer los datos" y
   sigue en pie; vuelve solo cuando Firestore vuelve.
-- **Alguien llena las calificaciones de basura:** cualquiera puede crear
-  calificaciones sin registrarse (lib/calificaciones.js), así que un programa
-  podría cargar miles iguales. Se limpian desde `/admin` → Calificaciones →
+- **Alguien llena las calificaciones o los reportes de basura:** cualquiera
+  puede crear calificaciones y reportes sin registrarse (lib/calificaciones.js,
+  lib/reportes.js), así que un programa podría cargar miles iguales. Las
+  calificaciones se limpian desde `/admin` → Calificaciones →
   "Todas las calificaciones del filtro": filtrar por días y convenio, bajar
-  el CSV por las dudas, y "Borrar las N del filtro". Si pasa seguido, la
-  salida es que la tarjeta escriba por una ruta del propio sitio en Cloudflare
+  el CSV por las dudas, y "Borrar las N del filtro". Los reportes, de a uno
+  desde `/admin` → Mensajes. Si pasa seguido, la salida es que la tarjeta y
+  el cartel escriban por una ruta del propio sitio en Cloudflare
   que limite por IP y escriba con una cuenta propia, y
   que firestore.rules deje crear sólo a esa cuenta. App Check no sirve: se
   fuerza para todo Firestore y cortaría las lecturas sin sesión del sitio.
+- **El cartel de "Reportar error / sugerencia" dice "Error al enviar":** casi
+  seguro, las reglas de la consola no tienen el bloque de `reportes` de
+  `firestore.rules` (se agregó el 3/12/2026). En `/admin` → Mensajes se nota
+  porque dice que no se pudieron leer los reportes.
 - **La tarjeta de calificaciones dice "No pudimos guardar tu calificación":**
   casi seguro, las reglas de la consola no son las de `firestore.rules` (se
   agregó un dato en lib/calificaciones.js y no se volvieron a pegar). En el
@@ -87,7 +93,8 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 (convenios, escalas, Ganancias, contribuciones, novedades, acuerdos) y un
 `resumen.txt`. Los archivos de los acuerdos (PDF y demás) viven en Firebase
 Storage y **no entran en este respaldo**: se bajan desde la consola de Firebase
-(Storage → carpeta `acuerdos`).
+(Storage → carpeta `acuerdos`). Las calificaciones y los reportes tampoco: sólo
+los lee el administrador, y el respaldo no usa sesión.
 Conviene hacerlo **antes de cargar un mes** y guardar las carpetas en otro
 lado (un pendrive, Drive).
 

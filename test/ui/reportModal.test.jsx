@@ -6,7 +6,9 @@
 // teclado, se cierra y manda lo mismo que antes, y lo que trajo la piel (los
 // campos y botones del sitio, el error en rosa y en castellano).
 //
-// Formspree se reemplaza entero: nada sale a la red.
+// Desde el 3/12/2026 el reporte no va a Formspree: se guarda en Firestore y se
+// lee en /admin (lib/reportes.js). Lo que se guarda es lo mismo que se mandaba.
+// La red se reemplaza entera: nada sale de verdad.
 
 import React, { useRef, useState } from "react";
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
@@ -55,15 +57,17 @@ const abrir = async (props) => {
 const escribir = (modal, etiqueta, valor) => fireEvent.change(within(modal).getByLabelText(etiqueta), { target: { value: valor } });
 const enviar = (modal) => fireEvent.click(within(modal).getByRole("button", { name: "Enviar reporte" }));
 
-let formspree;
+/** El fetch simulado: lo que el cartel manda a Firestore. */
+let red;
 beforeEach(() => {
-  formspree = vi.fn();
-  vi.stubGlobal("fetch", formspree);
+  red = vi.fn();
+  vi.stubGlobal("fetch", red);
   window.history.replaceState(null, "", "/calcular/comercio-cct-130-75?periodo=2026-09&categoria=Vendedor+B&afiliado_sindicato=1&hijos=2");
 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, "", "/");
 });
 
@@ -153,35 +157,43 @@ describe("el cartel de 'Reportar error / sugerencia'", () => {
     enviar(modal);
     const aviso = await within(modal).findByRole("status");
     expect(aviso.textContent).toBe("Contanos brevemente el problema.");
-    expect(formspree).not.toHaveBeenCalled();
+    expect(red).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(within(modal).getByLabelText("Descripción"));
   });
 
-  it("manda a Formspree lo mismo que antes, agradece y se cierra solo", async () => {
-    formspree.mockResolvedValue({ ok: true, json: async () => ({}) });
+  it("lo guarda en Firestore con lo mismo que mandaba a Formspree, agradece y se cierra solo", async () => {
+    red.mockResolvedValue({ ok: true, json: async () => ({}) });
     const alCerrar = vi.fn();
     const modal = await abrir({ alCerrar });
     escribir(modal, "Tu email (opcional)", "alguien@ejemplo.com");
     escribir(modal, "Descripción", "La antigüedad no me coincide.");
     enviar(modal);
     expect((await within(modal).findByRole("status")).textContent).toBe("¡Gracias! Recibimos tu reporte.");
-    expect(formspree).toHaveBeenCalledTimes(1);
-    const [url, pedido] = formspree.mock.calls[0];
-    expect(url).toBe("https://formspree.io/f/manaynzy");
+    expect(red).toHaveBeenCalledTimes(1);
+    const [url, pedido] = red.mock.calls[0];
+    expect(url).toMatch(/^https:\/\/firestore\.googleapis\.com\/v1\/projects\/[^/]+\/databases\/\(default\)\/documents:commit$/);
     expect(pedido.method).toBe("POST");
-    const cuerpo = JSON.parse(pedido.body);
-    expect(Object.keys(cuerpo)).toEqual(["email", "descripcion", "pagina", "contexto"]);
+    const [escritura] = JSON.parse(pedido.body).writes;
+    // Un documento nuevo de la colección de los reportes, con la hora del servidor.
+    expect(escritura.update.name).toMatch(/\/documents\/reportes\/[A-Za-z0-9]{20}$/);
+    expect(escritura.currentDocument).toEqual({ exists: false });
+    expect(escritura.updateTransforms).toEqual([{ fieldPath: "creadoEl", setToServerValue: "REQUEST_TIME" }]);
+    const cuerpo = Object.fromEntries(Object.entries(escritura.update.fields).map(([k, v]) => [k, v.stringValue]));
+    expect(Object.keys(cuerpo)).toEqual(["descripcion", "email", "pagina", "contexto", "entorno"]);
     expect(cuerpo.email).toBe("alguien@ejemplo.com");
     expect(cuerpo.descripcion).toBe("La antigüedad no me coincide.");
+    expect(cuerpo.pagina).toContain("categoria=Vendedor+B");
     expect(cuerpo.pagina).not.toMatch(/afiliado_sindicato|hijos/);
     expect(cuerpo.contexto.split("\n")[0]).toBe("Pantalla: Calculadora Empleados de Comercio");
+    // jsdom corre en localhost: va marcado de prueba, como las calificaciones hechas desde la PC.
+    expect(cuerpo.entorno).toBe("prueba");
     // Se cierra solo, un respiro después (700 ms).
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
     expect(alCerrar).toHaveBeenCalledTimes(1);
   });
 
   it("mientras manda, el botón dice 'Enviando…' y no se puede apretar de nuevo", async () => {
-    formspree.mockReturnValue(new Promise(() => {}));
+    red.mockReturnValue(new Promise(() => {}));
     const modal = await abrir();
     escribir(modal, "Descripción", "Algo no anda.");
     enviar(modal);
@@ -191,9 +203,10 @@ describe("el cartel de 'Reportar error / sugerencia'", () => {
 
   it.each([
     ["sin conexión", () => Promise.reject(new TypeError("Failed to fetch"))],
-    ["si Formspree contesta con un error", () => Promise.resolve({ ok: false, status: 422, json: async () => ({ error: "Form not found" }) })],
+    ["si Firestore lo rechaza", () => Promise.resolve({ ok: false, status: 403, json: async () => ({ error: { status: "PERMISSION_DENIED" } }) })],
   ])("%s lo dice en castellano, no con el mensaje en inglés", async (_caso, respuesta) => {
-    formspree.mockImplementation(respuesta);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    red.mockImplementation(respuesta);
     const modal = await abrir();
     escribir(modal, "Descripción", "Algo no anda.");
     enviar(modal);
@@ -225,7 +238,8 @@ describe("el cartel de 'Reportar error / sugerencia'", () => {
   });
 
   it("el error va en rosa, como en la calculadora; el agradecimiento, sobre la hoja", async () => {
-    formspree.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) }).mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    red.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) }).mockResolvedValueOnce({ ok: true, json: async () => ({}) });
     const modal = await abrir();
     escribir(modal, "Descripción", "Algo no anda.");
     enviar(modal);
