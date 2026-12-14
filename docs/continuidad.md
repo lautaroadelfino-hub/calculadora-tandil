@@ -12,6 +12,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 | GitHub (`lautaroadelfino-hub/calculadora-tandil`) | la cuenta del dueño | El código. Todo lo que llega a `main` se despliega solo |
 | Cloudflare Pages | la cuenta del dueño | Construye y publica el sitio en cada push; variables de entorno del build |
 | Dominio `liquidar.ar` | la cuenta del dueño en el registrador | DNS apuntando a Cloudflare |
+| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar tres campos del convenio y crear el respaldo de cada carga. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
 | Formspree (formulario `manaynzy`) | `info@liquidar.ar` | **Sin uso desde el 3/12/2026.** Los reportes de "Reportar error / sugerencia" se guardan en Firestore y se leen en `/admin` → Mensajes. La cuenta se puede cerrar |
 
 ## Qué se rompe si...
@@ -76,6 +77,20 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   confirmar con un código por mail). Al conectar otro repositorio a
   Cloudflare, **agregarlo a la lista, nunca dejar uno solo**. Después de
   reconectar no se publica nada hasta el próximo push.
+- **Se filtra la clave de cargas** (la que usa quien llama a la API): en
+  Cloudflare Pages → Settings → Variables and Secrets, cambiar `CARGAS_CLAVE`
+  por otra al azar de 32 caracteres o más y volver a desplegar; la vieja deja
+  de servir. Qué se publicó con ella está en la colección `cargas` de
+  Firestore (una entrada por carga, con la fecha y lo que había antes en cada
+  documento): con eso se ve qué restaurar. Para apagar la API del todo,
+  borrar `CARGAS_CLAVE`: sin ella contesta 503 y no hace nada.
+- **La API de cargas contesta 503:** falta `CARGAS_CLAVE` en Production (o
+  tiene menos de 32 caracteres), o faltan `CARGAS_EMAIL` y `CARGAS_PASSWORD`
+  (en ese caso ensaya pero no aplica). Los tres van sólo en Production: una
+  vista previa de una rama no tiene que poder escribir.
+- **La API de cargas ensaya bien pero al aplicar dice que Firestore no aceptó
+  la carga (HTTP 403):** las reglas de la consola no tienen el UID de la
+  cuenta de cargas, o no son las de `firestore.rules`.
 - **Se pierde la contraseña de `admin@liquidar.ar`:** se cambia desde la
   consola de Firebase (Authentication → Users) con `info@liquidar.ar`.
 - **Se pierde el acceso a `info@liquidar.ar`:** es el único acceso a la

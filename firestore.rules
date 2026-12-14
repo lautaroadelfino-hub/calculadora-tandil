@@ -44,15 +44,37 @@ service cloud.firestore {
           && request.auth.uid == "yx2H1OsUirUTvevmtTasVnSU5Zw1";
     }
 
+    // --- La cuenta de cargas (lib/apiDeCargas.js) ----------------------
+    // La API de cargas (https://liquidar.ar/api/cargas, desde el 14/12/2026)
+    // publica las escalas y la tabla de contribuciones de un mes sin la
+    // contraseña del administrador. Escribe con una cuenta aparte de Firebase
+    // Authentication, identificada por su UID, que puede crear y reemplazar
+    // escalas y tablas de contribuciones, cambiar los tres campos del convenio
+    // que toca publicar una escala, y dejar el respaldo de cada carga. No puede
+    // borrar nada, ni tocar las reglas de un convenio, Ganancias, novedades,
+    // acuerdos, calificaciones o reportes.
+    // EL UID DE ABAJO ES UN LUGAR A LLENAR: mientras diga eso, ninguna cuenta
+    // coincide y la API no puede escribir. Se reemplaza por el UID de la
+    // cuenta de cargas (consola, Authentication -> Users) antes de pegar.
+    function esCargas() {
+      return request.auth != null
+          && request.auth.uid == "UID_DE_LA_CUENTA_DE_CARGAS";
+    }
+
     // --- Convenios y sus escalas ---------------------------------------
     // Lectura pública: es lo que hace funcionar la calculadora sin registro.
     match /convenios/{convenioId} {
       allow read: if true;
       allow write: if esAdmin();
+      // Los tres campos de CAMPOS_DEL_CONVENIO_AL_PUBLICAR (lib/publicarEscala.js).
+      allow update: if esCargas()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['inputs_requeridos', 'ultimo_periodo', 'ultimo_periodo_nombre']);
 
       match /escalas/{periodo} {
         allow read: if true;
         allow write: if esAdmin();
+        allow create, update: if esCargas();
       }
     }
 
@@ -68,6 +90,16 @@ service cloud.firestore {
     match /parametros_contribuciones/{periodo} {
       allow read: if true;
       allow write: if esAdmin();
+      allow create, update: if esCargas();
+    }
+
+    // --- El respaldo de cada carga hecha por la API ---------------------
+    // Lo que había en cada documento antes de una carga, con su fecha. La API
+    // lo crea en la misma operación que la carga; después no se cambia. Sólo
+    // el administrador lo lee y lo borra.
+    match /cargas/{cargaId} {
+      allow read, delete: if esAdmin();
+      allow create: if esCargas();
     }
 
     // --- Novedades del sitio y de cada convenio ------------------------
