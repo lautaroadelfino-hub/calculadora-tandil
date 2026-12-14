@@ -1,5 +1,5 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-09-18`: las escalas de Camioneros del acuerdo del 18/9/2026 que ya salieron, octubre 2026 (planilla N° 247) y noviembre 2026 (planilla N° 248) del Sindicato de Choferes de Camiones. Volver a correrla reemplaza octubre por lo mismo. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-09-18`: las escalas de Camioneros del acuerdo del 18/9/2026 que ya salieron, octubre 2026 (planilla N° 247), noviembre 2026 (planilla N° 248) y diciembre 2026 (planilla N° 249) del Sindicato de Choferes de Camiones. Volver a correrla reemplaza octubre y noviembre por lo mismo. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
   "convenio": "camioneros-cct-40-89",
   "escalas": {
     "2026-10": {
@@ -38,6 +38,25 @@
         "adicional_bitrenes": 740088.94,
         "plus_vacacional_dia": 26753.19,
         "choferes_larga_distancia_5_11_3a2": 360580.38
+      }
+    },
+    "2026-12": {
+      "_fuente": "Planilla N° 249, vigente desde el 1/12/2026, publicada el 07/12/2026 en camioneros-ba.org.ar (el ítem 'Nueva Escala salarial Diciembre 2026' de la lista de escalas lleva a la página 'Última escala salarial'). Hoja 1: básicos; hoja 2: otras remuneraciones y viáticos, zona general; cartilla ampliatoria N° 249: referencia 304. Igual al centavo a la Planilla 12/26 de la Federación (fedcam.org.ar, 04/12/2026). Todo es noviembre + 1,6%, con las grúas en cadena. Sin suma no remunerativa.",
+      "csv": "camioneros-2026-12.csv",
+      "mes_vigencia": "Diciembre 2026",
+      "valores_del_periodo": {
+        "comida": 17805.23,
+        "viatico_especial": 8934.63,
+        "pernoctada": 20738.14,
+        "km_viatico": 93.0915,
+        "km_hora_extra": 93.0915,
+        "permanencia_fuera_residencia": 62837.2,
+        "simple_presencia": 32937.26,
+        "cruce_frontera": 43273.58,
+        "ingreso_egreso_tierra_del_fuego": 49343.4,
+        "adicional_bitrenes": 751930.36,
+        "plus_vacacional_dia": 27181.24,
+        "choferes_larga_distancia_5_11_3a2": 366349.67
       }
     }
   }

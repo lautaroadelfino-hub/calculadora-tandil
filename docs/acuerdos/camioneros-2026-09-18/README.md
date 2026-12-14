@@ -23,12 +23,21 @@ de Camiones:
   paritarias: Buscar, Subir CSV, los 12 valores del período), no con
   `cargarMes.mjs`, y lo que quedó en la base es idéntico, campo por campo, a
   lo que escribiría este `carga.json`. Los fixtures ya se recapturaron.
+- **Diciembre 2026**, `camioneros-2026-12.csv`: la planilla N° 249, vigente
+  desde el 1/12/2026 y publicada el 7/12/2026 en
+  [camioneros-ba.org.ar](https://www.camioneros-ba.org.ar/index.php/gremiales/salarios/ultima-escala-salarial)
+  (como en noviembre, "Nueva Escala salarial Diciembre 2026" lleva a la
+  página "Última escala salarial", que cambia cada mes). La Federación
+  publicó la misma escala el 4/12/2026 como
+  [Planilla 12/26](https://www.fedcam.org.ar/index.php/gremiales/planillas-de-sueldos/planillas-de-sueldos/535-planilla-de-sueldos-diciembre-2026).
+  **Todavía no está publicada en el sitio** (14/12/2026): falta correr la
+  carga (abajo, "Cómo se carga") y, después, recapturar los fixtures.
 
-`camioneros-escala-2026-10.pdf` y `camioneros-escala-2026-11.pdf` son las
-dos hojas de cada planilla, tal como las publicó el sindicato (en JPG), para
-la pestaña Acuerdos.
+`camioneros-escala-2026-10.pdf`, `camioneros-escala-2026-11.pdf` y
+`camioneros-escala-2026-12.pdf` son las dos hojas de cada planilla, tal como
+las publicó el sindicato (en JPG), para la pestaña Acuerdos.
 
-Los meses que siguen del mismo acuerdo (diciembre a febrero) se agregan acá
+Los meses que siguen del mismo acuerdo (enero y febrero) se agregan acá
 cuando salga cada planilla: su CSV y su entrada en `carga.json`.
 
 ## Qué dice el acuerdo
@@ -120,6 +129,36 @@ y la de septiembre, [planilla 246](https://www.camioneros-ba.org.ar/index.php/gr
 El premio por presentismo de la referencia 205 de la cartilla (que la
 calculadora no usa) pasa de $68.644,05 a $69.811,00.
 
+## Qué cambia en diciembre
+
+- **Los 43 básicos** suben 1,6% sobre noviembre, sin suma fija. El chofer de
+  primera pasa de $1.145.293,94 a $1.145.293,94 × 1,016 = **$1.163.618,64**.
+- **Las grúas de más de 35 t** vuelven a armarse en cadena sobre el tramo
+  anterior: nueve básicos difieren de noviembre × 1,016 en 1 o 2 centavos.
+  Vale la planilla, y la cadena cierra al centavo.
+- **No hay suma no remunerativa.** La revisión de la primera quincena de
+  diciembre (cláusula tercera) podía traer una; ni la planilla 249 ni su
+  cartilla la traen.
+- **Los 12 valores del período** suben 1,6%:
+
+| Clave | Ítem de la planilla | Noviembre | Diciembre |
+|---|---|---|---|
+| `comida` | 4.1.12 | 17.524,83 | 17.805,23 |
+| `viatico_especial` | 4.1.13 | 8.793,93 | 8.934,63 |
+| `pernoctada` | 4.1.14 | 20.411,56 | 20.738,14 |
+| `km_hora_extra` | 4.2.3 (por km) | 91,62549 | 93,09150 |
+| `km_viatico` | 4.2.4 (por km) | 91,62549 | 93,09150 |
+| `permanencia_fuera_residencia` | 4.2.5 inc. a) | 61.847,64 | 62.837,20 |
+| `simple_presencia` | 4.2.5 inc. b) | 32.418,56 | 32.937,26 |
+| `cruce_frontera` | 4.2.17 | 42.592,11 | 43.273,58 |
+| `ingreso_egreso_tierra_del_fuego` | 4.2.17, columnas coef. 1,2 y 1,4 | 48.566,34 | 49.343,40 |
+| `adicional_bitrenes` | hoja 2, adicional bitrenes | 740.088,94 | 751.930,36 |
+| `plus_vacacional_dia` | 3.3.2, por día de vacaciones | 26.753,19 | 27.181,24 |
+| `choferes_larga_distancia_5_11_3a2` | cartilla, referencia 304 | 360.580,38 | 366.349,67 |
+
+El premio por presentismo de la referencia 205 de la cartilla (que la
+calculadora no usa) pasa de $69.811,00 a $70.927,98.
+
 ## Cómo se controló
 
 La planilla sólo existe como imagen, así que los básicos se tipearon. Tres
@@ -157,6 +196,26 @@ Para noviembre, el 26/11/2026, sin diferencias:
    categoría y avisa que las 43 suben 1,7%. Con noviembre agregado a los
    fixtures pasan los 941 tests.
 
+Para diciembre, el 14/12/2026, sin diferencias:
+
+1. **Cada fila contra sí misma:** los 172 números de la hoja 1 cierran al
+   centavo.
+2. **Contra noviembre:** 34 básicos dan noviembre × 1,016 al centavo y los 9
+   de las grúas de más de 35 t cierran con la cadena de tramos. Los 12
+   valores del período (y la referencia 304 de la cartilla) dan noviembre ×
+   1,016.
+3. **Contra la Federación:** los 43 básicos, con su jornal, y los 12 valores
+   de su Planilla 12/26
+   ([el PDF](https://www.fedcam.org.ar/images/joomlart/escalas/planilladiciembre2026.pdf),
+   que tiene texto) coinciden al centavo con los de esta carpeta. Con
+   `pdftotext -layout` los importes quedan en la fila de su nombre. Esta vez
+   no hubo segunda lectura a ciegas: la reemplaza este control.
+4. **El ensayo contra la base:** `cargarMes.mjs` sin `--aplicar` crea la
+   escala 2026-12, reemplaza octubre y noviembre por lo mismo (el plan da,
+   campo por campo, lo que ya está publicado), no borra ninguna categoría y
+   avisa que las 43 suben 1,6%. Con diciembre simulado en los fixtures pasan
+   los 1.793 tests.
+
 ## Cómo se carga
 
 Hacé un respaldo antes (`respaldar.bat`). Desde la terminal, parado en el
@@ -167,8 +226,8 @@ node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-09-18
 ```
 
 muestra qué haría. Con `--aplicar` al final pide la contraseña de admin y
-publica las escalas con sus valores del período: crea noviembre y reemplaza
-octubre por lo mismo. Sin terminal: doble clic en `cargar-mes.bat` y
+publica las escalas con sus valores del período: crea diciembre y reemplaza
+octubre y noviembre por lo mismo. Sin terminal: doble clic en `cargar-mes.bat` y
 pegarle la ruta de esta carpeta. El nombre del período y los valores del
 período salen del `carga.json`: no hay nada que tipear. Después, `node
 scripts/capturarFixtures.mjs camioneros-cct-40-89` para que los tests vean
@@ -177,11 +236,12 @@ el mes nuevo.
 La tabla de contribuciones de octubre ya está publicada (FFEP $1.971 y bases
 del art. 9 $146.759,98 / $4.769.631,49, las de la carga de Comercio del
 27/10). La de noviembre (FFEP $2.010 y bases del art. 9 nuevas) se carga
-aparte, desde `docs/acuerdos/contribuciones-2026-11`.
+aparte, desde `docs/acuerdos/contribuciones-2026-11`. La de diciembre
+todavía no está cargada: hasta entonces diciembre usa la de noviembre.
 
 **A mano, desde `/admin`** (si no se puede usar la terminal): Escalas
-paritarias → Camioneros → el período (`2026-11`) → Buscar → Subir CSV → en
-Valores del período, las 12 claves de la tabla de noviembre con su importe →
+paritarias → Camioneros → el período (`2026-12`) → Buscar → Subir CSV → en
+Valores del período, las 12 claves de la tabla de diciembre con su importe →
 Guardar y publicar.
 
 **En la pestaña Acuerdos** quedaron cargadas el 29/10/2026 tres entradas:
@@ -198,24 +258,32 @@ de esta carpeta), en
 De fuente lleva la página propia de la planilla 248
 (`/escalas-salariales/2026-nueva-escala-salarial-noviembre-2026`), que
 existe aunque la lista enlace a "Última escala salarial": esa otra cambia
-cada mes.
+cada mes. La de diciembre falta cargarla: "Escala salarial diciembre 2026"
+(escala, 2026-12-01, vigencia "diciembre 2026", con
+`camioneros-escala-2026-12.pdf` de esta carpeta). En la lista del sindicato
+diciembre enlaza a "Última escala salarial", la que cambia cada mes: de
+fuente sirve la página de la Federación (arriba, Planilla 12/26).
 
 ## Para controlar en el sitio
 
 Calculado con el motor, con las tablas de contribuciones de cada mes y
 Ganancias jul–dic 2026 (en ninguno de los tres casos corresponde Ganancias):
 
-| Caso | Septiembre: bruto / neto | Octubre: bruto / neto | Noviembre: bruto / neto |
-|---|---|---|---|
-| Conductor de primera, 44 h, 22 días, 5 años, no afiliado | $1.150.040,67 / $1.486.341,47 | $1.182.456,87 / $1.509.387,25 | $1.202.558,64 / $1.535.046,84 |
-| Larga distancia, 8.000 km, 10 años, no afiliado | $1.975.895,98 / $2.306.457,37 | $2.031.590,57 / $2.351.722,15 | $2.066.127,65 / $2.391.701,48 |
-| Peón, 20 días, 3 pernoctes, 2 años, afiliado | $1.020.336,08 / $1.380.720,87 | $1.049.096,30 / $1.401.328,07 | $1.066.930,93 / $1.425.150,66 |
+| Caso | Septiembre: bruto / neto | Octubre: bruto / neto | Noviembre: bruto / neto | Diciembre: bruto / neto |
+|---|---|---|---|---|
+| Conductor de primera, 44 h, 22 días, 5 años, no afiliado | $1.150.040,67 / $1.486.341,47 | $1.182.456,87 / $1.509.387,25 | $1.202.558,64 / $1.535.046,84 | $1.221.799,57 / $1.559.607,58 |
+| Larga distancia, 8.000 km, 10 años, no afiliado | $1.975.895,98 / $2.306.457,37 | $2.031.590,57 / $2.351.722,15 | $2.066.127,65 / $2.391.701,48 | $2.099.185,70 / $2.429.968,74 |
+| Peón, 20 días, 3 pernoctes, 2 años, afiliado | $1.020.336,08 / $1.380.720,87 | $1.049.096,30 / $1.401.328,07 | $1.066.930,93 / $1.425.150,66 | $1.084.001,83 / $1.447.953,05 |
 
 El neto del conductor sube 1,55% y no 2,8% porque en octubre ya no están los
 $18.000 de septiembre. En noviembre todo sube 1,7%. Noviembre se calculó el
 26/11/2026 con la escala de esta carpeta y la tabla de contribuciones de
 noviembre (`docs/acuerdos/contribuciones-2026-11`), las dos publicadas ese
-día; la misma cuenta da octubre igual que la tabla de arriba.
+día; la misma cuenta da octubre igual que la tabla de arriba. Diciembre se
+calculó el 14/12/2026 con la escala de esta carpeta, todavía sin publicar, y
+la tabla de contribuciones de noviembre (la de diciembre no está cargada);
+la misma cuenta da noviembre igual que la tabla. Todo sube 1,6%, y sigue sin
+corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
 
 ## Pendiente
 
@@ -227,7 +295,11 @@ día; la misma cuenta da octubre igual que la tabla de arriba.
   acuerdo aparte, firmado también el 18/9/2026, y no está ni en la pestaña
   Acuerdos ni en el cálculo: cuando se carguen esos meses, la cuota tiene
   que entrar como suma no remunerativa de cada uno.
-- **Diciembre a febrero.** Cuando el sindicato publique cada planilla, se
+- **Publicar diciembre.** Respaldo, `cargarMes.mjs` con `--aplicar`, la
+  entrada de la pestaña Acuerdos y los fixtures
+  (`node scripts/capturarFixtures.mjs camioneros-cct-40-89`).
+- **La tabla de contribuciones de diciembre** (FFEP y bases del art. 9).
+- **Enero y febrero.** Cuando el sindicato publique cada planilla, se
   agrega su CSV y su entrada en `carga.json`. Volver a correr la carga
   reemplaza los meses ya publicados por lo mismo: no pasa nada.
 - **La descripción del convenio** (en `/admin` → Convenios) todavía dice
@@ -248,7 +320,9 @@ día; la misma cuenta da octubre igual que la tabla de arriba.
   cada ítem de la lista y seguir su link, sea cual sea.
 - **Lo que trae la cartilla y la calculadora no usa:** el bono de inicio de
   temporada de la rama Aguas, Gaseosas y Cervezas, con el sueldo de
-  diciembre (referencia 501; la cartilla 248 no trae el importe), y el premio
+  diciembre (referencia 501; la cartilla 249 trae el importe: $830.125,54 en
+  las empresas de transporte de la especialidad y $623.234,14 en
+  concesionarias y distribuidores), y el premio
   por presentismo de los distribuidores de Quilmes y CCU firmado el
   18/11/2026 (sin montos publicados). Son de rama: no tocan la escala
   general.
