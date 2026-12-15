@@ -48,7 +48,7 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
-import { regimenPredeterminado } from "@/lib/contribucionesForm";
+import { regimenPredeterminado, regimenesEnOrden } from "@/lib/contribucionesForm";
 import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, cantidadesAtadas, CAMPOS_ENTEROS } from "@/lib/validacionEntradas";
 import { DIVISORES } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
@@ -777,7 +777,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   >
                     {!tablaContribuciones && <option value="">Sin tabla para este período</option>}
                     {tablaContribuciones &&
-                      Object.entries(tablaContribuciones.regimenes || {}).map(([id, r]) => (
+                      regimenesEnOrden(tablaContribuciones).map(([id, r]) => (
                         <option key={id} value={id}>{r.label}{r.predeterminado ? " · el más común" : ""}</option>
                       ))}
                   </select>

@@ -193,6 +193,96 @@ describe("planDeCarga: contribuciones", () => {
     );
   });
 
+  describe("el mes que cambian las alícuotas: regímenes nuevos", () => {
+    const entrada = (regimenes) => ({ contribuciones: { "2026-10": { ffep: 1971, bases_art9: { minima: 146759.98, maxima: 4769631.49 }, regimenes } } });
+    const copia = (x) => structuredClone(x);
+    // Los de septiembre con el SIPA del primero un punto más bajo, y un tercero nuevo.
+    const nuevos = () => {
+      const r = copia(tablaSep.regimenes);
+      r.resto_mipyme.conceptos.find((c) => c.id === "sipa").alicuota = 0.0977;
+      r.resto_mipyme.label = "MiPyME (17%)";
+      r.otro_regimen = { label: "Otro régimen", predeterminado: false, conceptos: copia(tablaSep.regimenes.resto_mipyme.conceptos) };
+      return r;
+    };
+    const plan = (regimenes) => planDeCarga({ manifiesto: entrada(regimenes), contribucionesVivas: vivas });
+
+    it("reemplazan a los de la tabla anterior; lo demás se copia igual", () => {
+      const p = plan(nuevos());
+      expect(p.errores).toEqual([]);
+      const [e] = p.escritos;
+      expect(e.campos.regimenes).toEqual(nuevos());
+      expect(e.campos.universales.find((u) => u.id === "scvo")).toEqual(tablaSep.universales.find((u) => u.id === "scvo"));
+      expect(e.campos.detraccion).toEqual(tablaSep.detraccion);
+      expect(e.campos.criterios_contables).toEqual(tablaSep.criterios_contables);
+      expect(e.titulo).toContain("regímenes: resto_mipyme, servicios_comercio_grande, otro_regimen (antes: resto_mipyme, servicios_comercio_grande)");
+    });
+
+    it("avisa qué régimen cambia, con sus alícuotas de antes y de ahora, y cuál es nuevo", () => {
+      const avisos = plan(nuevos()).avisos.join("\n");
+      expect(avisos).toContain('cambia el régimen "MiPyME (17%)" (resto_mipyme), que se llamaba "Resto de actividades y MiPyME (18%)"');
+      expect(avisos).toContain("sipa 9,77 %");
+      expect(avisos).toContain("suman 23,00 % (antes: sipa 10,77 %");
+      expect(avisos).toContain("sumaban 24,00 %");
+      expect(avisos).toContain('régimen nuevo "Otro régimen" (otro_regimen)');
+      // El que no cambia no se nombra.
+      expect(avisos).not.toContain("servicios_comercio_grande");
+    });
+
+    it("avisa si desaparece un régimen o cambia el predeterminado", () => {
+      const r = nuevos();
+      delete r.servicios_comercio_grande;
+      r.resto_mipyme.predeterminado = false;
+      r.otro_regimen.predeterminado = true;
+      const avisos = plan(r).avisos.join("\n");
+      expect(avisos).toContain('desaparece el régimen "Servicios y comercio, empresas grandes (20,40%)" (servicios_comercio_grande)');
+      expect(avisos).toContain('el régimen predeterminado pasa de "resto_mipyme" a "otro_regimen"');
+    });
+
+    it("las notas (claves con _) no viajan a la base", () => {
+      const r = nuevos();
+      r._fuente = "Anexo de una resolución";
+      r.otro_regimen._nota = "caso raro";
+      r.otro_regimen.conceptos[0]._nota = "x";
+      const p = plan(r);
+      expect(p.errores).toEqual([]);
+      expect(p.escritos[0].campos.regimenes).toEqual(nuevos());
+    });
+
+    it("si son los mismos de la tabla anterior, lo dice y no los cuenta como cambio", () => {
+      const p = plan(copia(tablaSep.regimenes));
+      expect(p.errores).toEqual([]);
+      expect(p.avisos.join(" ")).toContain('trae "regimenes" y son los mismos de 2026-09');
+      expect(p.escritos[0].titulo).not.toContain("regímenes");
+    });
+
+    it("pasan por las revisiones del panel: un predeterminado, rubros y bases conocidos, números que se entiendan", () => {
+      const con = (cambio) => { const r = nuevos(); cambio(r); return plan(r); };
+      const errores = (cambio) => { const p = con(cambio); expect(p.escritos).toEqual([]); return p.errores.join(" | "); };
+      expect(errores((r) => { r.otro_regimen.predeterminado = true; })).toContain("más de un régimen predeterminado");
+      expect(errores((r) => { r.resto_mipyme.predeterminado = false; })).toContain("Marcá un régimen como predeterminado");
+      expect(errores((r) => { r.otro_regimen.conceptos[0].rubro = "fal"; })).toContain("siete rubros");
+      expect(errores((r) => { r.otro_regimen.conceptos[0].base = "bruto"; })).toContain('la base "bruto"');
+      expect(errores((r) => { r.otro_regimen.conceptos[0].alicuota = "mucho"; })).toContain("no se entiende el número");
+      expect(errores((r) => { r.otro_regimen.conceptos = []; })).toContain("no tiene ningún concepto");
+      expect(errores((r) => { r.otro_regimen.label = ""; })).toContain('al régimen "otro_regimen" le falta el nombre');
+      expect(errores((r) => { r.otro_regimen.conceptos[0].label = " "; })).toContain("hay un concepto al que le falta el nombre");
+    });
+
+    it("y tienen que tener la forma que guarda el panel", () => {
+      const errores = (cambio) => { const r = nuevos(); cambio(r); const p = plan(r); expect(p.escritos).toEqual([]); return p.errores.join(" | "); };
+      const FORMA = "no tienen la forma que guarda el panel";
+      expect(errores((r) => { delete r.otro_regimen.conceptos[0].id; })).toContain(FORMA);
+      expect(errores((r) => { r.otro_regimen.conceptos[1].id = r.otro_regimen.conceptos[0].id; })).toContain(FORMA);
+      expect(errores((r) => { r.otro_regimen.conceptos[0].alicuota = 0.10771234; })).toContain(FORMA); // más de seis decimales
+      expect(errores((r) => { r.otro_regimen.conceptos[0].alicuota = 10.77; })).toContain("entre 0 y 100"); // puntos en vez de fracción
+      expect(errores((r) => { r.otro_regimen.conceptos[0].norma = "RG 5907"; })).toContain(FORMA);
+      expect(errores((r) => { r["Otro Régimen"] = r.otro_regimen; delete r.otro_regimen; })).toContain("minúsculas, números y guiones bajos");
+      expect(errores((r) => { r.otro_regimen = "lo mismo que el otro"; })).toContain('"label" y la lista de "conceptos"');
+      expect(plan({}).errores.join(" ")).toContain("al menos un régimen");
+      expect(plan([]).errores.join(" ")).toContain("al menos un régimen");
+    });
+  });
+
   it("las escalas van antes que el convenio, y el convenio antes que las contribuciones", () => {
     const plan = planDeCarga({
       manifiesto: {
