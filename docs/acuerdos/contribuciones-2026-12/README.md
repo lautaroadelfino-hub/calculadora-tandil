@@ -5,6 +5,12 @@ El `carga.json` de esta carpeta publica la tabla de contribuciones de
 el devengado de diciembre rige el **Fondo de Asistencia Laboral (FAL)** y
 cambian las alícuotas de todos los regímenes.
 
+**Está publicada en el sitio desde el 15/12/2026**, por la API de cargas
+(huella `dc4860a5…`, respaldo `cargas/20261215T215344Z-dc4860a5`). Lo que
+quedó en la base es idéntico, campo por campo, a lo que arma este
+`carga.json`, y la calculadora de diciembre muestra los cuatro regímenes y
+el renglón del FAL.
+
 ## Qué cambia
 
 El FAL (Ley 27.802, Título II; Decreto 408/2026) es una contribución nueva
