@@ -32,11 +32,10 @@ service firebase.storage {
     }
 
     // La cuenta con la que escribe la API de cargas: el mismo UID que en
-    // firestore.rules. Mientras diga "UID_DE_LA_CUENTA_DE_CARGAS" ninguna
-    // cuenta coincide y la API no puede subir archivos.
+    // firestore.rules.
     function esCargas() {
       return request.auth != null
-          && request.auth.uid == "UID_DE_LA_CUENTA_DE_CARGAS";
+          && request.auth.uid == "FJY3oOr6q7RR3JCynL73YATnwsH3";
     }
 
     function formatoPermitido() {

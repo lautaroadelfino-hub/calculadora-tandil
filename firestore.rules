@@ -55,12 +55,13 @@ service cloud.firestore {
     // dejar el respaldo de cada carga. No puede borrar nada, ni tocar las
     // reglas de un convenio, Ganancias, calificaciones o reportes. El archivo
     // de un acuerdo lo sube con el mismo UID: va también en storage.rules.
-    // EL UID DE ABAJO ES UN LUGAR A LLENAR: mientras diga eso, ninguna cuenta
-    // coincide y la API no puede escribir. Se reemplaza por el UID de la
-    // cuenta de cargas (consola, Authentication -> Users) antes de pegar.
+    // El UID de abajo es el de la cuenta de cargas. Lo dice
+    // `node scripts/cargarMes.mjs --por-api --comprobar`, y está también en la
+    // consola (Authentication -> Users). Si se cambia la cuenta, se cambia acá
+    // y en storage.rules, y se publican los dos.
     function esCargas() {
       return request.auth != null
-          && request.auth.uid == "UID_DE_LA_CUENTA_DE_CARGAS";
+          && request.auth.uid == "FJY3oOr6q7RR3JCynL73YATnwsH3";
     }
 
     // --- Convenios y sus escalas ---------------------------------------
