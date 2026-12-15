@@ -7,7 +7,9 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { atenderCarga, canonico, claveCorrecta, huellaDe, LARGO_MINIMO_DE_CLAVE, TOPE_DEL_CUERPO } from "../lib/apiDeCargas.js";
+import { createHash } from "node:crypto";
+import { atenderCarga, canonico, claveCorrecta, huellaDe, ARCHIVOS_POR_CARGA, LARGO_MINIMO_DE_CLAVE, TOPE_DEL_CUERPO } from "../lib/apiDeCargas.js";
+import { planDePublicaciones } from "../lib/cargaDePublicaciones.js";
 import { planDeCarga } from "../lib/cargaDeMes.js";
 import { CAMPOS_DEL_CONVENIO_AL_PUBLICAR } from "../lib/publicarEscala.js";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
@@ -17,35 +19,54 @@ import semilla from "../data/contribuciones.seed.json";
 const CLAVE = "k".repeat(48);
 const AHORA = new Date("2026-12-14T21:30:05.123Z");
 const carpeta = new URL("../docs/acuerdos/camioneros-2026-09-18/", import.meta.url);
-const manifiesto = JSON.parse(readFileSync(new URL("carga.json", carpeta), "utf8"));
+const cargaCompleta = JSON.parse(readFileSync(new URL("carga.json", carpeta), "utf8"));
+// El mes solo, sin el acuerdo ni la novedad: lo que la API publicaba hasta el
+// 15/12/2026. Lo que acompaña a la escala se prueba abajo, con la carga completa.
+const { acuerdos: _acuerdos, novedades: _novedades, ...manifiesto } = cargaCompleta;
 const csv = Object.fromEntries(Object.values(manifiesto.escalas).map((e) => [e.csv, readFileSync(new URL(e.csv, carpeta), "utf8")]));
 
-// La base de mentira: septiembre, octubre y noviembre cargados, como en producción.
+// La base de mentira: como estaba producción el día antes de cargar
+// diciembre, con las escalas hasta noviembre. Los fixtures se recapturan
+// después de cada carga y hoy ya traen diciembre: acá se saca, para que el
+// test no cambie cada vez que se publica un mes.
+const convenioHastaNoviembre = { ...camioneros, ultimo_periodo: "2026-11", ultimo_periodo_nombre: "Noviembre 2026" };
+const escalasHastaNoviembre = Object.fromEntries(Object.entries(escalasCamioneros).filter(([periodo]) => periodo <= "2026-11"));
 const estadoVivo = () => ({
-  convenio: structuredClone(camioneros),
-  escalasVivas: Object.fromEntries(Object.entries(structuredClone(escalasCamioneros)).map(([id, e]) => [id, { id, ...e }])),
+  convenio: structuredClone(convenioHastaNoviembre),
+  escalasVivas: Object.fromEntries(Object.entries(structuredClone(escalasHastaNoviembre)).map(([id, e]) => [id, { id, ...e }])),
   contribucionesVivas: { "2026-11": { id: "2026-11", ...structuredClone(semilla), vigencia: "Noviembre 2026" } },
 });
 
-function armar({ estado = estadoVivo(), conEscritura = true, falla = null } = {}) {
+function armar({ estado = estadoVivo(), conEscritura = true, falla = null, conStorage = true, fallaAlSubir = null } = {}) {
   const escrituras = [];
   const lecturas = [];
+  const subidas = [];
+  const orden = [];
   const base = {
     leer: async (m) => { lecturas.push(m); return estado; },
-    escribir: conEscritura ? async (carga) => { if (falla) throw new Error(falla); escrituras.push(carga); } : null,
+    escribir: conEscritura ? async (carga) => { if (falla) throw new Error(falla); orden.push("escribir"); escrituras.push(carga); } : null,
+    subir: conEscritura && conStorage ? async (archivo) => {
+      if (fallaAlSubir) throw new Error(fallaAlSubir);
+      orden.push("subir");
+      subidas.push(archivo);
+      return { url: `https://firebasestorage.googleapis.com/v0/b/balde/o/${encodeURIComponent(archivo.ruta)}?alt=media&token=ficha` };
+    } : null,
+    comprobar: conEscritura ? async () => { if (falla) throw new Error(falla); return { uid: "uid-de-la-cuenta-de-cargas" }; } : null,
   };
-  const pedir = (cuerpo, { clave = CLAVE, entorno = { clave: CLAVE }, crudo } = {}) => {
+  // Con `archivos` el cuerpo llega como lo arma la ruta de un formulario: el texto y los bytes de cada archivo.
+  const pedir = (cuerpo, { clave = CLAVE, entorno = { clave: CLAVE }, crudo, archivos } = {}) => {
     let leido = 0;
+    const texto = () => (crudo !== undefined ? crudo : JSON.stringify(cuerpo));
     const promesa = atenderCarga({
       autorizacion: clave == null ? null : `Bearer ${clave}`,
-      leerCuerpo: async () => { leido++; return crudo !== undefined ? crudo : JSON.stringify(cuerpo); },
+      leerCuerpo: async () => { leido++; return archivos ? { texto: texto(), archivos } : texto(); },
       entorno,
       base,
       ahora: AHORA,
     });
     return promesa.then((r) => ({ ...r, leido }));
   };
-  return { pedir, escrituras, lecturas, estado };
+  return { pedir, escrituras, lecturas, subidas, orden, estado };
 }
 
 describe("API de cargas: quién puede llamarla", () => {
@@ -225,8 +246,9 @@ describe("API de cargas: aplicar", () => {
     const antes = JSON.parse(respaldo.campos.antes);
     expect(Object.keys(antes)).toEqual(escritos.map((e) => e.ruta));
     expect(antes["convenios/camioneros-cct-40-89/escalas/2026-12"]).toBeNull(); // no existía
-    expect(antes["convenios/camioneros-cct-40-89/escalas/2026-11"]).toEqual(escalasCamioneros["2026-11"]);
-    expect(antes["convenios/camioneros-cct-40-89"]).toEqual(Object.fromEntries(CAMPOS_DEL_CONVENIO_AL_PUBLICAR.map((c) => [c, camioneros[c]])));
+    expect(antes["convenios/camioneros-cct-40-89/escalas/2026-11"]).toEqual(escalasHastaNoviembre["2026-11"]);
+    expect(antes["convenios/camioneros-cct-40-89"]).toEqual(Object.fromEntries(CAMPOS_DEL_CONVENIO_AL_PUBLICAR.map((c) => [c, convenioHastaNoviembre[c]])));
+    expect(antes["convenios/camioneros-cct-40-89"].ultimo_periodo).toBe("2026-11");
   });
 
   it("si el sitio no tiene la cuenta de cargas, ensaya pero no aplica", async () => {
@@ -285,5 +307,223 @@ describe("API de cargas: la huella", () => {
     expect(await huellaDe({ ...base, escritos: [{ ...base.escritos[0], campos: { x: 2 } }] })).not.toBe(h);
     expect(await huellaDe({ ...base, escritos: [{ ...base.escritos[0], mascara: ["x"] }] })).not.toBe(h);
     expect(await huellaDe({ ...base, antes: { "a/b": { x: 0 } } })).not.toBe(h);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Lo que acompaña a la escala: el acuerdo, con su archivo, y la novedad.
+// La carga es la de verdad, con el PDF de diciembre de la carpeta.
+// ---------------------------------------------------------------------------
+
+const PDF = "camioneros-escala-2026-12.pdf";
+const pdf = new Uint8Array(readFileSync(new URL(PDF, carpeta)));
+const adjuntos = () => ({ [PDF]: { bytes: pdf } });
+const { escalas: _escalas, ...soloPublicaciones } = cargaCompleta;
+const RUTA_DEL_ACUERDO = "acuerdos/camioneros-cct-40-89--escala-salarial-diciembre-2026";
+const RUTA_DE_LA_NOVEDAD = "novedades/camioneros-escala-2026-12";
+const RUTA_DEL_PDF = "acuerdos/camioneros-cct-40-89/2026-12-01-escala_salarial_diciembre_2026.pdf";
+const acuerdoDeNoviembre = {
+  id: "Epb2fUfgNUXYb0hUIgVe", convenioId: "camioneros-cct-40-89", fecha: "2026-11-01", titulo: "Escala salarial noviembre 2026", tipo: "escala",
+  vigencia: "noviembre 2026", slug: "escala-salarial-noviembre-2026", published: true, creadoEl: "2026-11-26T16:49:00.318Z",
+  archivoUrl: "https://firebasestorage.googleapis.com/v0/b/balde/o/nov.pdf?alt=media&token=t", archivoNombre: "camioneros-escala-2026-11.pdf",
+  archivoTipo: "application/pdf", archivoRuta: "acuerdos/camioneros-cct-40-89/2026-11-01-escala_salarial_noviembre_2026.pdf", fuenteUrl: "https://www.camioneros-ba.org.ar/noviembre",
+};
+const conPublicaciones = () => ({ ...estadoVivo(), acuerdosVivos: [structuredClone(acuerdoDeNoviembre)], novedadesVivas: [] });
+
+describe("API de cargas: acuerdos y novedades", () => {
+  it("el ensayo dice qué documentos crea y qué archivo sube, y no sube ni escribe nada", async () => {
+    const { pedir, escrituras, subidas } = armar({ estado: conPublicaciones() });
+    const r = await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("ensayo");
+    expect(r.cuerpo.escritos.map((e) => [e.ruta, e.reemplaza])).toEqual([[RUTA_DEL_ACUERDO, false], [RUTA_DE_LA_NOVEDAD, false]]);
+    expect(r.cuerpo.sube).toEqual([{
+      archivo: PDF,
+      ruta: RUTA_DEL_PDF,
+      bytes: pdf.length,
+      // El SHA-256 del archivo de la carpeta, calculado por otro camino.
+      sha256: createHash("sha256").update(pdf).digest("hex"),
+    }]);
+    expect(r.cuerpo.sin_cambios).toEqual([]);
+    expect(r.cuerpo.borra).toEqual([]);
+    expect(subidas).toEqual([]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("la carga completa trae el mes, el acuerdo y la novedad en un solo plan", async () => {
+    const { pedir } = armar({ estado: conPublicaciones() });
+    const r = await pedir({ manifiesto: cargaCompleta, csv }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.escritos.map((e) => e.ruta)).toEqual([
+      "convenios/camioneros-cct-40-89/escalas/2026-10",
+      "convenios/camioneros-cct-40-89/escalas/2026-11",
+      "convenios/camioneros-cct-40-89/escalas/2026-12",
+      "convenios/camioneros-cct-40-89",
+      RUTA_DEL_ACUERDO,
+      RUTA_DE_LA_NOVEDAD,
+    ]);
+  });
+
+  it("al aplicar sube primero el archivo y escribe el acuerdo con su dirección y la hora, todo con respaldo", async () => {
+    const { pedir, escrituras, subidas, orden } = armar({ estado: conPublicaciones() });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("aplicado");
+    expect(orden).toEqual(["subir", "escribir"]);
+
+    expect(subidas).toHaveLength(1);
+    expect(subidas[0].ruta).toBe(RUTA_DEL_PDF);
+    expect(subidas[0].tipo).toBe("application/pdf");
+    expect(subidas[0].bytes).toBe(pdf); // los mismos bytes que llegaron
+
+    const [{ escritos, respaldo }] = escrituras;
+    const [acuerdo, novedad] = escritos;
+    const plan = planDePublicaciones({ manifiesto: soloPublicaciones, archivos: { [PDF]: { tamano: pdf.length, sha256: r.cuerpo.sube[0].sha256, inicio: Array.from(pdf.subarray(0, 8)) } }, ...conPublicaciones() });
+    expect(acuerdo.campos).toEqual({
+      ...plan.escritos[0].campos,
+      archivoUrl: `https://firebasestorage.googleapis.com/v0/b/balde/o/${encodeURIComponent(RUTA_DEL_PDF)}?alt=media&token=ficha`,
+      creadoEl: AHORA.toISOString(),
+    });
+    // Lo que el plan guarda para sí (qué subir, qué campo lleva la hora) no viaja a la base.
+    expect(acuerdo.sube).toBeUndefined();
+    expect(acuerdo.sello).toBeUndefined();
+    expect(acuerdo.mascara).toBeUndefined();
+    expect(novedad).toEqual(plan.escritos[1]);
+
+    expect(JSON.parse(respaldo.campos.antes)).toEqual({ [RUTA_DEL_ACUERDO]: null, [RUTA_DE_LA_NOVEDAD]: null });
+    expect(respaldo.campos.sube).toEqual(r.cuerpo.sube);
+  });
+
+  it("un acuerdo que ya estaba se cambia con máscara: lo demás del documento queda, y el respaldo guarda cómo era", async () => {
+    const deNoviembre = { convenio: "camioneros-cct-40-89", acuerdos: { "escala-salarial-noviembre-2026": { titulo: "Escala salarial noviembre 2026", tipo: "escala", fecha: "2026-11-01", vigencia: "noviembre 2026", fuente_url: "https://www.fedcam.org.ar/noviembre" } } };
+    const { pedir, escrituras, subidas } = armar({ estado: conPublicaciones() });
+    const { huella } = (await pedir({ manifiesto: deNoviembre })).cuerpo;
+    expect((await pedir({ manifiesto: deNoviembre, aplicar: true, huella })).status).toBe(200);
+    expect(subidas).toEqual([]);
+    const [{ escritos: [acuerdo], respaldo }] = escrituras;
+    expect(acuerdo.ruta).toBe("acuerdos/Epb2fUfgNUXYb0hUIgVe");
+    expect(acuerdo.campos.fuenteUrl).toBe("https://www.fedcam.org.ar/noviembre");
+    expect(acuerdo.campos.actualizadoEl).toBe(AHORA.toISOString());
+    expect(acuerdo.mascara).toEqual(Object.keys(acuerdo.campos));
+    expect(acuerdo.mascara).not.toContain("archivoUrl");
+    expect(acuerdo.mascara).not.toContain("creadoEl");
+    const { id: _id, ...comoEra } = acuerdoDeNoviembre;
+    expect(JSON.parse(respaldo.campos.antes)).toEqual({ "acuerdos/Epb2fUfgNUXYb0hUIgVe": comoEra });
+  });
+
+  it("si lo de la carga ya está publicado tal cual, no escribe ni deja respaldo", async () => {
+    const primera = armar({ estado: conPublicaciones() });
+    const { huella } = (await primera.pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    await primera.pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    const [acuerdo, novedad] = primera.escrituras[0].escritos;
+
+    const publicado = conPublicaciones();
+    publicado.acuerdosVivos.push({ id: acuerdo.ruta.split("/")[1], ...acuerdo.campos });
+    publicado.novedadesVivas.push({ id: novedad.ruta.split("/")[1], ...novedad.campos });
+    const { pedir, escrituras, subidas } = armar({ estado: publicado });
+    const ensayo = await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() });
+    expect(ensayo.cuerpo.escritos).toEqual([]);
+    expect(ensayo.cuerpo.sube).toEqual([]);
+    expect(ensayo.cuerpo.sin_cambios).toHaveLength(2);
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella: ensayo.cuerpo.huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("sin_cambios");
+    expect(subidas).toEqual([]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("la huella cambia si cambia un byte del archivo: no se sube otro que el que se ensayó", async () => {
+    const { pedir, subidas, escrituras } = armar({ estado: conPublicaciones() });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    const otro = pdf.slice();
+    otro[otro.length - 1] ^= 1;
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: { [PDF]: { bytes: otro } } });
+    expect(r.status).toBe(409);
+    expect(subidas).toEqual([]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("si Storage rechaza el archivo, no se escribe nada en la base", async () => {
+    const { pedir, escrituras } = armar({ estado: conPublicaciones(), fallaAlSubir: "Storage no aceptó el archivo (HTTP 403)." });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(502);
+    expect(r.cuerpo.error).toContain("No se escribió nada");
+    expect(r.cuerpo.error).toContain(PDF);
+    expect(r.cuerpo.error).toContain("HTTP 403");
+    expect(escrituras).toEqual([]);
+  });
+
+  it("sin dónde guardar archivos, ensaya pero no aplica; una carga sin archivos sí", async () => {
+    const { pedir, escrituras } = armar({ estado: conPublicaciones(), conStorage: false });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(503);
+    expect(r.cuerpo.error).toContain("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET");
+    expect(escrituras).toEqual([]);
+
+    const sinArchivo = { novedades: { "aviso-general": { fecha: "2026-12-20", titulo: "Un aviso", tag: "aviso", general: true } } };
+    const ensayo = await pedir({ manifiesto: sinArchivo });
+    expect((await pedir({ manifiesto: sinArchivo, aplicar: true, huella: ensayo.cuerpo.huella })).status).toBe(200);
+    expect(escrituras[0].escritos[0].ruta).toBe("novedades/aviso-general");
+    expect(escrituras[0].respaldo.campos.convenio).toBeNull();
+  });
+
+  it("los errores del acuerdo frenan también el mes: no sale una escala sin su acuerdo", async () => {
+    const { pedir, escrituras } = armar({ estado: conPublicaciones() });
+    const r = await pedir({ manifiesto: cargaCompleta, csv, aplicar: true, huella: "x" }); // sin el PDF
+    expect(r.status).toBe(422);
+    expect(r.cuerpo.errores).toEqual([`Acuerdo escala-salarial-diciembre-2026: falta el archivo "${PDF}".`]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("un archivo que nadie nombra, uno con carpetas en el nombre o demasiados: no pasan", async () => {
+    const { pedir, lecturas, escrituras } = armar({ estado: conPublicaciones() });
+    const suelto = await pedir({ manifiesto, csv }, { archivos: adjuntos() });
+    expect(suelto.status).toBe(422);
+    expect(suelto.cuerpo.errores).toEqual([`Llegó el archivo "${PDF}" y ningún acuerdo del carga.json lo nombra.`]);
+
+    const antes = lecturas.length;
+    expect((await pedir({ manifiesto: soloPublicaciones }, { archivos: { "../otro.pdf": { bytes: pdf } } })).status).toBe(400);
+    expect((await pedir({ manifiesto: soloPublicaciones }, { archivos: { [PDF]: { bytes: "no son bytes" } } })).status).toBe(400);
+    const muchos = Object.fromEntries(Array.from({ length: ARCHIVOS_POR_CARGA + 1 }, (_, i) => [`a${i}.pdf`, { bytes: pdf }]));
+    expect((await pedir({ manifiesto: soloPublicaciones }, { archivos: muchos })).status).toBe(413);
+    expect(lecturas.length).toBe(antes);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("un convenio que no existe no deja publicar su acuerdo", async () => {
+    const sinConvenio = { ...conPublicaciones(), convenio: null };
+    const r = await armar({ estado: sinConvenio }).pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() });
+    expect(r.status).toBe(422);
+    expect(r.cuerpo.errores).toEqual(['El convenio "camioneros-cct-40-89" no existe en la base.']);
+  });
+});
+
+describe("API de cargas: comprobar", () => {
+  it("con la clave, dice el UID de la cuenta de cargas y si puede subir archivos, sin leer ni escribir", async () => {
+    const { pedir, lecturas, escrituras } = armar();
+    const r = await pedir({ comprobar: true });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo).toEqual({ modo: "comprobacion", cuenta: { uid: "uid-de-la-cuenta-de-cargas" }, archivos: true });
+    expect((await armar({ conStorage: false }).pedir({ comprobar: true })).cuerpo.archivos).toBe(false);
+    expect(lecturas).toEqual([]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("sin la clave no dice nada", async () => {
+    expect((await armar().pedir({ comprobar: true }, { clave: "otra-clave-cualquiera-de-mas-de-32-caracteres" })).status).toBe(401);
+  });
+
+  it("si el sitio no tiene la cuenta, o la cuenta no inicia sesión, lo dice", async () => {
+    expect((await armar({ conEscritura: false }).pedir({ comprobar: true })).status).toBe(503);
+    const r = await armar({ falla: "no se pudo iniciar sesión con la cuenta de cargas." }).pedir({ comprobar: true });
+    expect(r.status).toBe(502);
+    expect(r.cuerpo.error).toContain("no se pudo iniciar sesión");
+  });
+
+  it("comprobar con cualquier valor que no sea true es un pedido común", async () => {
+    expect((await armar().pedir({ comprobar: "true" })).status).toBe(400);
   });
 });

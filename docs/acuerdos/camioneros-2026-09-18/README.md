@@ -30,8 +30,12 @@ de Camiones:
   página "Última escala salarial", que cambia cada mes). La Federación
   publicó la misma escala el 4/12/2026 como
   [Planilla 12/26](https://www.fedcam.org.ar/index.php/gremiales/planillas-de-sueldos/planillas-de-sueldos/535-planilla-de-sueldos-diciembre-2026).
-  **Todavía no está publicada en el sitio** (14/12/2026): falta correr la
-  carga (abajo, "Cómo se carga") y, después, recapturar los fixtures.
+  **Está publicada en el sitio desde el 15/12/2026.** Fue la primera carga
+  hecha por la API de cargas (`cargarMes.mjs --por-api`, con la huella del
+  ensayo), sin la PC ni la contraseña de admin. Lo que había antes en los
+  cuatro documentos que tocó quedó en `cargas/20261215T181019Z-75ebac50`. Lo
+  que quedó en la base es idéntico, campo por campo, a lo que escribe este
+  `carga.json`, y los fixtures ya se recapturaron.
 
 `camioneros-escala-2026-10.pdf`, `camioneros-escala-2026-11.pdf` y
 `camioneros-escala-2026-12.pdf` son las dos hojas de cada planilla, tal como
@@ -258,11 +262,13 @@ de esta carpeta), en
 De fuente lleva la página propia de la planilla 248
 (`/escalas-salariales/2026-nueva-escala-salarial-noviembre-2026`), que
 existe aunque la lista enlace a "Última escala salarial": esa otra cambia
-cada mes. La de diciembre falta cargarla: "Escala salarial diciembre 2026"
-(escala, 2026-12-01, vigencia "diciembre 2026", con
-`camioneros-escala-2026-12.pdf` de esta carpeta). En la lista del sindicato
-diciembre enlaza a "Última escala salarial", la que cambia cada mes: de
-fuente sirve la página de la Federación (arriba, Planilla 12/26).
+cada mes. La de diciembre ya no va por el panel: está en el `carga.json`
+de esta carpeta ("Escala salarial diciembre 2026", escala, 2026-12-01,
+vigencia "diciembre 2026", con `camioneros-escala-2026-12.pdf`), junto con
+la novedad que la anuncia, y la publica la API de cargas con el resto de la
+carpeta (`--por-api`). En la lista del sindicato diciembre enlaza a "Última
+escala salarial", la que cambia cada mes: de fuente lleva la página de la
+Federación (arriba, Planilla 12/26).
 
 ## Para controlar en el sitio
 
@@ -280,9 +286,10 @@ $18.000 de septiembre. En noviembre todo sube 1,7%. Noviembre se calculó el
 26/11/2026 con la escala de esta carpeta y la tabla de contribuciones de
 noviembre (`docs/acuerdos/contribuciones-2026-11`), las dos publicadas ese
 día; la misma cuenta da octubre igual que la tabla de arriba. Diciembre se
-calculó el 14/12/2026 con la escala de esta carpeta, todavía sin publicar, y
-la tabla de contribuciones de noviembre (la de diciembre no está cargada);
-la misma cuenta da noviembre igual que la tabla. Todo sube 1,6%, y sigue sin
+calculó el 14/12/2026 con la escala de esta carpeta y la tabla de
+contribuciones de noviembre (la de diciembre no está cargada), y otra vez el
+15/12/2026 con la escala ya publicada: da lo mismo. La misma cuenta da
+noviembre igual que la tabla. Todo sube 1,6%, y sigue sin
 corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
 
 ## Pendiente
@@ -295,9 +302,8 @@ corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
   acuerdo aparte, firmado también el 18/9/2026, y no está ni en la pestaña
   Acuerdos ni en el cálculo: cuando se carguen esos meses, la cuota tiene
   que entrar como suma no remunerativa de cada uno.
-- **Publicar diciembre.** Respaldo, `cargarMes.mjs` con `--aplicar`, la
-  entrada de la pestaña Acuerdos y los fixtures
-  (`node scripts/capturarFixtures.mjs camioneros-cct-40-89`).
+- **La entrada de diciembre en Acuerdos y su novedad** (arriba, "Cómo se
+  carga"): están en el `carga.json` y falta publicarlas por la API.
 - **La tabla de contribuciones de diciembre** (FFEP y bases del art. 9).
 - **Enero y febrero.** Cuando el sindicato publique cada planilla, se
   agrega su CSV y su entrada en `carga.json`. Volver a correr la carga

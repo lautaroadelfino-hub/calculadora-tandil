@@ -12,7 +12,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 | GitHub (`lautaroadelfino-hub/calculadora-tandil`) | la cuenta del dueño | El código. Todo lo que llega a `main` se despliega solo |
 | Cloudflare Pages | la cuenta del dueño | Construye y publica el sitio en cada push; variables de entorno del build |
 | Dominio `liquidar.ar` | la cuenta del dueño en el registrador | DNS apuntando a Cloudflare |
-| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar tres campos del convenio y crear el respaldo de cada carga. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
+| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar tres campos del convenio, crear y cambiar acuerdos y novedades (desde el 15/12/2026) y crear el respaldo de cada carga; `storage.rules`, con el mismo UID, le deja subir el archivo de un acuerdo. No puede borrar nada. El UID lo dice `node scripts/cargarMes.mjs --por-api --comprobar`. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
 | Formspree (formulario `manaynzy`) | `info@liquidar.ar` | **Sin uso desde el 3/12/2026.** Los reportes de "Reportar error / sugerencia" se guardan en Firestore y se leen en `/admin` → Mensajes. La cuenta se puede cerrar |
 
 ## Qué se rompe si...
@@ -96,6 +96,12 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 - **La API de cargas ensaya bien pero al aplicar dice que Firestore no aceptó
   la carga (HTTP 403):** las reglas de la consola no tienen el UID de la
   cuenta de cargas, o no son las de `firestore.rules`.
+- **La API de cargas ensaya bien pero al aplicar dice que no se pudo subir el
+  archivo (HTTP 403):** lo mismo, en Storage: las reglas de la consola
+  (Storage → Reglas) no tienen el UID de la cuenta de cargas, o no son las
+  de `storage.rules`. No se escribió nada en la base. Si el archivo se sube
+  y después falla la escritura, queda en Storage sin que nadie lo enlace: la
+  carga siguiente lo pisa.
 - **Se pierde la contraseña de `admin@liquidar.ar`:** se cambia desde la
   consola de Firebase (Authentication → Users) con `info@liquidar.ar`.
 - **Se pierde el acceso a `info@liquidar.ar`:** es el único acceso a la

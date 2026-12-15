@@ -47,12 +47,14 @@ service cloud.firestore {
     // --- La cuenta de cargas (lib/apiDeCargas.js) ----------------------
     // La API de cargas (https://liquidar.ar/api/cargas, desde el 14/12/2026)
     // publica las escalas y la tabla de contribuciones de un mes sin la
-    // contraseña del administrador. Escribe con una cuenta aparte de Firebase
+    // contraseña del administrador y, desde el 15/12/2026, también los
+    // acuerdos y las novedades. Escribe con una cuenta aparte de Firebase
     // Authentication, identificada por su UID, que puede crear y reemplazar
     // escalas y tablas de contribuciones, cambiar los tres campos del convenio
-    // que toca publicar una escala, y dejar el respaldo de cada carga. No puede
-    // borrar nada, ni tocar las reglas de un convenio, Ganancias, novedades,
-    // acuerdos, calificaciones o reportes.
+    // que toca publicar una escala, crear y cambiar acuerdos y novedades, y
+    // dejar el respaldo de cada carga. No puede borrar nada, ni tocar las
+    // reglas de un convenio, Ganancias, calificaciones o reportes. El archivo
+    // de un acuerdo lo sube con el mismo UID: va también en storage.rules.
     // EL UID DE ABAJO ES UN LUGAR A LLENAR: mientras diga eso, ninguna cuenta
     // coincide y la API no puede escribir. Se reemplaza por el UID de la
     // cuenta de cargas (consola, Authentication -> Users) antes de pegar.
@@ -106,6 +108,7 @@ service cloud.firestore {
     match /novedades/{novedadId} {
       allow read: if true;
       allow write: if esAdmin();
+      allow create, update: if esCargas();
     }
 
     // --- Acuerdos paritarios y escalas de cada convenio ----------------
@@ -114,6 +117,7 @@ service cloud.firestore {
     match /acuerdos/{acuerdoId} {
       allow read: if true;
       allow write: if esAdmin();
+      allow create, update: if esCargas();
     }
 
     // --- Calificaciones de la gente (lib/calificaciones.js) -------------
