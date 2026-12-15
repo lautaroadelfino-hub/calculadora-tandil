@@ -86,8 +86,13 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   borrar `CARGAS_CLAVE`: sin ella contesta 503 y no hace nada.
 - **La API de cargas contesta 503:** falta `CARGAS_CLAVE` en Production (o
   tiene menos de 32 caracteres), o faltan `CARGAS_EMAIL` y `CARGAS_PASSWORD`
-  (en ese caso ensaya pero no aplica). Los tres van sólo en Production: una
-  vista previa de una rama no tiene que poder escribir.
+  (en ese caso ensaya pero no aplica). El mensaje del 503 dice cuál de las
+  tres cosas es. Los tres van sólo en Production: una vista previa de una
+  rama no tiene que poder escribir. **Cambiar un secreto no alcanza: rige
+  recién en el despliegue siguiente** (Cloudflare → Deployments → el último
+  de Production → Retry deployment, o cualquier cambio que llegue a `main`).
+  Pasó el 15/12/2026, el día que se configuró: la primera clave tenía menos
+  de 32 caracteres, y la corregida no se vio hasta volver a desplegar.
 - **La API de cargas ensaya bien pero al aplicar dice que Firestore no aceptó
   la carga (HTTP 403):** las reglas de la consola no tienen el UID de la
   cuenta de cargas, o no son las de `firestore.rules`.
