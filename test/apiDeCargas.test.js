@@ -54,6 +54,7 @@ describe("API de cargas: quién puede llamarla", () => {
     for (const entorno of [{}, { clave: "" }, { clave: "corta" }, { clave: "x".repeat(LARGO_MINIMO_DE_CLAVE - 1) }]) {
       const r = await pedir({ manifiesto, csv }, { entorno, clave: entorno.clave || "cualquiera" });
       expect(r.status).toBe(503);
+      expect(r.cuerpo.error).toContain(entorno.clave ? "tiene menos de 32 caracteres" : "falta CARGAS_CLAVE");
       expect(r.leido).toBe(0);
     }
     expect(lecturas).toEqual([]);
