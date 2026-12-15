@@ -79,7 +79,10 @@ carpeta con un `carga.json` que dice a qué convenio y período va cada uno
 publicaría con las mismas revisiones del panel, y con `--aplicar` al final lo
 publica (pide la contraseña de admin, y entra todo o no entra nada). Si el
 `carga.json` trae el FFEP y las bases del art. 9 del mes, carga también la
-tabla de contribuciones (tarea 4) a partir de la última que haya.
+tabla de contribuciones (tarea 4) a partir de la última que haya. El mes que
+cambian las alícuotas (diciembre 2026, cuando empezó el FAL), el `carga.json`
+trae además los `regimenes` completos y el ensayo avisa, régimen por régimen,
+qué alícuotas había y cuáles quedan: `docs/acuerdos/contribuciones-2026-12/`.
 
 **Sin la PC ni la contraseña de admin: la API de cargas** (desde el
 14/12/2026). La misma carpeta se puede publicar desde cualquier lado con
@@ -149,6 +152,13 @@ sumas fijas (FFEP y seguro colectivo de vida), bases del art. 9 y los criterios
 contables. `/admin` → pestaña **Contribuciones** → período `AAAA-MM` →
 **Copiar del mes anterior** → cambiá las bases del art. 9 (Resolución de ANSES)
 y el FFEP (Disposición de la SRT) → **Guardar y publicar**.
+
+Desde diciembre de 2026 cada régimen lleva también el **FAL** (Fondo de
+Asistencia Laboral: 2,5 % las MiPyME y las entidades sin fines de lucro, 1 %
+el resto), que sale de las otras contribuciones nacionales, y los regímenes
+son cuatro. El desplegable de la calculadora los muestra con el
+predeterminado primero y los demás por nombre. De dónde sale cada alícuota:
+`docs/acuerdos/contribuciones-2026-12/README.md`.
 
 Si un mes no tiene tabla, la calculadora usa la del mes anterior más cercano y
 lo avisa; si no hay ninguna anterior, el recibo sale **sin la sección del

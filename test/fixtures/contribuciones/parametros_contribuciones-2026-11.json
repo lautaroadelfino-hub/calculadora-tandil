@@ -1,0 +1,136 @@
+{
+  "criterios_contables": {
+    "sac_integra_base_contribuciones": true,
+    "tope_art9_en_aportes": true
+  },
+  "regimenes": {
+    "servicios_comercio_grande": {
+      "predeterminado": false,
+      "conceptos": [
+        {
+          "unidad": "porcentaje",
+          "alicuota": 0.1235,
+          "id": "sipa",
+          "rubro": "seguridad_social",
+          "aplica_detraccion": true,
+          "base": "remunerativo",
+          "label": "SIPA (jubilación)"
+        },
+        {
+          "id": "inssjp",
+          "rubro": "inssjp",
+          "aplica_detraccion": true,
+          "base": "remunerativo",
+          "label": "INSSJP (PAMI)",
+          "unidad": "porcentaje",
+          "alicuota": 0.0158
+        },
+        {
+          "id": "aaff",
+          "label": "Asignaciones familiares",
+          "alicuota": 0.054,
+          "aplica_detraccion": true,
+          "base": "remunerativo",
+          "unidad": "porcentaje",
+          "rubro": "seguridad_social"
+        },
+        {
+          "aplica_detraccion": true,
+          "rubro": "seguridad_social",
+          "unidad": "porcentaje",
+          "id": "fne",
+          "alicuota": 0.0107,
+          "base": "remunerativo",
+          "label": "Fondo Nacional de Empleo"
+        },
+        {
+          "unidad": "porcentaje",
+          "rubro": "obra_social",
+          "aplica_detraccion": false,
+          "id": "obra_social",
+          "base": "remunerativo_mas_no_remunerativo",
+          "alicuota": 0.06,
+          "label": "Obra social (contribución 6%)"
+        }
+      ],
+      "label": "Servicios y comercio, empresas grandes (20,40%)"
+    },
+    "resto_mipyme": {
+      "predeterminado": true,
+      "conceptos": [
+        {
+          "aplica_detraccion": true,
+          "label": "SIPA (jubilación)",
+          "unidad": "porcentaje",
+          "alicuota": 0.1077,
+          "base": "remunerativo",
+          "id": "sipa",
+          "rubro": "seguridad_social"
+        },
+        {
+          "rubro": "inssjp",
+          "id": "inssjp",
+          "unidad": "porcentaje",
+          "base": "remunerativo",
+          "aplica_detraccion": true,
+          "label": "INSSJP (PAMI)",
+          "alicuota": 0.0158
+        },
+        {
+          "base": "remunerativo",
+          "alicuota": 0.047,
+          "rubro": "seguridad_social",
+          "id": "aaff",
+          "aplica_detraccion": true,
+          "label": "Asignaciones familiares",
+          "unidad": "porcentaje"
+        },
+        {
+          "label": "Fondo Nacional de Empleo",
+          "unidad": "porcentaje",
+          "aplica_detraccion": true,
+          "base": "remunerativo",
+          "id": "fne",
+          "alicuota": 0.0095,
+          "rubro": "seguridad_social"
+        },
+        {
+          "label": "Obra social (contribución 6%)",
+          "base": "remunerativo_mas_no_remunerativo",
+          "alicuota": 0.06,
+          "id": "obra_social",
+          "rubro": "obra_social",
+          "aplica_detraccion": false,
+          "unidad": "porcentaje"
+        }
+      ],
+      "label": "Resto de actividades y MiPyME (18%)"
+    }
+  },
+  "universales": [
+    {
+      "rubro": "art",
+      "monto": 2010,
+      "label": "FFEP (Fondo Fiduciario de Enfermedades Profesionales)",
+      "id": "ffep",
+      "unidad": "suma_fija"
+    },
+    {
+      "label": "Seguro Colectivo de Vida Obligatorio",
+      "unidad": "suma_fija",
+      "id": "scvo",
+      "rubro": "otros",
+      "monto": 424.62
+    }
+  ],
+  "detraccion": {
+    "monto": 7003.68,
+    "norma": "Ley 27.541 art. 22 (detracción mensual por trabajador, sólo en SIPA, INSSJP, asignaciones familiares y FNE)",
+    "prorratea_por_jornada": true
+  },
+  "bases_art9": {
+    "minima": 149592.45,
+    "maxima": 4861685.38
+  },
+  "vigencia": "Noviembre 2026"
+}

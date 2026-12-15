@@ -1,0 +1,256 @@
+{
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/contribuciones-2026-12 --por-api`: la tabla de contribuciones patronales de diciembre 2026. Es la de noviembre con las bases del art. 9 de diciembre y con los regímenes nuevos: desde el devengado de diciembre rige el Fondo de Asistencia Laboral (FAL), que saca su parte de SIPA, asignaciones familiares, Fondo de Empleo e INSSJP. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "contribuciones": {
+    "2026-12": {
+      "_fuente": "Regímenes: anexo de la Resolución General ARCA 5907/2026 (IF-2026-03120430-ARCA-SGDADVCOAD#SDGINS, Boletín Oficial del 1/10/2026), las cuatro filas; rige desde el devengado de diciembre 2026 por el Decreto 1228/2026 (Boletín Oficial del 20/10/2026). Bases del art. 9 de la Ley 24.241: Resolución ANSES 327/2026, art. 3° (Boletín Oficial del 1/12/2026): $152.838,61 y $4.967.183,95 desde el devengado de diciembre 2026. FFEP: EL DE NOVIEMBRE ($2.010, Disposición SRT 11/2026); al 15/12/2026 la SRT no publicó el de diciembre. Cuando salga, se cambia acá y se vuelve a cargar.",
+      "vigencia": "Diciembre 2026",
+      "ffep": 2010,
+      "bases_art9": {
+        "minima": 152838.61,
+        "maxima": 4967183.95
+      },
+      "regimenes": {
+        "resto_mipyme": {
+          "label": "MiPyME y entidades sin fines de lucro (18%)",
+          "predeterminado": true,
+          "conceptos": [
+            {
+              "id": "sipa",
+              "label": "SIPA (jubilación)",
+              "unidad": "porcentaje",
+              "alicuota": 0.0927,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "inssjp",
+              "label": "INSSJP (PAMI)",
+              "unidad": "porcentaje",
+              "alicuota": 0.0137,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "inssjp"
+            },
+            {
+              "id": "aaff",
+              "label": "Asignaciones familiares",
+              "unidad": "porcentaje",
+              "alicuota": 0.0405,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fne",
+              "label": "Fondo Nacional de Empleo",
+              "unidad": "porcentaje",
+              "alicuota": 0.0081,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fal",
+              "label": "FAL (Fondo de Asistencia Laboral)",
+              "unidad": "porcentaje",
+              "alicuota": 0.025,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "otros"
+            },
+            {
+              "id": "obra_social",
+              "label": "Obra social (contribución 6%)",
+              "unidad": "porcentaje",
+              "alicuota": 0.06,
+              "base": "remunerativo_mas_no_remunerativo",
+              "aplica_detraccion": false,
+              "rubro": "obra_social"
+            }
+          ]
+        },
+        "resto_no_mipyme": {
+          "label": "Resto de actividades, empresas grandes (18%)",
+          "predeterminado": false,
+          "conceptos": [
+            {
+              "id": "sipa",
+              "label": "SIPA (jubilación)",
+              "unidad": "porcentaje",
+              "alicuota": 0.1017,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "inssjp",
+              "label": "INSSJP (PAMI)",
+              "unidad": "porcentaje",
+              "alicuota": 0.015,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "inssjp"
+            },
+            {
+              "id": "aaff",
+              "label": "Asignaciones familiares",
+              "unidad": "porcentaje",
+              "alicuota": 0.0444,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fne",
+              "label": "Fondo Nacional de Empleo",
+              "unidad": "porcentaje",
+              "alicuota": 0.0089,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fal",
+              "label": "FAL (Fondo de Asistencia Laboral)",
+              "unidad": "porcentaje",
+              "alicuota": 0.01,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "otros"
+            },
+            {
+              "id": "obra_social",
+              "label": "Obra social (contribución 6%)",
+              "unidad": "porcentaje",
+              "alicuota": 0.06,
+              "base": "remunerativo_mas_no_remunerativo",
+              "aplica_detraccion": false,
+              "rubro": "obra_social"
+            }
+          ]
+        },
+        "servicios_comercio_grande": {
+          "label": "Servicios y comercio, empresas grandes (20,40%)",
+          "predeterminado": false,
+          "conceptos": [
+            {
+              "id": "sipa",
+              "label": "SIPA (jubilación)",
+              "unidad": "porcentaje",
+              "alicuota": 0.1174,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "inssjp",
+              "label": "INSSJP (PAMI)",
+              "unidad": "porcentaje",
+              "alicuota": 0.0149,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "inssjp"
+            },
+            {
+              "id": "aaff",
+              "label": "Asignaciones familiares",
+              "unidad": "porcentaje",
+              "alicuota": 0.0514,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fne",
+              "label": "Fondo Nacional de Empleo",
+              "unidad": "porcentaje",
+              "alicuota": 0.0103,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fal",
+              "label": "FAL (Fondo de Asistencia Laboral)",
+              "unidad": "porcentaje",
+              "alicuota": 0.01,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "otros"
+            },
+            {
+              "id": "obra_social",
+              "label": "Obra social (contribución 6%)",
+              "unidad": "porcentaje",
+              "alicuota": 0.06,
+              "base": "remunerativo_mas_no_remunerativo",
+              "aplica_detraccion": false,
+              "rubro": "obra_social"
+            }
+          ]
+        },
+        "servicios_comercio_sin_fines_de_lucro": {
+          "label": "Servicios y comercio, entidades sin fines de lucro (20,40%)",
+          "predeterminado": false,
+          "conceptos": [
+            {
+              "id": "sipa",
+              "label": "SIPA (jubilación)",
+              "unidad": "porcentaje",
+              "alicuota": 0.1083,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "inssjp",
+              "label": "INSSJP (PAMI)",
+              "unidad": "porcentaje",
+              "alicuota": 0.0138,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "inssjp"
+            },
+            {
+              "id": "aaff",
+              "label": "Asignaciones familiares",
+              "unidad": "porcentaje",
+              "alicuota": 0.0474,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fne",
+              "label": "Fondo Nacional de Empleo",
+              "unidad": "porcentaje",
+              "alicuota": 0.0095,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "seguridad_social"
+            },
+            {
+              "id": "fal",
+              "label": "FAL (Fondo de Asistencia Laboral)",
+              "unidad": "porcentaje",
+              "alicuota": 0.025,
+              "base": "remunerativo",
+              "aplica_detraccion": true,
+              "rubro": "otros"
+            },
+            {
+              "id": "obra_social",
+              "label": "Obra social (contribución 6%)",
+              "unidad": "porcentaje",
+              "alicuota": 0.06,
+              "base": "remunerativo_mas_no_remunerativo",
+              "aplica_detraccion": false,
+              "rubro": "obra_social"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
