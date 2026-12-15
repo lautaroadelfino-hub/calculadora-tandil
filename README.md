@@ -81,6 +81,29 @@ publica (pide la contraseña de admin, y entra todo o no entra nada). Si el
 `carga.json` trae el FFEP y las bases del art. 9 del mes, carga también la
 tabla de contribuciones (tarea 4) a partir de la última que haya.
 
+**Sin la PC ni la contraseña de admin: la API de cargas** (desde el
+14/12/2026). La misma carpeta se puede publicar desde cualquier lado con
+`node scripts/cargarMes.mjs <carpeta> --por-api`. El plan lo arma el sitio
+(`https://liquidar.ar/api/cargas`, `lib/apiDeCargas.js`), con las mismas
+revisiones, y son dos pasos:
+
+1. **Ensayo** (sin `--aplicar`): muestra qué crearía y qué reemplazaría, los
+   avisos, y la **huella** de ese plan. No escribe nada.
+2. **Aplicar** (`--aplicar --huella=<la del ensayo>`): publica ese plan y sólo
+   ése. Si la carpeta o la base cambiaron desde el ensayo, la huella es otra y
+   no se escribe nada. Si la carga borra categorías, además hay que agregar
+   `--aceptar-borrados`.
+
+Quien llama tiene que tener la **clave de cargas** (variable `CARGAS_CLAVE`,
+sólo para esa corrida; nunca en `.env.local` ni en el repo). La API escribe
+con una cuenta de Firebase aparte de la de admin, que sólo puede tocar
+escalas, tablas de contribuciones y los tres campos del convenio que cambia
+una carga. Antes de escribir deja en la colección `cargas` lo que había en
+cada documento que reemplaza, con la fecha: es el respaldo de esa carga (se
+lee desde la consola de Firebase). Ganancias, la pestaña Acuerdos y las
+reglas de un convenio siguen por `/admin`. Cómo se configura y qué hacer si
+la clave se filtra: `docs/continuidad.md`.
+
 ### 2. Dar de alta un convenio nuevo
 
 1. `/admin` → pestaña **Convenios** → **+ Nuevo convenio**.
