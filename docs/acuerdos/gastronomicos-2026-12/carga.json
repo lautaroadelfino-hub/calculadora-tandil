@@ -1,0 +1,11 @@
+{
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/gastronomicos-2026-12 --por-api`: la escala de Gastronómicos (CCT 389/04) de diciembre 2026, igual a la de octubre y noviembre porque sigue sin firmarse el segundo tramo. Ver README.md de esta carpeta y el de docs/acuerdos/gastronomicos-2026-10.",
+  "convenio": "gastronomicos-cct-389-04",
+  "escalas": {
+    "2026-12": {
+      "_fuente": "Igual que octubre y noviembre: al 15/12/2026 UTHGRA y FEHGRA no firmaron acuerdo nuevo, así que siguen rigiendo los básicos de la cláusula SEGUNDO del acta del 24/7/2026 (septiembre + 8,03%, sin suma no remunerativa).",
+      "csv": "gastronomicos-2026-12.csv",
+      "mes_vigencia": "Diciembre 2026"
+    }
+  }
+}
