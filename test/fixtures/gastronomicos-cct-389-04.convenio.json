@@ -1,20 +1,18 @@
 {
-  "ultimo_periodo_nombre": "Noviembre 2026",
-  "activo": true,
+  "ultimo_periodo_nombre": "Diciembre 2026",
   "inputs_requeridos": [
     {
+      "label": "Zona / Escala",
       "opciones": [
         "Escala A",
         "Escala B"
       ],
+      "default": "Escala A",
       "tipo": "select",
-      "id": "zona",
-      "label": "Zona / Escala",
-      "default": "Escala A"
+      "id": "zona"
     },
     {
-      "label": "Categoría (Nivel Profesional)",
-      "tipo": "select",
+      "id": "categoria",
       "opciones": [
         "Nivel 1 (Peón - Lavacopas)",
         "Nivel 2 (Mozo Mostrador - Cadete)",
@@ -24,61 +22,71 @@
         "Nivel 6 (Mozo - Maître)",
         "Nivel 7 (Jefe Brigada - Recepción)"
       ],
-      "id": "categoria",
+      "label": "Categoría (Nivel Profesional)",
+      "tipo": "select",
       "default": "Nivel 1 (Peón - Lavacopas)"
     },
     {
       "label": "Horas Semanales (Jornada)",
+      "id": "carga_horaria",
       "default": 48,
-      "tipo": "number",
-      "id": "carga_horaria"
-    },
-    {
-      "label": "Años de Antigüedad",
-      "id": "antiguedad_años",
-      "default": 0,
       "tipo": "number"
     },
     {
+      "default": 0,
+      "id": "antiguedad_años",
+      "tipo": "number",
+      "label": "Años de Antigüedad"
+    },
+    {
+      "tipo": "number",
       "label": "Horas Extras al 50%",
       "default": 0,
-      "tipo": "number",
       "id": "horas_extras_50"
     },
     {
       "label": "Horas Extras al 100%",
+      "id": "horas_extras_100",
       "default": 0,
-      "tipo": "number",
-      "id": "horas_extras_100"
+      "tipo": "number"
+    },
+    {
+      "default": false,
+      "tipo": "boolean",
+      "label": "Afiliado a UTHGRA (2.5%)",
+      "id": "afiliado_sindicato"
     },
     {
       "tipo": "boolean",
-      "default": false,
-      "id": "afiliado_sindicato",
-      "label": "Afiliado a UTHGRA (2.5%)"
-    },
-    {
       "origen": "adicional",
-      "label": "¿Tuvo asistencia perfecta este mes?",
-      "id": "asistencia_perfecta",
       "default": true,
-      "tipo": "boolean"
+      "label": "¿Tuvo asistencia perfecta este mes?",
+      "id": "asistencia_perfecta"
     }
   ],
-  "sector": "privado",
   "cct": "389/04",
+  "nombre": "Gastronómicos (UTHGRA)",
+  "ultimo_periodo": "2026-12",
+  "activo": true,
+  "sector": "privado",
   "reglas_calculo": {
-    "adicionales_remunerativos": {
-      "asistencia_perfecta": {
-        "porcentaje": 0.1,
-        "aplica_sobre": "basico",
-        "depende_de": "asistencia_perfecta",
-        "label": "Asistencia Perfecta (10%)"
+    "retenciones_sindicales": {
+      "contribucion_solidaria_uthgra_2": {
+        "base": "remunerativo_habitual",
+        "porcentaje": 0.02,
+        "label": "Contribución Solidaria UTHGRA (2%)",
+        "condicion": "solo_no_afiliado"
       },
-      "complemento_servicio": {
-        "porcentaje": 0.12,
-        "label": "Complemento de Servicio (12%)",
-        "aplica_sobre": "basico"
+      "uthgra_afiliado": {
+        "base": "remunerativo_mas_no_remunerativo",
+        "condicion": "solo_afiliado",
+        "porcentaje": 0.025,
+        "label": "Cuota Afiliado UTHGRA (2.5%)"
+      },
+      "uthgra_sepelio": {
+        "label": "Seguro de Vida y Sepelio (1%)",
+        "base": "remunerativo_mas_no_remunerativo",
+        "porcentaje": 0.01
       }
     },
     "antiguedad": {
@@ -92,32 +100,32 @@
           "porcentaje": 0.02
         },
         {
-          "porcentaje": 0.04,
-          "desde_años": 5
+          "desde_años": 5,
+          "porcentaje": 0.04
         },
         {
-          "porcentaje": 0.05,
-          "desde_años": 7
+          "desde_años": 7,
+          "porcentaje": 0.05
         },
         {
-          "porcentaje": 0.06,
-          "desde_años": 9
+          "desde_años": 9,
+          "porcentaje": 0.06
         },
         {
           "porcentaje": 0.07,
           "desde_años": 11
         },
         {
-          "porcentaje": 0.08,
-          "desde_años": 13
+          "desde_años": 13,
+          "porcentaje": 0.08
         },
         {
-          "porcentaje": 0.1,
-          "desde_años": 15
+          "desde_años": 15,
+          "porcentaje": 0.1
         },
         {
-          "desde_años": 17,
-          "porcentaje": 0.12
+          "porcentaje": 0.12,
+          "desde_años": 17
         },
         {
           "porcentaje": 0.14,
@@ -126,31 +134,23 @@
       ],
       "modo": "tramos"
     },
-    "retenciones_sindicales": {
-      "uthgra_afiliado": {
-        "base": "remunerativo_mas_no_remunerativo",
-        "label": "Cuota Afiliado UTHGRA (2.5%)",
-        "condicion": "solo_afiliado",
-        "porcentaje": 0.025
-      },
-      "uthgra_sepelio": {
-        "porcentaje": 0.01,
-        "base": "remunerativo_mas_no_remunerativo",
-        "label": "Seguro de Vida y Sepelio (1%)"
-      },
-      "contribucion_solidaria_uthgra_2": {
-        "base": "remunerativo_habitual",
-        "condicion": "solo_no_afiliado",
-        "label": "Contribución Solidaria UTHGRA (2%)",
-        "porcentaje": 0.02
-      }
-    },
-    "no_remunerativo_genera_adicionales": false,
     "art": {
       "alicuota_tipica": 0.05
+    },
+    "no_remunerativo_genera_adicionales": false,
+    "adicionales_remunerativos": {
+      "asistencia_perfecta": {
+        "depende_de": "asistencia_perfecta",
+        "porcentaje": 0.1,
+        "label": "Asistencia Perfecta (10%)",
+        "aplica_sobre": "basico"
+      },
+      "complemento_servicio": {
+        "label": "Complemento de Servicio (12%)",
+        "aplica_sobre": "basico",
+        "porcentaje": 0.12
+      }
     }
   },
-  "nombre": "Gastronómicos (UTHGRA)",
-  "ultimo_periodo": "2026-11",
   "id": "gastronomicos-cct-389-04"
 }

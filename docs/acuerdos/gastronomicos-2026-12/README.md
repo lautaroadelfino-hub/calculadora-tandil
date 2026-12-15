@@ -7,8 +7,10 @@ rigiendo los básicos de la cláusula SEGUNDO del acta del 24/7/2026
 (septiembre + 8,03 %, sin suma no remunerativa). La cuenta, el acta y contra
 qué se controló están en `docs/acuerdos/gastronomicos-2026-10/README.md`.
 
-**Preparada el 15/12/2026; todavía no se publicó.** Falta el visto bueno
-del dueño.
+**Está publicada en el sitio desde el 15/12/2026**, por la API de cargas
+(huella `e150b6bc…`, respaldo `cargas/20261215T225937Z-e150b6bc`), por
+decisión del dueño de ese día. La calculadora arranca en diciembre, con el
+básico de noviembre y el FAL. Los fixtures ya se recapturaron.
 
 ## Por qué cargar un mes igual al anterior
 
