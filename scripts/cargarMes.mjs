@@ -36,9 +36,19 @@
 // red, la clave no viaja y la API contesta que falta. CARGAS_API cambia la
 // dirección (para probar contra `npm run dev`). No hace falta .env.local. El
 // respaldo de lo que reemplaza lo deja la propia API, en `cargas/<id>`.
+//
+// Por la API se publican también los acuerdos y las novedades del carga.json
+// (el formato está en lib/cargaDePublicaciones.js), con el archivo de cada
+// acuerdo, que se lee de la carpeta. Sin --por-api no se publican: este
+// script, con la contraseña de admin, sólo escribe escalas y contribuciones.
+//
+//   node scripts/cargarMes.mjs --por-api --comprobar
+//
+// No carga nada: dice si la clave y la cuenta de cargas andan, y el UID de la
+// cuenta (el que va en firestore.rules y storage.rules).
 
 import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
 
@@ -60,6 +70,10 @@ const aplicar = argumentos.includes("--aplicar");
 const porApi = argumentos.includes("--por-api");
 const valorDe = (bandera) => (argumentos.find((a) => a.startsWith(`${bandera}=`)) || "").slice(bandera.length + 1);
 const carpetaArg = argumentos.find((a) => !a.startsWith("--"));
+if (porApi && argumentos.includes("--comprobar")) {
+  await comprobarLaApi();
+  process.exit(0);
+}
 if (!carpetaArg) {
   console.error("Uso: node scripts/cargarMes.mjs <carpeta-con-carga.json> [--aplicar]");
   process.exit(1);
@@ -93,6 +107,10 @@ const { leerDocumento, listarColeccion, camposARest, nombreDeDocumento, URL_COMM
 const { planDeCarga } = await import("../lib/cargaDeMes.js");
 
 const { manifiesto, csv } = leerCarpeta();
+const conEntradas = (obj) => Object.keys(obj || {}).some((k) => !k.startsWith("_"));
+if (conEntradas(manifiesto.acuerdos) || conEntradas(manifiesto.novedades)) {
+  console.log("Los acuerdos y las novedades de este carga.json no se publican así: van por la API (agregá --por-api).\n");
+}
 
 const porPeriodo = (docs) => Object.fromEntries(docs.map((d) => [d.id, d]));
 const convenio = manifiesto.convenio ? await leerDocumento(`convenios/${manifiesto.convenio}`) : null;
@@ -117,53 +135,77 @@ if (!aplicar) {
   process.exit(0);
 }
 
-/** Lo que pide el carga.json de la carpeta: su contenido y el texto de cada CSV. */
+/** Lo que pide el carga.json de la carpeta: su contenido, el texto de cada CSV y el archivo de cada acuerdo. */
 function leerCarpeta() {
   const manifiesto = JSON.parse(readFileSync(rutaManifiesto, "utf8"));
-  const csv = {};
-  for (const [, entrada] of Object.entries(manifiesto.escalas || {}).filter(([k]) => !k.startsWith("_"))) {
-    const nombre = entrada && entrada.csv;
-    if (!nombre) continue;
+  const sinNotas = (obj) => Object.entries(obj || {}).filter(([k]) => !k.startsWith("_")).map(([, entrada]) => entrada || {});
+  const leer = (nombre, codificacion) => {
+    // Los archivos de una carga están en su carpeta, no en otra.
     const ruta = join(carpeta, nombre);
-    if (!existsSync(ruta)) {
+    if (basename(nombre) !== nombre || !existsSync(ruta)) {
       console.error(`No existe ${ruta}, que pide el carga.json.`);
       process.exit(1);
     }
-    csv[nombre] = readFileSync(ruta, "utf8");
-  }
-  return { manifiesto, csv };
+    return readFileSync(ruta, codificacion);
+  };
+  const csv = {};
+  for (const { csv: nombre } of sinNotas(manifiesto.escalas)) if (nombre) csv[nombre] = leer(nombre, "utf8");
+  const archivos = {};
+  for (const { archivo: nombre } of sinNotas(manifiesto.acuerdos)) if (nombre) archivos[nombre] = leer(nombre);
+  return { manifiesto, csv, archivos };
 }
 
-/** La carga por la API del sitio: ensayo, y con --aplicar, publicar ese mismo plan. */
-async function cargarPorApi() {
+/** Un pedido a la API de cargas: JSON o, si lleva archivos, un formulario con el JSON y los archivos. */
+async function pedirALaApi(pedido, archivos = {}) {
   const url = process.env.CARGAS_API || "https://liquidar.ar/api/cargas";
   // Sin CARGAS_CLAVE viaja un relleno: donde la clave la pone la red (una
   // sesión de Claude en la nube) se reemplaza en el camino; en cualquier otro
   // lado la API contesta que falta la clave.
   const clave = process.env.CARGAS_CLAVE || "la-clave-la-pone-la-red-del-entorno";
-  const carga = leerCarpeta();
+  const cabeceras = { Authorization: `Bearer ${clave}` };
+  let cuerpo = JSON.stringify(pedido);
+  if (Object.keys(archivos).length) {
+    const formulario = new FormData();
+    formulario.set("carga", cuerpo);
+    for (const [nombre, contenido] of Object.entries(archivos)) formulario.append("archivo", new Blob([contenido]), nombre);
+    cuerpo = formulario;
+  } else cabeceras["Content-Type"] = "application/json";
 
-  const pedir = async (extra) => {
-    let r;
-    try {
-      r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${clave}` },
-        body: JSON.stringify({ ...carga, ...extra }),
-      });
-    } catch (e) {
-      console.error(`No se pudo llegar a ${url}: ${e?.cause?.message || e.message}`);
-      process.exit(1);
-    }
-    const cuerpo = await r.json().catch(() => null);
-    if (!cuerpo) {
-      console.error(`${url} contestó ${r.status} sin un cuerpo que se entienda. ¿Está desplegada la API de cargas?`);
-      process.exit(1);
-    }
-    return { status: r.status, cuerpo };
-  };
+  let r;
+  try {
+    r = await fetch(url, { method: "POST", headers: cabeceras, body: cuerpo });
+  } catch (e) {
+    console.error(`No se pudo llegar a ${url}: ${e?.cause?.message || e.message}`);
+    process.exit(1);
+  }
+  const respuesta = await r.json().catch(() => null);
+  if (!respuesta) {
+    console.error(`${url} contestó ${r.status} sin un cuerpo que se entienda. ¿Está desplegada la API de cargas?`);
+    process.exit(1);
+  }
+  return { status: r.status, cuerpo: respuesta, url };
+}
+
+/** --comprobar: la clave y la cuenta de cargas, sin cargar nada. */
+async function comprobarLaApi() {
+  const { status, cuerpo, url } = await pedirALaApi({ comprobar: true });
+  if (status !== 200) {
+    console.error(cuerpo.error || `${url} contestó ${status}.`);
+    process.exit(1);
+  }
+  console.log(`${url} anda: la clave es la correcta y la cuenta de cargas inicia sesión.`);
+  console.log(`UID de la cuenta de cargas: ${cuerpo.cuenta.uid}`);
+  console.log(cuerpo.archivos ? "Puede subir archivos de acuerdos." : "No puede subir archivos: al sitio le falta NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET.");
+}
+
+/** La carga por la API del sitio: ensayo, y con --aplicar, publicar ese mismo plan. */
+async function cargarPorApi() {
+  const { archivos, ...carga } = leerCarpeta();
+  const pedir = (extra) => pedirALaApi({ ...carga, ...extra }, archivos);
   const mostrar = (cuerpo, verbo) => {
     for (const e of cuerpo.escritos || []) console.log(`  ${e.reemplaza ? "reemplaza" : "crea     "}  ${e.ruta}  —  ${e.titulo}`);
+    for (const a of cuerpo.sube || []) console.log(`  sube       ${a.ruta}  —  ${a.archivo}, ${a.bytes.toLocaleString("es-AR")} bytes`);
+    for (const t of cuerpo.sin_cambios || []) console.log(`  ya está    ${t}`);
     if ((cuerpo.avisos || []).length) {
       console.log("\nAvisos (lo mismo que mostraría el panel antes de publicar):");
       for (const a of cuerpo.avisos) console.log(`  • ${a}`);
@@ -181,7 +223,7 @@ async function cargarPorApi() {
     if (ensayo.cuerpo.avisos) mostrar(ensayo.cuerpo, "BORRARÍA");
     frenar(ensayo);
   }
-  console.log(`${aplicar ? "Se va a escribir" : "Ensayo: se escribiría"} desde ${carpetaArg}, por ${url}:`);
+  console.log(`${aplicar ? "Se va a escribir" : "Ensayo: se escribiría"} desde ${carpetaArg}, por ${ensayo.url}:`);
   mostrar(ensayo.cuerpo, aplicar ? "BORRA" : "BORRARÍA");
   console.log(`\nHuella del plan: ${ensayo.cuerpo.huella}`);
   if (!aplicar) {
@@ -200,7 +242,11 @@ async function cargarPorApi() {
   }
   const hecho = await pedir({ aplicar: true, huella: ensayo.cuerpo.huella, aceptar_borrados: argumentos.includes("--aceptar-borrados") });
   if (hecho.status !== 200) frenar(hecho);
-  console.log(`\nListo: ${hecho.cuerpo.escritos.length} documento(s) escritos. Lo que había antes quedó en cargas/${hecho.cuerpo.carga}.`);
+  if (hecho.cuerpo.modo === "sin_cambios") {
+    console.log("\nNo había nada que escribir: todo lo de la carpeta ya está publicado tal cual.");
+    return;
+  }
+  console.log(`\nListo: ${hecho.cuerpo.escritos.length} documento(s) escritos${hecho.cuerpo.sube.length ? ` y ${hecho.cuerpo.sube.length} archivo(s) subidos` : ""}. Lo que había antes quedó en cargas/${hecho.cuerpo.carga}.`);
   console.log("El sitio puede tardar hasta un minuto en reflejarlo.");
   console.log("Después: node scripts/capturarFixtures.mjs " + (carga.manifiesto.convenio || "<convenio>") + " para que los tests vean los meses nuevos.");
 }

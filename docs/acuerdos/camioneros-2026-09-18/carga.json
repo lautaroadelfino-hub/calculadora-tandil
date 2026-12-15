@@ -1,6 +1,24 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-09-18`: las escalas de Camioneros del acuerdo del 18/9/2026 que ya salieron, octubre 2026 (planilla N° 247), noviembre 2026 (planilla N° 248) y diciembre 2026 (planilla N° 249) del Sindicato de Choferes de Camiones. Volver a correrla reemplaza octubre y noviembre por lo mismo. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-09-18`: las escalas de Camioneros del acuerdo del 18/9/2026 que ya salieron, octubre 2026 (planilla N° 247), noviembre 2026 (planilla N° 248) y diciembre 2026 (planilla N° 249) del Sindicato de Choferes de Camiones. Volver a correrla reemplaza octubre y noviembre por lo mismo. Por la API (--por-api) publica también la entrada de Acuerdos de diciembre, con su PDF, y la novedad que la anuncia; las de octubre y noviembre se cargaron desde el panel. Ver README.md de esta carpeta, lib/cargaDeMes.js y lib/cargaDePublicaciones.js.",
   "convenio": "camioneros-cct-40-89",
+  "acuerdos": {
+    "escala-salarial-diciembre-2026": {
+      "titulo": "Escala salarial diciembre 2026",
+      "tipo": "escala",
+      "fecha": "2026-12-01",
+      "vigencia": "diciembre 2026",
+      "archivo": "camioneros-escala-2026-12.pdf",
+      "fuente_url": "https://www.fedcam.org.ar/index.php/gremiales/planillas-de-sueldos/planillas-de-sueldos/535-planilla-de-sueldos-diciembre-2026"
+    }
+  },
+  "novedades": {
+    "camioneros-escala-2026-12": {
+      "fecha": "2026-12-15",
+      "titulo": "Escala de diciembre 2026: los básicos suben 1,6 %",
+      "detalle": "Suben 1,6 % los 43 básicos y los viáticos respecto de noviembre, sin suma no remunerativa. El básico del conductor de primera categoría queda en $ 1.163.618,64.",
+      "acuerdo": "escala-salarial-diciembre-2026"
+    }
+  },
   "escalas": {
     "2026-10": {
       "_fuente": "Planilla N° 247, vigente desde el 1/10/2026, publicada el 14/10/2026 en camioneros-ba.org.ar (hoja 1: básicos; hoja 2: otras remuneraciones y viáticos, zona general; cartilla ampliatoria: referencia 304). Sin suma no remunerativa: los $18.000 de septiembre fueron por única vez.",

@@ -262,11 +262,13 @@ de esta carpeta), en
 De fuente lleva la página propia de la planilla 248
 (`/escalas-salariales/2026-nueva-escala-salarial-noviembre-2026`), que
 existe aunque la lista enlace a "Última escala salarial": esa otra cambia
-cada mes. La de diciembre falta cargarla: "Escala salarial diciembre 2026"
-(escala, 2026-12-01, vigencia "diciembre 2026", con
-`camioneros-escala-2026-12.pdf` de esta carpeta). En la lista del sindicato
-diciembre enlaza a "Última escala salarial", la que cambia cada mes: de
-fuente sirve la página de la Federación (arriba, Planilla 12/26).
+cada mes. La de diciembre ya no va por el panel: está en el `carga.json`
+de esta carpeta ("Escala salarial diciembre 2026", escala, 2026-12-01,
+vigencia "diciembre 2026", con `camioneros-escala-2026-12.pdf`), junto con
+la novedad que la anuncia, y la publica la API de cargas con el resto de la
+carpeta (`--por-api`). En la lista del sindicato diciembre enlaza a "Última
+escala salarial", la que cambia cada mes: de fuente lleva la página de la
+Federación (arriba, Planilla 12/26).
 
 ## Para controlar en el sitio
 
@@ -300,8 +302,8 @@ corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
   acuerdo aparte, firmado también el 18/9/2026, y no está ni en la pestaña
   Acuerdos ni en el cálculo: cuando se carguen esos meses, la cuota tiene
   que entrar como suma no remunerativa de cada uno.
-- **La entrada de diciembre en la pestaña Acuerdos** (arriba, "Cómo se
-  carga"): la API de cargas no sube archivos, va por `/admin`.
+- **La entrada de diciembre en Acuerdos y su novedad** (arriba, "Cómo se
+  carga"): están en el `carga.json` y falta publicarlas por la API.
 - **La tabla de contribuciones de diciembre** (FFEP y bases del art. 9).
 - **Enero y febrero.** Cuando el sindicato publique cada planilla, se
   agrega su CSV y su entrada en `carga.json`. Volver a correr la carga

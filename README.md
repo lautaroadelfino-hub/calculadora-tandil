@@ -94,15 +94,26 @@ revisiones, y son dos pasos:
    no se escribe nada. Si la carga borra categorías, además hay que agregar
    `--aceptar-borrados`.
 
+Desde el 15/12/2026 la misma carga publica también lo que acompaña a la
+escala: la **entrada de Acuerdos**, con su archivo, y la **novedad** que la
+anuncia. Van en el `carga.json` (`acuerdos` y `novedades`; el formato está
+en `lib/cargaDePublicaciones.js`) y el archivo, en la carpeta. El ensayo
+dice qué documentos crea y qué archivo sube. Lo que ya está publicado tal
+cual no se vuelve a escribir, así que repetir una carga no duplica nada. Un
+acuerdo o una novedad cargados así se siguen pudiendo editar o borrar desde
+`/admin`.
+
 Quien llama tiene que tener la **clave de cargas** (variable `CARGAS_CLAVE`,
 sólo para esa corrida; nunca en `.env.local` ni en el repo). La API escribe
-con una cuenta de Firebase aparte de la de admin, que sólo puede tocar
-escalas, tablas de contribuciones y los tres campos del convenio que cambia
-una carga. Antes de escribir deja en la colección `cargas` lo que había en
-cada documento que reemplaza, con la fecha: es el respaldo de esa carga (se
-lee desde la consola de Firebase). Ganancias, la pestaña Acuerdos y las
-reglas de un convenio siguen por `/admin`. Cómo se configura y qué hacer si
-la clave se filtra: `docs/continuidad.md`.
+con una cuenta de Firebase aparte de la de admin, que sólo puede crear y
+cambiar escalas, tablas de contribuciones, acuerdos, novedades y los tres
+campos del convenio que cambia una carga, y subir el archivo de un acuerdo;
+no puede borrar nada. Antes de escribir deja en la colección `cargas` lo que
+había en cada documento que reemplaza, con la fecha: es el respaldo de esa
+carga (se lee desde la consola de Firebase). Ganancias y las reglas de un
+convenio siguen por `/admin`. `node scripts/cargarMes.mjs --por-api
+--comprobar` dice si la clave y la cuenta andan, sin cargar nada. Cómo se
+configura y qué hacer si la clave se filtra: `docs/continuidad.md`.
 
 ### 2. Dar de alta un convenio nuevo
 

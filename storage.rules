@@ -13,9 +13,11 @@ rules_version = '2';
 // el dueño desde /admin y los baja cualquiera desde /acuerdos/<convenio>.
 //
 //   - se lee sin registro: la descarga es pública a propósito;
-//   - escribe únicamente el administrador, identificado por el mismo UID que
-//     en firestore.rules, con archivos de hasta 10 MB y de los formatos que el
+//   - escribe el administrador, identificado por el mismo UID que en
+//     firestore.rules, con archivos de hasta 10 MB y de los formatos que el
 //     panel acepta (lib/acuerdosPublicados.js);
+//   - desde el 15/12/2026 la cuenta de cargas (la de la API de cargas,
+//     lib/apiDeCargas.js) sube archivos con los mismos límites. No borra;
 //   - todo lo demás está cerrado hasta que se abra a propósito acá.
 //
 // SI ALGÚN DÍA SE CREA OTRO USUARIO ADMINISTRADOR, hay que poner su UID acá Y
@@ -27,6 +29,14 @@ service firebase.storage {
     function esAdmin() {
       return request.auth != null
           && request.auth.uid == "yx2H1OsUirUTvevmtTasVnSU5Zw1";
+    }
+
+    // La cuenta con la que escribe la API de cargas: el mismo UID que en
+    // firestore.rules. Mientras diga "UID_DE_LA_CUENTA_DE_CARGAS" ninguna
+    // cuenta coincide y la API no puede subir archivos.
+    function esCargas() {
+      return request.auth != null
+          && request.auth.uid == "UID_DE_LA_CUENTA_DE_CARGAS";
     }
 
     function formatoPermitido() {
@@ -45,8 +55,8 @@ service firebase.storage {
       allow read: if true;
       // create y update por separado de delete: al borrar, request.resource es
       // null y una condición sobre su tamaño haría fallar todos los borrados.
-      allow create: if esAdmin() && pesaHasta10MB() && formatoPermitido();
-      allow update: if esAdmin() && pesaHasta10MB() && formatoPermitido();
+      allow create: if (esAdmin() || esCargas()) && pesaHasta10MB() && formatoPermitido();
+      allow update: if (esAdmin() || esCargas()) && pesaHasta10MB() && formatoPermitido();
       allow delete: if esAdmin();
     }
 
