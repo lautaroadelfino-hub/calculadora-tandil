@@ -20,10 +20,15 @@ const carpeta = new URL("../docs/acuerdos/camioneros-2026-09-18/", import.meta.u
 const manifiesto = JSON.parse(readFileSync(new URL("carga.json", carpeta), "utf8"));
 const csv = Object.fromEntries(Object.values(manifiesto.escalas).map((e) => [e.csv, readFileSync(new URL(e.csv, carpeta), "utf8")]));
 
-// La base de mentira: septiembre, octubre y noviembre cargados, como en producción.
+// La base de mentira: como estaba producción el día antes de cargar
+// diciembre, con las escalas hasta noviembre. Los fixtures se recapturan
+// después de cada carga y hoy ya traen diciembre: acá se saca, para que el
+// test no cambie cada vez que se publica un mes.
+const convenioHastaNoviembre = { ...camioneros, ultimo_periodo: "2026-11", ultimo_periodo_nombre: "Noviembre 2026" };
+const escalasHastaNoviembre = Object.fromEntries(Object.entries(escalasCamioneros).filter(([periodo]) => periodo <= "2026-11"));
 const estadoVivo = () => ({
-  convenio: structuredClone(camioneros),
-  escalasVivas: Object.fromEntries(Object.entries(structuredClone(escalasCamioneros)).map(([id, e]) => [id, { id, ...e }])),
+  convenio: structuredClone(convenioHastaNoviembre),
+  escalasVivas: Object.fromEntries(Object.entries(structuredClone(escalasHastaNoviembre)).map(([id, e]) => [id, { id, ...e }])),
   contribucionesVivas: { "2026-11": { id: "2026-11", ...structuredClone(semilla), vigencia: "Noviembre 2026" } },
 });
 
@@ -225,8 +230,9 @@ describe("API de cargas: aplicar", () => {
     const antes = JSON.parse(respaldo.campos.antes);
     expect(Object.keys(antes)).toEqual(escritos.map((e) => e.ruta));
     expect(antes["convenios/camioneros-cct-40-89/escalas/2026-12"]).toBeNull(); // no existía
-    expect(antes["convenios/camioneros-cct-40-89/escalas/2026-11"]).toEqual(escalasCamioneros["2026-11"]);
-    expect(antes["convenios/camioneros-cct-40-89"]).toEqual(Object.fromEntries(CAMPOS_DEL_CONVENIO_AL_PUBLICAR.map((c) => [c, camioneros[c]])));
+    expect(antes["convenios/camioneros-cct-40-89/escalas/2026-11"]).toEqual(escalasHastaNoviembre["2026-11"]);
+    expect(antes["convenios/camioneros-cct-40-89"]).toEqual(Object.fromEntries(CAMPOS_DEL_CONVENIO_AL_PUBLICAR.map((c) => [c, convenioHastaNoviembre[c]])));
+    expect(antes["convenios/camioneros-cct-40-89"].ultimo_periodo).toBe("2026-11");
   });
 
   it("si el sitio no tiene la cuenta de cargas, ensaya pero no aplica", async () => {

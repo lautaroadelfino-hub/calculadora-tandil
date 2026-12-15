@@ -31,7 +31,9 @@
 // --huella=<la del ensayo> se rechaza si la carga o la base cambiaron desde
 // entonces. La clave de cargas va en la variable CARGAS_CLAVE, sólo para esa
 // corrida (nunca en .env.local ni en el repo); en una sesión de Claude en la
-// nube la pone sola la red del entorno y no hace falta. CARGAS_API cambia la
+// nube la pone sola la red del entorno y no hace falta, pero hay que correr
+// el script con NODE_USE_ENV_PROXY=1 adelante: sin eso Node no pasa por esa
+// red, la clave no viaja y la API contesta que falta. CARGAS_API cambia la
 // dirección (para probar contra `npm run dev`). No hace falta .env.local. El
 // respaldo de lo que reemplaza lo deja la propia API, en `cargas/<id>`.
 
