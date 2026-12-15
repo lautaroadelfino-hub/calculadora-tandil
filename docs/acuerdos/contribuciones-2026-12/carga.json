@@ -252,5 +252,13 @@
         }
       }
     }
+  },
+  "novedades": {
+    "fal-2026-12": {
+      "fecha": "2026-12-15",
+      "titulo": "Desde diciembre el recibo muestra el FAL",
+      "detalle": "El Fondo de Asistencia Laboral es una contribución nueva del empleador: 2,5 % las MiPyME y 1 % el resto. No encarece el costo: sale de las otras contribuciones.",
+      "general": true
+    }
   }
 }
