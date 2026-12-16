@@ -19,7 +19,7 @@
 // letra de la tabla sube de 14 a 15 px en la compu (en el celular sigue en 13:
 // es lo que deja entrar tres meses sin deslizar). No cambian la forma de la
 // planilla, los textos ni los números.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { nombreDeLosMeses } from "@/lib/escalasDeAcuerdo";
 import { FOCO, LINK_DE_TEXTO } from "@/components/piel";
 

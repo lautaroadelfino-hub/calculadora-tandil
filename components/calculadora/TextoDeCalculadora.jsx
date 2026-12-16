@@ -7,7 +7,7 @@
 //
 // QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): la piel del rediseño (Fase 4): tarjeta
 // de 24 px de radio y colores por su función, que de noche cambian solos.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { fechaCorta } from "@/lib/fechas";
 
 /**

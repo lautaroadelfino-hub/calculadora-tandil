@@ -10,7 +10,7 @@
 // principal, como en la barra), el CCT a un chip y la línea de arriba deja
 // de ir en mayúsculas chiquitas. Los colores, por su función: de noche
 // cambian solos.
-import Link from "next/link";
+import Link from "@/components/Link";
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";

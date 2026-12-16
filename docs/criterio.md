@@ -541,8 +541,21 @@ adentro de "Incluir SAC" y se pregunta recién al tildarlo:
   social y lo del gremio que va sobre lo no remunerativo. Las sumas sin
   incidencia del mes (la comida y los viáticos de Camioneros) siguen sin
   pagar aguinaldo solas: quien lo paga carga el importe en ese campo, y sale
-  con incidencia. **Queda preguntarle al dueño** si en Camioneros esas sumas
-  tienen que sumar solas y sin pagar obra social.
+  con incidencia. **Lo decidió el dueño el 16/12/2026** ("lo dejamos así"),
+  después de preguntar si no tenían que contar por ser habituales. Para el
+  CCT 40/89 no son remuneración: los ítems 4.1.12 y 4.1.13 se pagan "por cada
+  día efectivamente trabajado" y el 4.2.11 dice que esos ítems, la pernoctada
+  y el viático por kilómetro no llevan descuentos ni cargas "por no formar
+  parte de las remuneraciones" (art. 106 de la LCT). El convenio no trae regla
+  propia para el aguinaldo (se leyeron dos versiones del texto, con parte del
+  capítulo 5 sólo en resumen), así que vale la ley: la mitad de la mejor
+  remuneración. Lo avalan, según las notas de abogados.com.ar y Microjuris, el
+  plenario 247 de la CNAT ("Aiello", 1985) y "J. A. R. c/ Covelia" (CNAT,
+  Sala VIII, 20/12/2024); hay fallos que tratan como sueldo los viáticos que
+  se pagan siempre y sin comprobantes, pero no se encontró ninguno sobre este
+  convenio. En números, diciembre de 2026, conductor de primera con 22 días:
+  aguinaldo de $581.809,32 y nada por los $588.276,92 de comida y viático
+  especial.
 
 Lo que el dueño no dijo y quedó así (se le contó ese día): los días corridos
 del semestre en vez de 180, y que el recibo del aguinaldo solo no lleva las

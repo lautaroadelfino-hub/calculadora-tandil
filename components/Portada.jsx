@@ -60,7 +60,7 @@
 //   todo envuelve.
 "use client";
 import { useState, useEffect, useMemo, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import Header from "../components/Header";
 import ReportModal from "../components/ReportModal";

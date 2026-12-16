@@ -1,5 +1,5 @@
 // app/not-found.js
-import Link from "next/link";
+import Link from "@/components/Link";
 import { FOCO } from "@/components/piel";
 // La página que no existe, con la cara del sitio. Antes salía la pantalla
 // negra del framework, en inglés, sin ningún camino de vuelta.
