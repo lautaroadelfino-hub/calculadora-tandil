@@ -315,6 +315,15 @@ function variantesDeEntrada(convenio, tablaContribuciones) {
     ["feriado-no-trabajado-1", { feriados_no_trabajados: 1 }],
     ["feriados-1-y-1-antiguedad-10-sac-vacaciones", { feriados_trabajados: 1, feriados_no_trabajados: 1, antiguedad_años: 10, incluir_sac: true, dias_vacaciones: 14 }],
     ["feriados-no-trabajados-2-jornada-20-afiliado", { feriados_no_trabajados: 2, carga_horaria: 20, afiliado_sindicato: true }],
+    // El aguinaldo completo (15 y 16/12/2026): el mejor sueldo del semestre,
+    // los días trabajados, el recibo del aguinaldo solo, el aguinaldo de las
+    // sumas no remunerativas destildado y el mejor no remunerativo del semestre.
+    ["sac-mejor-sueldo-120-dias", { incluir_sac: true, sac_mejor_sueldo: 3000000, sac_dias_trabajados: 120 }],
+    ["sac-solo", { incluir_sac: true, solo_sac: true }],
+    ["sac-solo-al-cobrar-antiguedad-25-horas", { incluir_sac: true, solo_sac: true, ganancias_sac: "al_cobrar", antiguedad_años: 25, horas_extras_50: 30 }],
+    ["sac-sin-el-de-lo-no-remunerativo", { incluir_sac: true, sac_sobre_no_remunerativo: false }],
+    ["sac-mejor-no-remunerativo", { incluir_sac: true, sac_mejor_no_remunerativo: 400000 }],
+    ["sac-solo-mejor-sueldo-y-no-remunerativo-92-dias", { incluir_sac: true, solo_sac: true, sac_mejor_sueldo: 3000000, sac_mejor_no_remunerativo: 400000, sac_dias_trabajados: 92 }],
   ];
   for (const id of Object.keys(tablaContribuciones?.regimenes || {})) v.push([`regimen-${id}`, { regimen_contribuciones: id }]);
   // Las preguntas propias del convenio: cada sí/no al revés de como arranca.

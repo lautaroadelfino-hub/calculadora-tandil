@@ -3,7 +3,7 @@
 // revés: rechazaba 36,5 horas sin decir nada y aceptaba 999 pernoctes.
 
 import { describe, it, expect } from "vitest";
-import { normalizarEntradas, etiquetaDeCampo, camposNumericos, cantidadesAtadas, TOPES, CAMPOS_ENTEROS } from "../lib/validacionEntradas.js";
+import { normalizarEntradas, etiquetaDeCampo, camposNumericos, cantidadesAtadas, TOPES, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo } from "../lib/validacionEntradas.js";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
@@ -187,5 +187,88 @@ describe("nombres y campos", () => {
   it("los topes son los que dice el criterio", () => {
     expect(TOPES.dias_mes).toBe(31);
     expect(TOPES.horas_semanales).toBeGreaterThanOrEqual(48);
+  });
+});
+
+describe("lo que se pregunta al tildar el SAC (15/12/2026)", () => {
+  const conSac = (extra, periodo = "2026-09") => normalizarEntradas(comercio, base(comercio, { incluir_sac: true, ...extra }), periodo);
+
+  it("el mejor sueldo y los días pasan como números; vacíos valen cero", () => {
+    const r = conSac({ sac_mejor_sueldo: "1.850.000,50", sac_dias_trabajados: "120" });
+    expect(r.hayErrores, JSON.stringify(r.errores)).toBe(false);
+    expect(r.valores.sac_mejor_sueldo).toBe(1850000.5);
+    expect(r.valores.sac_dias_trabajados).toBe(120);
+    expect(conSac({}).valores).toMatchObject({ sac_mejor_sueldo: 0, sac_dias_trabajados: 0 });
+  });
+
+  it("sin el SAC tildado no cuentan ni dan error, digan lo que digan", () => {
+    const r = normalizarEntradas(comercio, base(comercio, { incluir_sac: false, sac_mejor_sueldo: "abc", sac_dias_trabajados: 999, solo_sac: true }), "2026-09");
+    expect(r.hayErrores).toBe(false);
+    expect(r.valores).toMatchObject({ sac_mejor_sueldo: 0, sac_dias_trabajados: 0, solo_sac: false });
+  });
+
+  it("los días van enteros y no pueden pasar los del semestre: 184 de julio a diciembre, 181 de enero a junio", () => {
+    expect(conSac({ sac_dias_trabajados: 184 }).hayErrores).toBe(false);
+    expect(conSac({ sac_dias_trabajados: 185 }).errores.sac_dias_trabajados).toBe("El semestre tiene 184 días.");
+    expect(conSac({ sac_dias_trabajados: 182 }, "2026-06").errores.sac_dias_trabajados).toBe("El semestre tiene 181 días.");
+    expect(conSac({ sac_dias_trabajados: "90,5" }).errores.sac_dias_trabajados).toBe("Van días enteros.");
+    expect(conSac({ sac_dias_trabajados: -3 }).errores.sac_dias_trabajados).toBe("No puede ser negativo.");
+  });
+
+  it("un sueldo de varios millones se acepta; uno imposible, no", () => {
+    expect(conSac({ sac_mejor_sueldo: 25000000 }).hayErrores).toBe(false);
+    expect(conSac({ sac_mejor_sueldo: TOPES.sueldo + 1 }).errores.sac_mejor_sueldo).toMatch(/demasiado grande/);
+  });
+
+  it("los errores salen en el orden de la pantalla: lo del SAC, arriba de las vacaciones", () => {
+    const r = conSac({ sac_dias_trabajados: 999, dias_vacaciones: 99, sac_mejor_sueldo: "x", sac_mejor_no_remunerativo: "y" });
+    expect(Object.keys(r.errores)).toEqual(["sac_mejor_sueldo", "sac_mejor_no_remunerativo", "sac_dias_trabajados", "dias_vacaciones"]);
+    expect(etiquetaDeCampo(comercio, "sac_mejor_sueldo")).toBe("Mejor sueldo bruto del semestre");
+    expect(etiquetaDeCampo(comercio, "sac_mejor_no_remunerativo")).toBe("Mejor no remunerativo del semestre");
+    expect(etiquetaDeCampo(comercio, "sac_dias_trabajados")).toBe("Días trabajados en el semestre");
+  });
+
+  it("el SAC de las sumas no remunerativas viene tildado: sólo un no explícito lo saca", () => {
+    expect(conSac({}).valores.sac_sobre_no_remunerativo).toBe(true);
+    expect(conSac({ sac_sobre_no_remunerativo: true }).valores.sac_sobre_no_remunerativo).toBe(true);
+    expect(conSac({ sac_sobre_no_remunerativo: false }).valores.sac_sobre_no_remunerativo).toBe(false);
+  });
+
+  it("el recibo del aguinaldo solo es una opción del SAC", () => {
+    expect(conSac({ solo_sac: true }).valores.solo_sac).toBe(true);
+    expect(conSac({}).valores.solo_sac).toBe(false);
+  });
+
+  // 16/12/2026, el dueño: "¿y mejor sueldo no rem?".
+  describe("el mejor no remunerativo del semestre", () => {
+    const enGastronomicos = (extra) => normalizarEntradas(gastronomicos, base(gastronomicos, { incluir_sac: true, ...extra }), "2026-12");
+
+    it("pasa como número, vacío vale cero y uno imposible no se acepta", () => {
+      expect(enGastronomicos({ sac_mejor_no_remunerativo: "87.000,50" }).valores.sac_mejor_no_remunerativo).toBe(87000.5);
+      expect(enGastronomicos({}).valores.sac_mejor_no_remunerativo).toBe(0);
+      expect(enGastronomicos({ sac_mejor_no_remunerativo: -1 }).errores.sac_mejor_no_remunerativo).toBe("No puede ser negativo.");
+      expect(enGastronomicos({ sac_mejor_no_remunerativo: TOPES.sueldo + 1 }).errores.sac_mejor_no_remunerativo).toMatch(/demasiado grande/);
+      expect(enGastronomicos({ sac_mejor_no_remunerativo: 5000000 }).hayErrores).toBe(false);
+    });
+
+    it("sin el SAC, o con la casilla destildada, no cuenta ni da error: la pantalla no lo muestra", () => {
+      const sinSac = normalizarEntradas(gastronomicos, base(gastronomicos, { incluir_sac: false, sac_mejor_no_remunerativo: "abc" }), "2026-12");
+      expect(sinSac.hayErrores).toBe(false);
+      expect(sinSac.valores.sac_mejor_no_remunerativo).toBe(0);
+      const destildada = enGastronomicos({ sac_sobre_no_remunerativo: false, sac_mejor_no_remunerativo: "abc" });
+      expect(destildada.hayErrores).toBe(false);
+      expect(destildada.valores.sac_mejor_no_remunerativo).toBe(0);
+      expect(enGastronomicos({ sac_sobre_no_remunerativo: false, sac_mejor_no_remunerativo: 87000 }).valores.sac_mejor_no_remunerativo).toBe(0);
+    });
+
+    it("donde el convenio declara ese aguinaldo (Comercio) cuenta siempre: no hay casilla que lo saque", () => {
+      expect(elConvenioPagaSacNoRemunerativo(comercio)).toBe(true);
+      expect(elConvenioPagaSacNoRemunerativo(gastronomicos)).toBe(false);
+      expect(elConvenioPagaSacNoRemunerativo(camioneros)).toBe(false);
+      expect(conSac({ sac_sobre_no_remunerativo: false, sac_mejor_no_remunerativo: 200000 }).valores.sac_mejor_no_remunerativo).toBe(200000);
+      expect(pagaSacNoRemunerativo(comercio, { sac_sobre_no_remunerativo: false })).toBe(true);
+      expect(pagaSacNoRemunerativo(gastronomicos, {})).toBe(true);
+      expect(pagaSacNoRemunerativo(gastronomicos, { sac_sobre_no_remunerativo: false })).toBe(false);
+    });
   });
 });

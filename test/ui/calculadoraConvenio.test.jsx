@@ -1111,3 +1111,154 @@ describe("la jornada completa es el máximo, y los años van enteros (el dueño,
     expect(filaDelTrabajador("Plus vacacional No Remunerativo (1 día)")).toBeTruthy();
   });
 });
+
+// El aguinaldo completo (el dueño, 15/12/2026): el mejor sueldo del semestre,
+// los días trabajados y el recibo del aguinaldo solo, que es como se paga en
+// diciembre. Todo se pregunta recién al tildar "Incluir SAC".
+describe("lo que se pregunta al tildar el SAC", () => {
+  const filaDelTrabajador = (empieza) =>
+    Array.from(screen.getByRole("table", { name: "Haberes y descuentos del trabajador" }).querySelectorAll("tbody tr"))
+      .find((tr) => tr.cells[0].textContent.startsWith(empieza));
+  const filas = () =>
+    Array.from(screen.getByRole("table", { name: "Haberes y descuentos del trabajador" }).querySelectorAll("tbody tr"))
+      .map((tr) => tr.cells[0].textContent.trim()).filter(Boolean);
+  async function canarioCargado() {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={SIN_PAUSA} />);
+    fireEvent.change(screen.getByLabelText("Período a liquidar"), { target: { value: "2026-09" } });
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+    fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
+    return inicial;
+  }
+  const delMotor = (inicial, entradas) =>
+    procesarRecibo(comercio, escalas["2026-09"], { ...inicial.valores, categoria: "Vendedor B", antiguedad_años: 5, ...entradas }, gananciasSemilla, {
+      periodo: "2026-09", tablaContribuciones: semilla, periodoContribuciones: "2026-07",
+    });
+
+  it("sin tildarlo, los campos no están; al tildarlo aparecen, vacíos, arriba de las vacaciones", async () => {
+    await canarioCargado();
+    expect(screen.queryByLabelText(/Mejor sueldo bruto del semestre/)).toBeNull();
+    expect(screen.queryByLabelText(/Liquidar sólo el SAC/)).toBeNull();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    const mejor = screen.getByLabelText(/Mejor sueldo bruto del semestre/);
+    const mejorNR = screen.getByLabelText(/Mejor no remunerativo del semestre/);
+    const dias = screen.getByLabelText(/Días trabajados en el semestre/);
+    expect(mejor.value).toBe("");
+    expect(mejorNR.value).toBe("");
+    expect(dias.value).toBe("");
+    expect(dias.getAttribute("inputmode")).toBe("numeric");
+    // Septiembre es del segundo semestre: 184 días corridos.
+    expect(screen.getByText("Corridos, de 184.")).toBeTruthy();
+    // La misma aclaración en los dos "mejor": el sueldo y lo no remunerativo.
+    expect(screen.getAllByText("Vacío: el de este mes.")).toHaveLength(2);
+    expect(mejor.compareDocumentPosition(mejorNR) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mejorNR.compareDocumentPosition(dias) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByLabelText("Liquidar sólo el SAC").checked).toBe(false);
+    const vacaciones = screen.getByLabelText("Días de vacaciones");
+    expect(mejor.compareDocumentPosition(vacaciones) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("con un sueldo mejor y 92 días, el recibo es el del motor y la línea dice sobre qué se calculó", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.change(screen.getByLabelText(/Mejor sueldo bruto del semestre/), { target: { value: "2.000.000" } });
+    fireEvent.change(screen.getByLabelText(/Días trabajados en el semestre/), { target: { value: "92" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    const sac = filaDelTrabajador("SAC (medio aguinaldo)");
+    expect(sac.cells[1].textContent).toBe("50% × 92/184");
+    expect(sac.cells[3].textContent).toBe("$ 500.000,00");
+    const esperado = delMotor(inicial, { incluir_sac: true, sac_mejor_sueldo: 2000000, sac_dias_trabajados: 92, sac_sobre_no_remunerativo: true });
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(esperado.totales.neto));
+    // Sobre qué se calculó lo dice el renglón: el sueldo cargado y los días.
+    expect(sac.cells[2].textContent).toContain("$ 2.000.000,00");
+    expect(sac.cells[2].textContent).toContain("el mejor sueldo del semestre · 92 de los 184 días del semestre");
+    expect(window.location.search).toContain("sac_mejor_sueldo=2.000.000");
+    expect(window.location.search).toContain("sac_dias_trabajados=92");
+  });
+
+  it("más días que los del semestre: el error va en ese campo y no hay recibo", async () => {
+    await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.change(screen.getByLabelText(/Días trabajados en el semestre/), { target: { value: "200" } });
+    fireEvent.click(botonCalcular());
+    expect(await screen.findByText("El semestre tiene 184 días.")).toBeTruthy();
+    expect(screen.getByLabelText(/Días trabajados en el semestre/).getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
+  });
+
+  it("el recibo del aguinaldo solo lleva el SAC y sus descuentos, y el neto es el del motor", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.click(screen.getByLabelText("Liquidar sólo el SAC"));
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    const conceptos = filas();
+    expect(conceptos[0]).toMatch(/^SAC \(medio aguinaldo\)/);
+    expect(conceptos[1]).toMatch(/^SAC No Remunerativo/);
+    expect(conceptos.some((c) => /^Sueldo Básico|^Antigüedad|^Presentismo/.test(c))).toBe(false);
+    const esperado = delMotor(inicial, { incluir_sac: true, solo_sac: true, sac_sobre_no_remunerativo: true });
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(esperado.totales.neto));
+    // El sueldo sin aguinaldo más este recibo dan el sueldo con el aguinaldo adentro.
+    const sueldo = delMotor(inicial, {}).totales.neto;
+    const juntos = delMotor(inicial, { incluir_sac: true, sac_sobre_no_remunerativo: true }).totales.neto;
+    expect(Math.abs(sueldo + esperado.totales.neto - juntos)).toBeLessThan(0.02);
+    expect(screen.getByText(/Impuesto a las Ganancias:/).textContent).toMatch(/no corresponde en este recibo\.$/);
+    expect(window.location.search).toContain("solo_sac=1");
+    fireEvent.click(screen.getByText("Cómo se hizo esta cuenta"));
+    expect(screen.getByText("Las sumas fijas del mes van con el sueldo.")).toBeTruthy();
+  });
+
+  it("Comercio declara el SAC de las sumas no remunerativas: no se pregunta", async () => {
+    await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    expect(filaDelTrabajador("SAC No Remunerativo")).toBeTruthy();
+    expect(screen.queryByLabelText("Sumar SAC por lo no remunerativo")).toBeNull();
+  });
+
+  it("con un no remunerativo mejor que el del mes, ese aguinaldo va sobre el cargado y el recibo es el del motor", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.change(screen.getByLabelText(/Mejor no remunerativo del semestre/), { target: { value: "400.000" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    const sacNR = filaDelTrabajador("SAC No Remunerativo");
+    expect(sacNR.cells[2].textContent).toContain("$ 400.000,00");
+    expect(sacNR.cells[2].textContent).toContain("el mejor no remunerativo del semestre");
+    expect(sacNR.cells[3].textContent).toBe("$ 200.000,00");
+    const esperado = delMotor(inicial, { incluir_sac: true, sac_mejor_no_remunerativo: 400000 });
+    expect(esperado.metodo.baseSacNoRemunerativo).toBeLessThan(400000);
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(esperado.totales.neto));
+    expect(window.location.search).toContain("sac_mejor_no_remunerativo=400.000");
+  });
+
+  it("con uno más bajo que el del mes, vale el del mes y el recibo lo avisa", async () => {
+    const inicial = await canarioCargado();
+    fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
+    fireEvent.change(screen.getByLabelText(/Mejor no remunerativo del semestre/), { target: { value: "1.000" } });
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    expect(screen.getByText("El mejor no remunerativo que cargaste es menor que el de este mes: se usó el de este mes.")).toBeTruthy();
+    expect(importeDeFranja("Sueldo neto $")).toBe(money(delMotor(inicial, { incluir_sac: true }).totales.neto));
+  });
+
+  it("un link con el aguinaldo solo abre el formulario con todo cargado y arma ese recibo", async () => {
+    const busqueda = "?periodo=2026-09&categoria=Vendedor+B&antiguedad_a%C3%B1os=5&incluir_sac=1&solo_sac=1&sac_mejor_sueldo=2000000&sac_dias_trabajados=92";
+    window.history.replaceState(null, "", `/calcular/comercio-cct-130-75${busqueda}`);
+    const inicial = await cargarDatosDeCalculadora(ID, busqueda);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={SIN_PAUSA} />);
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await reciboAlDia();
+    expect(screen.getByLabelText(/Mejor sueldo bruto del semestre/).value).toBe("2000000");
+    expect(screen.getByLabelText("Liquidar sólo el SAC").checked).toBe(true);
+    expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 500.000,00");
+    expect(filas().some((c) => /^Sueldo Básico/.test(c))).toBe(false);
+  });
+});
