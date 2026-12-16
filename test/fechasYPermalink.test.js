@@ -80,3 +80,19 @@ describe("el link compartido y lo que viaja con 'Reportar error'", async () => {
     expect(urlSinDatosSensibles("no es una url")).toBe("");
   });
 });
+
+describe("el link de un aguinaldo (15/12/2026)", () => {
+  it("lleva el mejor sueldo, el mejor no remunerativo, los días, el recibo aparte y la casilla de las sumas no remunerativas", () => {
+    const valores = { categoria: "Peón", carga_horaria: "44", incluir_sac: true, solo_sac: true, sac_sobre_no_remunerativo: false, sac_mejor_sueldo: "1800000", sac_mejor_no_remunerativo: "600000", sac_dias_trabajados: "120" };
+    const qs = paramsDesdeEntradas(camioneros, valores, "2026-12");
+    for (const parte of ["incluir_sac=1", "solo_sac=1", "sac_sobre_no_remunerativo=0", "sac_mejor_sueldo=1800000", "sac_mejor_no_remunerativo=600000", "sac_dias_trabajados=120"]) expect(qs).toContain(parte);
+    const { valores: leidos } = entradasDesdeParams(camioneros, qs);
+    expect(leidos).toMatchObject({ incluir_sac: true, solo_sac: true, sac_sobre_no_remunerativo: false, sac_mejor_sueldo: "1800000", sac_mejor_no_remunerativo: "600000", sac_dias_trabajados: "120" });
+  });
+
+  it("lo que no se tocó no viaja: quien abre el link recibe la casilla tildada, como viene", () => {
+    const qs = paramsDesdeEntradas(camioneros, { categoria: "Peón", incluir_sac: true }, "2026-12");
+    expect(qs).not.toMatch(/sac_sobre_no_remunerativo|solo_sac|sac_mejor_sueldo|sac_mejor_no_remunerativo|sac_dias_trabajados/);
+    expect(entradasDesdeParams(camioneros, qs).valores.sac_sobre_no_remunerativo).toBeUndefined();
+  });
+});

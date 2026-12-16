@@ -49,8 +49,8 @@ import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
 import { regimenPredeterminado, regimenesEnOrden } from "@/lib/contribucionesForm";
-import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, cantidadesAtadas, CAMPOS_ENTEROS } from "@/lib/validacionEntradas";
-import { DIVISORES } from "@/lib/parametrosLaborales";
+import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, cantidadesAtadas, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo } from "@/lib/validacionEntradas";
+import { DIVISORES, diasDelSemestre } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
 import CalificarExperiencia, { HASH_DE_MEDIDAS } from "@/components/calculadora/CalificarExperiencia";
@@ -745,6 +745,70 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   <span>Incluir SAC (medio aguinaldo)</span>
                 </label>
 
+                {/* Lo del aguinaldo se pregunta recién al tildarlo (15/12/2026): el
+                    mejor sueldo del semestre si no fue el de este mes, los días si
+                    no lo trabajó entero, y el recibo del aguinaldo solo, que es
+                    como se paga en diciembre. La casilla de las sumas no
+                    remunerativas va donde el convenio no dice nada, y viene
+                    tildada; con ella, el mejor no remunerativo del semestre
+                    (16/12/2026: "¿y mejor sueldo no rem?"). */}
+                {valoresUsuario.incluir_sac && (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
+                      <label htmlFor="sac_mejor_sueldo" className={ETIQUETA}>
+                        Mejor sueldo bruto del semestre
+                        <span className={`block ${ACLARACION}`}>Vacío: el de este mes.</span>
+                      </label>
+                      <div className="flex flex-col items-end">{campoNumero("sac_mejor_sueldo", "w-32 text-right sm:w-36")}{mensajeError("sac_mejor_sueldo")}</div>
+                    </div>
+                    {!elConvenioPagaSacNoRemunerativo(convenio) && (
+                      <label className={`${ETIQUETA} flex min-h-11 cursor-pointer items-center gap-2.5`}>
+                        <input
+                          type="checkbox"
+                          name="sac_sobre_no_remunerativo"
+                          checked={valoresUsuario.sac_sobre_no_remunerativo ?? true}
+                          onChange={handleChange}
+                          className={`h-[18px] w-[18px] accent-principal ${FOCO_DE_CASILLA}`}
+                        />
+                        <span>Sumar SAC por lo no remunerativo</span>
+                      </label>
+                    )}
+                    {pagaSacNoRemunerativo(convenio, valoresUsuario) && (
+                      <div className="flex items-start justify-between gap-3">
+                        <label htmlFor="sac_mejor_no_remunerativo" className={ETIQUETA}>
+                          Mejor no remunerativo del semestre
+                          <span className={`block ${ACLARACION}`}>Vacío: el de este mes.</span>
+                        </label>
+                        <div className="flex flex-col items-end">{campoNumero("sac_mejor_no_remunerativo", "w-32 text-right sm:w-36")}{mensajeError("sac_mejor_no_remunerativo")}</div>
+                      </div>
+                    )}
+                    <div className="flex items-start justify-between gap-3">
+                      <label htmlFor="sac_dias_trabajados" className={ETIQUETA}>
+                        Días trabajados en el semestre
+                        {/* Corridos y con el total a la vista: quien entró el 1° de octubre pone 92 de 184, no los días que fue. */}
+                        <span className={`block ${ACLARACION}`}>
+                          Corridos{diasDelSemestre(periodoSeleccionado) ? `, de ${diasDelSemestre(periodoSeleccionado)}` : ""}.
+                        </span>
+                      </label>
+                      <div className="flex flex-col items-end">
+                        {campoNumero("sac_dias_trabajados", "w-24 text-center", "", true)}
+                        {descartaDecimales === "sac_dias_trabajados" && <span role="status" className={`${ACLARACION} mt-1.5`}>Van días enteros.</span>}
+                        {mensajeError("sac_dias_trabajados")}
+                      </div>
+                    </div>
+                    <label className={`${ETIQUETA} flex min-h-11 cursor-pointer items-center gap-2.5`}>
+                      <input
+                        type="checkbox"
+                        name="solo_sac"
+                        checked={valoresUsuario.solo_sac ?? false}
+                        onChange={handleChange}
+                        className={`h-[18px] w-[18px] accent-principal ${FOCO_DE_CASILLA}`}
+                      />
+                      <span>Liquidar sólo el SAC</span>
+                    </label>
+                  </>
+                )}
+
                 <div className="flex items-start justify-between gap-3">
                   <label htmlFor="dias_vacaciones" className={`${ETIQUETA} pt-3`}>Días de vacaciones</label>
                   <div className="flex flex-col items-end">{campoNumero("dias_vacaciones", "w-24 text-center")}{mensajeError("dias_vacaciones")}</div>
@@ -1008,7 +1072,12 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     Impuesto a las Ganancias:{" "}
                     {resultadoLiquidacion.ganancias.motivo
                       ? `no se calculó (${resultadoLiquidacion.ganancias.motivo.toLowerCase()}).`
-                      : "no corresponde este mes."}
+                      : /* El recibo del aguinaldo solo: si el sueldo paga Ganancias, el aguinaldo ya lo pagó en doceavas. */
+                        metodo?.soloSac
+                        ? resultadoLiquidacion.ganancias.delMes > 0
+                          ? "va en el 1/12 de cada mes."
+                          : "no corresponde en este recibo."
+                        : "no corresponde este mes."}
                   </p>
                 )}
                 {!resultadoLiquidacion.ganancias && (
@@ -1123,21 +1192,32 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                           {metodo.horasExtrasEnVacaciones > 0 && " Las horas extras de este mes se toman como el promedio de los últimos meses."}
                         </li>
                       )}
-                      {metodo.noRemunerativoConIncidencia > 0 && (
+                      {/* El recibo del aguinaldo solo (15/12/2026) no lleva la solidaria fija, el FFEP
+                          ni el seguro de vida. Sobre qué sueldo y por cuántos días se calculó el
+                          aguinaldo ya lo dice su renglón. */}
+                      {metodo.soloSac && <li>Las sumas fijas del mes van con el sueldo.</li>}
+                      {/* Sólo si el mes tiene esas sumas: el aguinaldo de un no remunerativo
+                          cargado (16/12/2026) no es una suma de la escala, y su renglón ya lo dice. */}
+                      {(metodo.baseSacNoRemunerativo > 0 || metodo.noRemunerativoConIncidencia > metodo.sacNoRemunerativo) && (
                         <li>
                           Las sumas no remunerativas de la escala {metodo.noRemunerativoGeneraAdicionales ? "generan" : "no generan"} antigüedad,
                           presentismo y adicionales, y pagan obra social, sindicales y contribuciones.
                           {/* Lo que esas sumas pagan además, donde el convenio lo declara (el dueño, 2/12/2026):
                               sus horas extras, su aguinaldo y sus vacaciones. Se nombra sólo lo que hay en este recibo. */}
                           {(() => {
+                            // El aguinaldo de esas sumas puede no ser del convenio: donde no lo
+                            // declara, va porque la persona lo dejó tildado (15/12/2026), y se dice.
+                            const sacElegido = metodo.sacNoRemunerativo > 0 && !metodo.sacNoRemunerativoLoDeclaraElConvenio;
                             const tambien = [
                               metodo.horasExtrasNoRemunerativas > 0 && `las horas extras (su hora vale ${money(metodo.valorHoraNoRemunerativo)})`,
-                              metodo.sacNoRemunerativo > 0 && `el aguinaldo (${money(metodo.sacNoRemunerativo)})`,
+                              metodo.sacNoRemunerativo > 0 && !sacElegido && `el aguinaldo (${money(metodo.sacNoRemunerativo)})`,
                               metodo.plusVacacionalNoRemunerativo > 0 && `las vacaciones (${money(metodo.plusVacacionalNoRemunerativo)})`,
                             ].filter(Boolean);
-                            if (!tambien.length) return null;
                             const lista = tambien.length > 1 ? `${tambien.slice(0, -1).join(", ")} y ${tambien[tambien.length - 1]}` : tambien[0];
-                            return ` En este convenio también cuentan para ${lista}: va aparte, como no remunerativo.`;
+                            return (
+                              (tambien.length ? ` En este convenio también cuentan para ${lista}: va aparte, como no remunerativo.` : "") +
+                              (sacElegido ? ` Su aguinaldo (${money(metodo.sacNoRemunerativo)}) va porque lo tildaste.` : "")
+                            ) || null;
                           })()}
                         </li>
                       )}
@@ -1172,7 +1252,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                   <dl className="mt-1 mb-2 space-y-1.5">
                     <div><dt className="inline font-semibold">Remunerativo:</dt> <dd className="inline">lo que paga aportes (jubilación, PAMI, obra social) y cuenta para el aguinaldo, las vacaciones y una indemnización.</dd></div>
                     <div><dt className="inline font-semibold">No remunerativo:</dt> <dd className="inline">sumas que el convenio paga aparte y no pagan jubilación ni PAMI. Las &quot;con incidencia&quot; sí pagan obra social y sindicales; las &quot;sin incidencia&quot; (comida, viáticos) no pagan nada y van derecho al neto.</dd></div>
-                    <div><dt className="inline font-semibold">SAC:</dt> <dd className="inline">el aguinaldo. Medio sueldo del mes, en junio y en diciembre.</dd></div>
+                    <div><dt className="inline font-semibold">SAC:</dt> <dd className="inline">el aguinaldo. La mitad del mejor sueldo del semestre, en junio y en diciembre.</dd></div>
                     <div><dt className="inline font-semibold">Cuota sindical y aporte solidario:</dt> <dd className="inline">la cuota la pagan los afiliados al gremio; el solidario, por el convenio, quienes no están afiliados.</dd></div>
                     <div><dt className="inline font-semibold">Régimen de contribuciones:</dt> <dd className="inline">el porcentaje que paga el empleador según su tamaño y actividad. La mayoría está en el de MiPyME y resto de actividades.</dd></div>
                     <div><dt className="inline font-semibold">ART:</dt> <dd className="inline">el seguro de accidentes de trabajo. Cada empleador negocia su alícuota; acá va una típica de la actividad, y podés poner la tuya.</dd></div>

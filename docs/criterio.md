@@ -215,7 +215,9 @@ contribuciones del empleador no se topean.
 mejor remuneración del semestre. Desde el 2/12/2026 "el sueldo del mes" es
 todo lo remunerativo del mes, con las horas extras, los feriados y las
 vacaciones (está más abajo, en "La auditoría de las fórmulas"); hasta ese día
-era sólo lo fijo.
+era sólo lo fijo. Desde el 15/12/2026 la persona puede cargar el mejor sueldo
+del semestre, el mejor no remunerativo y los días trabajados (más abajo, "El
+aguinaldo completo").
 
 **SAC en Ganancias, decidido el 5/10/2026:** la persona elige (RG 5531/2024):
 1/12 por mes, que es el default, o entero cuando se cobra. Los viáticos de
@@ -244,8 +246,10 @@ Desde 20 horas, el básico más bajo cargado (Camioneros, $949.566 a 44 hs) da
 unos $431.000, el triple de la base mínima.
 
 **Tope del SAC, decidido el 5/10/2026:** el SAC se topea aparte, a la mitad de la base máxima.
+Si el SAC es proporcional, el tope también (15/12/2026).
 
 **Detracción de la Ley 27.541, decidido el 5/10/2026:** en el mes del SAC sube un 50%.
+Si el SAC es proporcional, ese 50% también (15/12/2026).
 
 **Valor de la hora extra, decidido el 5/10/2026:** básico + antigüedad +
 presentismo + adicionales remunerativos, sin los no remunerativos. Desde el
@@ -489,6 +493,75 @@ centavos distinto del total), la suma "por única vez" de Camioneros de
 septiembre de 2026 (genera antigüedad, adicionales y feriado) y el plus de
 feriado no trabajado de las sumas no remunerativas de Comercio (no lo pagan).
 Lo no remunerativo sigue sin entrar en Ganancias.
+
+**El aguinaldo completo, 15/12/2026.** El dueño: "te lo calcula con lo de ese
+mes, si vos tuviste un mejor sueldo otro mes no se puede calcular". Y sobre
+diciembre: "la mayoría lo paga en recibos separados", "dejarlo ahí, incorporar
+estas funciones nuevas y poner como una opción que liquidar solo SAC". Todo va
+adentro de "Incluir SAC" y se pregunta recién al tildarlo:
+
+- **Mejor sueldo bruto del semestre** (`sac_mejor_sueldo`). El aguinaldo es la
+  mitad del mayor entre ése y lo remunerativo del mes (art. 122 LCT). Si se
+  carga uno menor, vale el del mes y el recibo lo avisa. Vacío es el del mes,
+  lo de siempre.
+- **Días trabajados en el semestre** (`sac_dias_trabajados`). Va en proporción
+  al tiempo trabajado (art. 1° del Decreto 1078/84, que reglamenta la Ley
+  23.041), sobre los días corridos del semestre: 181, 182 en año bisiesto o
+  184. Con el aguinaldo se prorratean su tope del art. 9 (Decreto 433/94: "el
+  proporcional diario del tope [...] por la cantidad de días por los que
+  corresponda el pago") y lo que le suma a la detracción (Ley 27.541, art. 22:
+  "deberá proporcionarse de acuerdo con el tiempo por el que corresponda su
+  pago"). Los dos textos se leyeron ese día.
+- **Liquidar sólo el SAC** (`solo_sac`). El recibo lleva el aguinaldo y lo que
+  el aguinaldo paga: los aportes con su tope y sin el mínimo, lo del sindicato
+  que va en porcentaje y las contribuciones, con la parte de la detracción que
+  el aguinaldo le suma al mes. No lleva lo que es del sueldo: las sumas fijas
+  (la solidaria fija, el FFEP, el seguro de vida, la cuota fija de ART), la
+  solidaria sobre lo habitual, el ajuste de la obra social a jornada completa
+  ni lo que el convenio le cobra al empleador sobre el básico. Ganancias: con
+  "1/12 por mes" no retiene; con "cuando se cobra", lo que el aguinaldo le
+  suma al impuesto del mes. **La regla que lo cuida:** el sueldo sin aguinaldo
+  más este recibo dan el sueldo con el aguinaldo adentro, peso por peso
+  (`test/motorLiquidacion.sacCompleto.test.js`, en todos los convenios y meses
+  capturados).
+- **SAC por lo no remunerativo** (`sac_sobre_no_remunerativo`). El dueño: "en
+  la ley no dice, pero normalmente la gente paga SAC por los no
+  remunerativos". Donde el convenio lo declara (Comercio) va siempre, como
+  antes. Donde no, lo decide la persona con una casilla que viene tildada. El
+  motor no lo supone: la que lo tilda es la pantalla (`normalizarEntradas`).
+- **Mejor no remunerativo del semestre** (`sac_mejor_no_remunerativo`,
+  16/12/2026). El dueño, al ver el campo del mejor sueldo: "¿y mejor sueldo no
+  rem?". Hasta ese día ese aguinaldo iba sólo sobre lo no remunerativo del
+  mes: en diciembre de Gastronómicos daba cero, aunque hubo sumas hasta
+  septiembre. Es la misma regla que el sueldo: la mitad del mayor entre el
+  que se carga y lo no remunerativo con incidencia del mes, con el mismo
+  aviso si se carga uno menor, y en proporción a los días. El campo va con la
+  casilla (o solo, donde el convenio lo declara): destildada, no se pregunta
+  ni cuenta. Lo que sale es "SAC No Remunerativo", con incidencia: paga obra
+  social y lo del gremio que va sobre lo no remunerativo. Las sumas sin
+  incidencia del mes (la comida y los viáticos de Camioneros) siguen sin
+  pagar aguinaldo solas: quien lo paga carga el importe en ese campo, y sale
+  con incidencia. **Queda preguntarle al dueño** si en Camioneros esas sumas
+  tienen que sumar solas y sin pagar obra social.
+
+Lo que el dueño no dijo y quedó así (se le contó ese día): los días corridos
+del semestre en vez de 180, y que el recibo del aguinaldo solo no lleva las
+sumas fijas del mes. Él pidió textos cortos en la pantalla ("no generar el
+texto ese IA [...] que explica todo por demás"): las aclaraciones nuevas son de
+una frase, y "Cómo se hizo esta cuenta" no repite lo que ya dice el renglón
+del aguinaldo.
+
+Con los mismos datos el motor da lo mismo que antes: se compararon 54.968
+recibos (los tres convenios y la foto de `patron/`) contra el motor de `main`,
+y no cambió ninguno. Por la pantalla cambia sólo lo decidido: el aguinaldo de
+las sumas no remunerativas en los meses que las tienen (Gastronómicos de abril
+a septiembre de 2026 y Camioneros en septiembre). Al comparar la foto del motor
+hay que ignorar los campos nuevos de `metodo` (`soloSac`,
+`mejorRemuneracionDelSemestre`, `mejorSueldoCargado`, `sacProporcional`,
+`sacNoRemunerativoLoDeclaraElConvenio`, `baseSacNoRemunerativo`,
+`mejorNoRemunerativoCargado`, `mejorNoRemunerativoDelSemestre`),
+`noRemunerativoGeneraSac`, que ahora también dice que sí cuando lo pidió la
+persona, y `costoEmpleador.detraccion.soloSac`.
 
 ---
 
