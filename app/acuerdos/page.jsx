@@ -17,7 +17,7 @@
 // 32) y "Ver los N acuerdos" es un botón en píldora, sin la flecha. La página
 // va al ancho de la barra de arriba. No cambian los textos ni adónde lleva
 // cada cosa.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { listarColeccion } from "@/lib/firestoreRest";
 import { acuerdosPublicados, CAMPOS_DE_ACUERDO, etiquetaDeFormato } from "@/lib/acuerdosPublicados";
 import { ordenarConvenios } from "@/lib/directorio";

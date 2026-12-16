@@ -33,6 +33,16 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   que pide el adaptador de Cloudflare. Antes de cambiar de versión mayor hay
   que saber qué adaptador usa el build de Cloudflare y qué runtime pide.
   Hasta entonces, `next` se queda en `^16`.
+  Lo que se sabe desde el 16/12/2026: liquidar.ar responde igual que el sitio
+  armado con `npx @cloudflare/next-on-pages@1` (probado con la 1.13.16: la
+  cabecera `x-matched-path` y el mismo 404 en la precarga de los links). Ese
+  adaptador ya no se mantiene; npm manda a usar OpenNext
+  (`@opennextjs/cloudflare`). El comando exacto está en el panel de Cloudflare
+  Pages (Settings → Builds). Por ese adaptador los links del sitio no
+  precargan (`components/Link.jsx`): el día que se cambie, se saca de ahí el
+  `prefetch={false}`. Para probar algo contra el sitio armado como en
+  Cloudflare, sin publicar: `npx @cloudflare/next-on-pages@1` y después
+  `npx wrangler pages dev .vercel/output/static --compatibility-flag=nodejs_compat`.
 - **Firestore no responde:** el sitio muestra "No pudimos traer los datos" y
   sigue en pie; vuelve solo cuando Firestore vuelve.
 - **Alguien llena las calificaciones o los reportes de basura:** cualquiera

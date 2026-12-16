@@ -10,7 +10,7 @@
 // o algún convenio nada me facilita volver atrás, tengo que darle a novedades
 // y arrancar de cero". Ahora las dos páginas llevan las mismas píldoras, y
 // "Todas" está siempre arriba.
-import Link from "next/link";
+import Link from "@/components/Link";
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";

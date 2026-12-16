@@ -12,7 +12,7 @@
 // en una pantalla y media, no en dos y media. El tipo va en un chip de un solo
 // color (antes, uno por tipo), "Descargar" es el botón lleno y "Fuente" el de
 // borde. No cambian los textos ni adónde lleva cada cosa.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { fechaLarga } from "@/lib/fechas";
 import { etiquetaDeTipo, etiquetaDeFormato } from "@/lib/acuerdosPublicados";
 import { TARJETA, CHIP, BOTON_PRINCIPAL, BOTON_SUAVE, FOCO } from "@/components/piel";

@@ -45,7 +45,7 @@
 // del 23/9/2026).
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import InterruptorDeNoche from "./InterruptorDeNoche";
 import { LINKS_NAVEGACION } from "@/lib/herramientas";

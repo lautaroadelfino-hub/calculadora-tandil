@@ -24,7 +24,7 @@
 // ahí dicen para qué lado se va, y un lector de pantalla oye "Anterior" y
 // "Siguiente" en vez de "flecha izquierda".
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { convenioCacheado, acuerdosCacheados, cargarEscalasDeAcuerdo, esIdDeConvenio } from "@/lib/datosCalculadora";
 import { metadataDeAcuerdo, tituloDeConvenio } from "@/lib/metadataConvenio";
 import { acuerdosPublicados, acuerdoPorSlug, vecinosDe, etiquetaDeTipo, etiquetaDeFormato, ES_SLUG } from "@/lib/acuerdosPublicados";

@@ -15,8 +15,10 @@ import { render, screen, within, fireEvent, cleanup, act } from "@testing-librar
 
 const ruta = vi.hoisted(() => ({ actual: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => ruta.actual }));
+// `prefetch` no pasa al <a>: el Link de Next tampoco lo escribe, y el del
+// sitio (components/Link.jsx) lo manda siempre.
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...resto }) => (
+  default: ({ href, children, prefetch, ...resto }) => (
     <a href={href} {...resto}>
       {children}
     </a>
