@@ -12,7 +12,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 | GitHub (`lautaroadelfino-hub/calculadora-tandil`) | la cuenta del dueño | El código. Todo lo que llega a `main` se despliega solo |
 | Cloudflare Pages | la cuenta del dueño | Construye y publica el sitio en cada push; variables de entorno del build |
 | Dominio `liquidar.ar` | la cuenta del dueño en el registrador | DNS apuntando a Cloudflare |
-| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar tres campos del convenio, crear y cambiar acuerdos y novedades (desde el 15/12/2026) y crear el respaldo de cada carga; `storage.rules`, con el mismo UID, le deja subir el archivo de un acuerdo. No puede borrar nada. El UID lo dice `node scripts/cargarMes.mjs --por-api --comprobar`. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
+| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar cuatro campos de un convenio que ya existe (los tres de publicar una escala y, desde el 18/12/2026, sus reglas), crear y cambiar acuerdos y novedades (desde el 15/12/2026) y crear el respaldo de cada carga; `storage.rules`, con el mismo UID, le deja subir el archivo de un acuerdo. No puede borrar nada. El UID lo dice `node scripts/cargarMes.mjs --por-api --comprobar`. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
 | Formspree (formulario `manaynzy`) | `info@liquidar.ar` | **Sin uso desde el 3/12/2026.** Los reportes de "Reportar error / sugerencia" se guardan en Firestore y se leen en `/admin` → Mensajes. La cuenta se puede cerrar |
 
 ## Qué se rompe si...
@@ -45,12 +45,19 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   `npx wrangler pages dev .vercel/output/static --compatibility-flag=nodejs_compat`.
 - **Firestore no responde:** el sitio muestra "No pudimos traer los datos" y
   sigue en pie; vuelve solo cuando Firestore vuelve.
-- **Hay que cambiar muchas reglas de un convenio juntas:** las reglas sólo las
-  guarda el administrador, desde `/admin` (la API de cargas no puede). Para
-  no tipearlas una por una: `/admin` → Convenios → el convenio → "Cargar
-  reglas desde una copia", elegir el `convenio.json` de la carpeta del cambio
-  (`docs/acuerdos/…`), leer qué cambia y "Guardar cambios". Hasta guardar no
-  se escribe nada. Así se cargan los conceptos de Camioneros del 18/12/2026
+- **Hay que cambiar muchas reglas de un convenio juntas:** van por la API de
+  cargas, como las escalas (desde el 18/12/2026; el dueño eligió ampliarla).
+  La carpeta del cambio (`docs/acuerdos/…`) trae la copia del convenio,
+  `convenio.json`, y un `carga.json` que la nombra (`"reglas":
+  "convenio.json"`): `node scripts/cargarMes.mjs <carpeta> --por-api` ensaya
+  y dice qué cambia, y con `--aplicar --huella=…` se publica. Lo que había
+  queda en `cargas/<id>`. La copia sale de `/admin` → Convenios → el convenio
+  → "Descargar copia de seguridad"; se le cambian las reglas y tiene que
+  quedar como la guardaría el panel (si no, la API dice en qué campo no
+  coincide). Las preguntas fijas y el alta de un convenio no van por acá.
+  También sigue el camino de antes: `/admin` → Convenios → el convenio →
+  "Cargar reglas desde una copia", leer qué cambia y "Guardar cambios". Así
+  se cargan los conceptos de Camioneros del 18/12/2026
   (`docs/acuerdos/camioneros-2026-12-conceptos/`).
 - **Alguien llena las calificaciones o los reportes de basura:** cualquiera
   puede crear calificaciones y reportes sin registrarse (lib/calificaciones.js,
@@ -112,7 +119,10 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   de 32 caracteres, y la corregida no se vio hasta volver a desplegar.
 - **La API de cargas ensaya bien pero al aplicar dice que Firestore no aceptó
   la carga (HTTP 403):** las reglas de la consola no tienen el UID de la
-  cuenta de cargas, o no son las de `firestore.rules`.
+  cuenta de cargas, o no son las de `firestore.rules`. Si la carga trae las
+  reglas de un convenio, lo que falta en la consola es `'reglas_calculo'` en
+  la lista de campos que la cuenta de cargas puede cambiar de un convenio
+  (se agregó al archivo el 18/12/2026). No se escribió nada.
 - **La API de cargas ensaya bien pero al aplicar dice que no se pudo subir el
   archivo (HTTP 403):** lo mismo, en Storage: las reglas de la consola
   (Storage → Reglas) no tienen el UID de la cuenta de cargas, o no son las

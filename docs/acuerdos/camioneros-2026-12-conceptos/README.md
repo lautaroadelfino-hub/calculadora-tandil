@@ -7,24 +7,31 @@ calculadora, "Viáticos y otras remuneraciones". Esta carpeta trae los datos
 de ese cambio:
 
 - **`convenio.json`**: el convenio con las reglas y las preguntas nuevas,
-  tal como queda guardado. Se carga desde `/admin` → Convenios → Camioneros
-  → "Cargar reglas desde una copia" → Guardar cambios. La cuenta de la API
-  de cargas no puede escribir reglas (`firestore.rules`): las guarda el
-  administrador.
+  tal como queda guardado. Es la copia que el `carga.json` nombra en
+  `"reglas"`: va por la API de cargas, que desde el 18/12/2026 publica
+  también las reglas de un convenio (el dueño eligió ampliarla; hasta ese
+  día las guardaba sólo el administrador). También se puede cargar desde
+  `/admin` → Convenios → Camioneros → "Cargar reglas desde una copia" →
+  Guardar cambios: queda lo mismo.
 - **`carga.json`**: le suma a las seis escalas publicadas, julio a diciembre
-  de 2026, el valor del ítem 5.1.15, que ninguna tenía. Va por la API de
-  cargas. Son entradas sin `csv`: no se vuelve a publicar ninguna escala.
+  de 2026, el valor del ítem 5.1.15, que ninguna tenía (entradas sin `csv`:
+  no se vuelve a publicar ninguna escala), y publica las reglas de
+  `convenio.json`.
 
 ## En qué orden
 
 1. El código. Con las reglas de antes la calculadora da lo mismo que antes;
    las preguntas de siempre pasan al bloque nuevo, con sus nombres viejos.
-2. `carga.json`, por la API: ensayo, y con el visto bueno del dueño, aplicar.
-3. `convenio.json`, desde `/admin`.
-4. `node scripts/capturarFixtures.mjs camioneros-cct-40-89`.
+2. Los valores del `carga.json`, por la API: aplicados el 18/12/2026, con el
+   visto bueno del dueño, cuando la API todavía no llevaba reglas.
+3. La regla nueva de `firestore.rules` pegada en la consola de Firebase: sin
+   ella la cuenta de cargas no puede escribir las reglas de un convenio.
+4. El `carga.json` otra vez, por la API: los valores ya están (no los toca)
+   y publica las reglas. Ensayo, y con el visto bueno del dueño, aplicar.
+5. `node scripts/capturarFixtures.mjs camioneros-cct-40-89`.
 
-Si las reglas llegaran antes que el valor, nadie se queda sin recibo: sólo
-quien cargue días de servicio eventual ve que falta el importe del mes.
+Las reglas no se publican sin el valor: la API las prueba contra las
+escalas, y si a diciembre le falta el importe, frena.
 
 ## Qué se agrega
 

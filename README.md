@@ -106,15 +106,26 @@ cual no se vuelve a escribir, así que repetir una carga no duplica nada. Un
 acuerdo o una novedad cargados así se siguen pudiendo editar o borrar desde
 `/admin`.
 
+Desde el 18/12/2026 la misma carga publica también las **reglas de un
+convenio**. El `carga.json` nombra el archivo (`"reglas": "convenio.json"`)
+y la carpeta trae esa copia del convenio, que es la que descarga `/admin` →
+Convenios. La API la pasa por el formulario del panel, como "Cargar reglas
+desde una copia", y además revisa que cada opción exista en el modelo, que
+la copia sea lo que el panel guardaría y que el recibo siga saliendo con las
+escalas publicadas (`lib/cargaDeReglas.js`). Escribe sólo las reglas y las
+preguntas que nacen de ellas; el ensayo dice qué concepto es nuevo, cuál
+cambia y cuál se va.
+
 Quien llama tiene que tener la **clave de cargas** (variable `CARGAS_CLAVE`,
 sólo para esa corrida; nunca en `.env.local` ni en el repo). La API escribe
 con una cuenta de Firebase aparte de la de admin, que sólo puede crear y
-cambiar escalas, tablas de contribuciones, acuerdos, novedades y los tres
-campos del convenio que cambia una carga, y subir el archivo de un acuerdo;
-no puede borrar nada. Antes de escribir deja en la colección `cargas` lo que
-había en cada documento que reemplaza, con la fecha: es el respaldo de esa
-carga (se lee desde la consola de Firebase). Ganancias y las reglas de un
-convenio siguen por `/admin`. `node scripts/cargarMes.mjs --por-api
+cambiar escalas, tablas de contribuciones, acuerdos, novedades y cuatro
+campos de un convenio que ya existe (los tres que cambia publicar una escala
+y sus reglas), y subir el archivo de un acuerdo; no puede borrar nada. Antes
+de escribir deja en la colección `cargas` lo que había en cada documento que
+reemplaza, con la fecha: es el respaldo de esa carga (se lee desde la consola
+de Firebase). Ganancias y el alta de un convenio siguen por `/admin`.
+`node scripts/cargarMes.mjs --por-api
 --comprobar` dice si la clave y la cuenta andan, sin cargar nada. Cómo se
 configura y qué hacer si la clave se filtra: `docs/continuidad.md`.
 
