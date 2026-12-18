@@ -1,0 +1,488 @@
+{
+  "activo": true,
+  "cct": "40/89",
+  "descripcion": "Transporte automotor de cargas, logística y servicios. Fuente: CCT 40/89 texto ordenado (FADEEAC) y planillas 7/26 y 8/26 de la Federación (acta 25/6/2026). Coeficientes zonales del sur (1,20 y 1,40), garantía de 350 km/día del viático por km, adicional del 15% sobre la comida en residuos, premio asistencia $60.000 (logística y correo) y contribución extraordinaria a OSCHOCA ($25.000) quedan pendientes.",
+  "id": "camioneros-cct-40-89",
+  "inputs_requeridos": [
+    {
+      "default": "Conductor de primera categoría",
+      "id": "categoria",
+      "label": "Categoría",
+      "opciones": [
+        "Administrativo de cuarta categoría",
+        "Administrativo de primera categoría",
+        "Administrativo de segunda categoría",
+        "Administrativo de tercera categoría",
+        "Auxiliar operativo de primera",
+        "Auxiliar operativo de primera de clearing y correo privado",
+        "Auxiliar operativo de segunda",
+        "Auxiliar operativo de segunda de clearing y correo privado",
+        "Ayudante mayor de 18 años",
+        "Chofer con firma",
+        "Chofer de camión blindado",
+        "Conductor de grúas de hasta 10 tn y operador de autoelevador",
+        "Conductor de grúas de más de 10 y hasta 20 tn",
+        "Conductor de grúas de más de 110 y hasta 140 tn",
+        "Conductor de grúas de más de 140 y hasta 170 tn",
+        "Conductor de grúas de más de 170 y hasta 300 tn",
+        "Conductor de grúas de más de 20 y hasta 35 tn",
+        "Conductor de grúas de más de 300 tn",
+        "Conductor de grúas de más de 35 y hasta 45 tn",
+        "Conductor de grúas de más de 45 y hasta 55 tn",
+        "Conductor de grúas de más de 55 y hasta 70 tn",
+        "Conductor de grúas de más de 70 y hasta 90 tn",
+        "Conductor de grúas de más de 90 y hasta 110 tn",
+        "Conductor de primera categoría",
+        "Conductor de segunda categoría",
+        "Conductor de tercera categoría (fletes al instante)",
+        "Custodia de camión de caudales",
+        "Distribuidor domiciliario",
+        "Encargado",
+        "Lavador / engrasador / ayudante de taller",
+        "Maestranza y/o sereno",
+        "Medio oficial",
+        "Medio oficial gomero",
+        "Oficial",
+        "Oficial completo de taller",
+        "Oficial de primera",
+        "Oficial gomero",
+        "Operador de servicios",
+        "Operario especializado",
+        "Peón",
+        "Peón general de barrido y limpieza",
+        "Recibidor y/o clasificador de guías",
+        "Recolector de residuos y limpieza"
+      ],
+      "tipo": "select"
+    },
+    {
+      "default": 44,
+      "id": "carga_horaria",
+      "label": "Horas semanales (jornada completa del CCT: 44)",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Al 31/12 del año anterior. Más de 6 meses, un año más de antigüedad.",
+      "default": 0,
+      "id": "antiguedad_años",
+      "label": "Años de Antigüedad",
+      "tipo": "number"
+    },
+    {
+      "default": 0,
+      "id": "horas_extras_50",
+      "label": "Horas Extras al 50%",
+      "tipo": "number"
+    },
+    {
+      "default": 0,
+      "id": "horas_extras_100",
+      "label": "Horas Extras al 100%",
+      "tipo": "number"
+    },
+    {
+      "default": false,
+      "id": "afiliado_sindicato",
+      "label": "Afiliado al sindicato de Camioneros (cuota 3%)",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "combustibles",
+      "label": "¿Transporta combustibles líquidos? (+15%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "materiales_peligrosos",
+      "label": "¿Transporta materiales peligrosos? (+20%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "residuos",
+      "label": "¿Recolección de residuos o barrido y limpieza? (+15%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "caudales",
+      "label": "¿Personal de unidades blindadas / caudales? (+20%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "logistica_correo",
+      "label": "¿Operaciones logísticas o correo / clearing? (+20%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "mudanzas",
+      "label": "¿Expresos, mudanzas o encomiendas? (+16%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "default": false,
+      "id": "mudanzas_reparto_frio",
+      "label": "¿Chofer de reparto o cámaras de frío, en expresos y mudanzas? (+18%)",
+      "origen": "adicional",
+      "tipo": "boolean"
+    },
+    {
+      "ayuda": "Más de 100 km. Cobra por kilómetro, sin comida ni viático especial.",
+      "default": false,
+      "id": "larga_distancia",
+      "label": "Chofer de larga distancia",
+      "origen": "por_unidad",
+      "tipo": "boolean"
+    },
+    {
+      "ayuda": "Por día efectivamente trabajado.",
+      "default": 22,
+      "id": "dias_trabajados",
+      "label": "Comida y viático especial",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por noche fuera de su residencia.",
+      "default": 0,
+      "id": "pernoctes",
+      "label": "Pernoctada",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Horas extra y viático por km.",
+      "default": 0,
+      "id": "km_recorridos",
+      "label": "Kilómetros recorridos",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por día.",
+      "default": 0,
+      "id": "dias_permanencia",
+      "label": "Permanencia fuera de residencia",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por día.",
+      "default": 0,
+      "id": "dias_control_descarga",
+      "label": "Control de descarga o reparto",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por cada cruce.",
+      "default": 0,
+      "id": "cruces_frontera",
+      "label": "Cruce de frontera",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por viaje con carga.",
+      "default": 0,
+      "id": "viajes_automoviles",
+      "label": "Transporte de automóviles",
+      "origen": "por_unidad",
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por viaje.",
+      "default": 0,
+      "id": "viajes_asfalto",
+      "label": "Calentamiento de asfalto",
+      "origen": "por_unidad",
+      "plegada": true,
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Por cada uno.",
+      "default": 0,
+      "id": "pozos",
+      "label": "Limpieza de pozos, depósitos o tanques",
+      "origen": "por_unidad",
+      "plegada": true,
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Caudales. Por día de labor.",
+      "default": 0,
+      "id": "dias_servicio_eventual",
+      "label": "Servicio eventual de larga distancia",
+      "origen": "por_unidad",
+      "plegada": true,
+      "tipo": "number"
+    },
+    {
+      "ayuda": "Conductor de primera a cargo de un bitren.",
+      "default": false,
+      "id": "bitrenes",
+      "label": "Adicional bitrenes",
+      "origen": "por_unidad",
+      "plegada": true,
+      "tipo": "boolean"
+    }
+  ],
+  "nombre": "Camioneros",
+  "reglas_calculo": {
+    "adicionales_por_unidad": {
+      "adicional_por_vacaciones_item_3_3_2": {
+        "cantidad_de": "dias_vacaciones",
+        "label": "Adicional por vacaciones (ítem 3.3.2)",
+        "naturaleza": "remunerativo",
+        "unidad": "dia",
+        "valor": "plus_vacacional_dia"
+      },
+      "bitrenes": {
+        "depende_de": "bitrenes",
+        "label": "Adicional bitrenes",
+        "naturaleza": "remunerativo",
+        "unidad": "mes",
+        "valor": "adicional_bitrenes"
+      },
+      "calentamiento_asfalto": {
+        "cantidad_de": "viajes_asfalto",
+        "jornal_de": "Conductor de primera categoría",
+        "jornales": 1,
+        "label": "Calentamiento de asfalto (ítem 5.5.2)",
+        "naturaleza": "remunerativo",
+        "unidad": "viaje"
+      },
+      "comida": {
+        "cantidad_de": "dias_trabajados",
+        "con_incidencia": false,
+        "cuando": false,
+        "depende_de": "larga_distancia",
+        "label": "Comida (ítem 4.1.12)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "dia",
+        "valor": "comida"
+      },
+      "control_descarga": {
+        "cantidad_de": "dias_control_descarga",
+        "depende_de": "larga_distancia",
+        "jornal_de": "Conductor de primera categoría",
+        "jornales": 1,
+        "label": "Control de descarga o reparto (ítem 4.2.6)",
+        "naturaleza": "remunerativo",
+        "unidad": "dia"
+      },
+      "cruce_frontera": {
+        "cantidad_de": "cruces_frontera",
+        "con_incidencia": false,
+        "depende_de": "larga_distancia",
+        "label": "Cruce de frontera (ítem 4.2.17)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "vez",
+        "valor": "cruce_frontera"
+      },
+      "km_hora_extra": {
+        "cantidad_de": "km_recorridos",
+        "depende_de": "larga_distancia",
+        "label": "Horas extraordinarias por km recorrido (ítem 4.2.3)",
+        "naturaleza": "remunerativo",
+        "unidad": "km",
+        "valor": "km_hora_extra"
+      },
+      "km_viatico": {
+        "cantidad_de": "km_recorridos",
+        "con_incidencia": false,
+        "depende_de": "larga_distancia",
+        "label": "Viático por km recorrido (ítem 4.2.4)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "km",
+        "valor": "km_viatico"
+      },
+      "limpieza_pozos": {
+        "cantidad_de": "pozos",
+        "jornales": 2,
+        "label": "Limpieza de pozos, depósitos o tanques (ítem 6.2.1)",
+        "naturaleza": "remunerativo",
+        "unidad": "vez"
+      },
+      "permanencia_remuneracion": {
+        "cantidad_de": "dias_permanencia",
+        "depende_de": "larga_distancia",
+        "label": "Permanencia fuera de residencia, remuneración (ítem 4.2.5 b)",
+        "naturaleza": "remunerativo",
+        "unidad": "dia",
+        "valor": "simple_presencia"
+      },
+      "permanencia_viaticos": {
+        "cantidad_de": "dias_permanencia",
+        "con_incidencia": false,
+        "depende_de": "larga_distancia",
+        "label": "Permanencia fuera de residencia, viáticos (ítem 4.2.5 a)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "dia",
+        "valor": "permanencia_fuera_residencia"
+      },
+      "pernoctada": {
+        "cantidad_de": "pernoctes",
+        "con_incidencia": false,
+        "cuando": false,
+        "depende_de": "larga_distancia",
+        "label": "Pernoctada (ítem 4.1.14)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "dia",
+        "valor": "pernoctada"
+      },
+      "servicio_eventual": {
+        "cantidad_de": "dias_servicio_eventual",
+        "con_incidencia": false,
+        "label": "Viático por servicio eventual de larga distancia (ítem 5.1.15)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "dia",
+        "valor": "servicio_eventual_larga_distancia"
+      },
+      "transporte_automoviles": {
+        "cantidad_de": "viajes_automoviles",
+        "depende_de": "larga_distancia",
+        "jornal_de": "Conductor de primera categoría",
+        "jornales": 1,
+        "label": "Transporte de automóviles (ítem 4.2.9)",
+        "naturaleza": "remunerativo",
+        "unidad": "viaje"
+      },
+      "viatico_especial": {
+        "cantidad_de": "dias_trabajados",
+        "con_incidencia": false,
+        "cuando": false,
+        "depende_de": "larga_distancia",
+        "label": "Viático especial (ítem 4.1.13)",
+        "naturaleza": "no_remunerativo",
+        "unidad": "dia",
+        "valor": "viatico_especial"
+      }
+    },
+    "adicionales_remunerativos": {
+      "caudales": {
+        "aplica_sobre": "basico",
+        "depende_de": "caudales",
+        "label": "Adicional transporte de caudales (20%, ítem 5.1.13)",
+        "porcentaje": 0.2
+      },
+      "combustibles": {
+        "aplica_sobre": "basico",
+        "depende_de": "combustibles",
+        "label": "Adicional transporte de combustibles líquidos (15%, ítem 5.5.1)",
+        "porcentaje": 0.15
+      },
+      "logistica_correo": {
+        "aplica_sobre": "basico",
+        "depende_de": "logistica_correo",
+        "label": "Adicional de especialidad logística y correo (20%, acta 13/3/2026)",
+        "porcentaje": 0.2
+      },
+      "materiales_peligrosos": {
+        "aplica_sobre": "basico",
+        "depende_de": "materiales_peligrosos",
+        "label": "Adicional transporte de materiales peligrosos (20%, ítem 5.6.2)",
+        "porcentaje": 0.2
+      },
+      "mudanzas": {
+        "aplica_sobre": "basico",
+        "depende_de": "mudanzas",
+        "label": "Adicional expresos, mudanzas y encomiendas (16%, ítem 5.10.4)",
+        "porcentaje": 0.16,
+        "salvo_con": [
+          "mudanzas_reparto_frio"
+        ]
+      },
+      "mudanzas_reparto_frio": {
+        "aplica_sobre": "basico",
+        "depende_de": "mudanzas_reparto_frio",
+        "label": "Adicional expresos y mudanzas, reparto o cámaras de frío (18%, ítems 5.10.4 y 5.10.5)",
+        "porcentaje": 0.18
+      },
+      "profesionalidad_larga_distancia": {
+        "aplica_sobre": "basico",
+        "depende_de": "larga_distancia",
+        "label": "Adicional por profesionalidad, larga distancia (10%)",
+        "porcentaje": 0.1,
+        "salvo_con": [
+          "caudales",
+          "combustibles",
+          "logistica_correo",
+          "materiales_peligrosos",
+          "mudanzas",
+          "mudanzas_reparto_frio",
+          "residuos"
+        ]
+      },
+      "residuos": {
+        "aplica_sobre": "basico",
+        "depende_de": "residuos",
+        "label": "Adicional recolección de residuos y barrido (15%, ítems 5.3.3 / 5.3.6 / 5.3.8)",
+        "porcentaje": 0.15
+      }
+    },
+    "antiguedad": {
+      "aplica_sobre": "basico_mas_adicionales",
+      "porcentaje_por_año": 0.01
+    },
+    "art": {
+      "alicuota_tipica": 0.05
+    },
+    "contribuciones_convenio": {
+      "capacitacion_federacion": {
+        "base": "basico",
+        "label": "Aporte empresario cultura y capacitación (0,5% del básico, ítem 8.1.4)",
+        "porcentaje": 0.005,
+        "rubro": "sindical"
+      },
+      "fomento_social": {
+        "base": "basico",
+        "label": "Aporte empresario actividades sociales y culturales (2% del básico, ítem 8.1.2)",
+        "porcentaje": 0.02,
+        "rubro": "sindical"
+      },
+      "profesionalizacion": {
+        "base": "basico",
+        "label": "Aporte empresario profesionalización del sector (2% del básico, ítem 8.1.5)",
+        "porcentaje": 0.02,
+        "rubro": "sindical"
+      }
+    },
+    "jornada": {
+      "divisor_dias_mensuales": 24,
+      "divisor_horas_mensuales": 192,
+      "horas_semanales_completas": 44
+    },
+    "retenciones_sindicales": {
+      "cuota_sindical": {
+        "base": "remunerativo",
+        "condicion": "solo_afiliado",
+        "label": "Cuota sindical (3%)",
+        "porcentaje": 0.03
+      },
+      "sepelio": {
+        "base": "remunerativo",
+        "label": "Seguro de sepelio (1,5%, ítem 8.1.6)",
+        "porcentaje": 0.015
+      },
+      "solidaria": {
+        "base": "remunerativo_habitual",
+        "condicion": "solo_no_afiliado",
+        "label": "Contribución solidaria (2%, tope Ley 27.802)",
+        "porcentaje": 0.02
+      }
+    }
+  },
+  "sector": "transporte",
+  "ultimo_periodo": "2026-12",
+  "ultimo_periodo_nombre": "Diciembre 2026"
+}

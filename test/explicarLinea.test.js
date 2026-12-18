@@ -23,6 +23,18 @@ describe("explicarLinea", () => {
   it("por unidad, hora extra, proporción, vacaciones, suma fija, ganancias", () => {
     expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 22, unidad: "dia", valorUnitario: 16463.15 } })).toBe("22 días × $16.463,15");
     expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 1, unidad: "dia", valorUnitario: 10 } })).toBe("1 día × $10,00");
+    // Por vez (el cruce de frontera) y en jornales (18/12/2026): dice de dónde sale el jornal.
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 1, unidad: "vez", valorUnitario: 10 } })).toBe("1 vez × $10,00");
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 4, unidad: "vez", valorUnitario: 10 } })).toBe("4 veces × $10,00");
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 3, unidad: "dia", valorUnitario: 48484.11, jornales: 1, baseJornal: 1163618.64, divisor: 24 } }))
+      .toBe("3 días × $48.484,11 · jornal: $1.163.618,64 / 24");
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 2, unidad: "vez", valorUnitario: 96968.22, jornales: 2, baseJornal: 1163618.64, divisor: 24 } }))
+      .toBe("2 veces × $96.968,22 · 2 jornales de $1.163.618,64 / 24");
+    // Si el jornal es el de otra categoría, dice de cuál.
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 3, unidad: "dia", valorUnitario: 48484.11, jornales: 1, baseJornal: 1163618.64, divisor: 24, jornalDe: "Conductor de primera categoría" } }))
+      .toBe("3 días × $48.484,11 · jornal de Conductor de primera categoría: $1.163.618,64 / 24");
+    expect(explicarLinea({ detalle: { tipo: "por_unidad", cantidad: 1, unidad: "vez", valorUnitario: 96968.22, jornales: 2, baseJornal: 1163618.64, divisor: 24, jornalDe: "Conductor de primera categoría" } }))
+      .toBe("1 vez × $96.968,22 · 2 jornales de Conductor de primera categoría, de $1.163.618,64 / 24");
     expect(explicarLinea({ detalle: { tipo: "hora_extra", cantidad: 10, valorHora: 5403.88, recargo: 1.5, baseHora: 1037544.76, divisor: 192 } })).toBe("10 horas × $5.403,88 × 1,5 · valor hora: $1.037.544,76 / 192 hs");
     expect(explicarLinea({ detalle: { tipo: "proporcion", alicuota: 0.5, base: 100, baseLabel: "la remuneración habitual" } })).toBe("50% de $100,00 (la remuneración habitual)");
     expect(explicarLinea({ detalle: { tipo: "vacaciones", cantidad: 7, valorUnitario: 10, baseLabel: "remuneración habitual / 150" } })).toBe("7 días × $10,00 (remuneración habitual / 150)");

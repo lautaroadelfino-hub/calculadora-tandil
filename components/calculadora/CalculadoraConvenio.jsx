@@ -43,13 +43,29 @@
 //   la persona calificó el recibo anterior (`tira`): rearmarla siempre la
 //   hacía parpadear en la esquina con cada cambio. Cada recibo se sigue
 //   pudiendo calificar, y lo calificado no se pega al recibo que sigue.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (18/12/2026): EL BLOQUE "VIÁTICOS Y OTRAS
+// REMUNERACIONES". A Camioneros le faltaba poder cargar el resto de lo que
+// paga el convenio (la permanencia fuera de residencia, el control de
+// descarga, el cruce de frontera, los viajes que se pagan con un jornal), y
+// en la grilla de los datos del puesto no entraban: son muchos y no todos le
+// tocan a todos. El dueño aprobó un boceto: lo que se paga por día, por km,
+// por viaje o por vez sale de la grilla y va en un bloque propio, entre los
+// datos del puesto y las opciones de simulación. Un renglón por concepto,
+// con el nombre, una aclaración corta y la cantidad. Al tildar "Chofer de
+// larga distancia" cambian los renglones (cada uno aparece sólo si alguna de
+// sus reglas corresponde con lo tildado), y lo que casi nadie cobra va
+// plegado en "Otros conceptos". Los nombres, las aclaraciones y cuáles van
+// plegados salen del convenio (`label`, `ayuda` y `plegada` de cada
+// pregunta): se cargan en /admin. Hasta ese día los km iban al costado de la
+// casilla de larga distancia, bloqueados hasta tildarla (2/12/2026).
 
-import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
 import { regimenPredeterminado, regimenesEnOrden } from "@/lib/contribucionesForm";
-import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, cantidadesAtadas, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo } from "@/lib/validacionEntradas";
+import { normalizarEntradas, etiquetaDeCampo, campoAntesDeLosFeriados, bloqueDePorUnidad, vaEnElBloque, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo } from "@/lib/validacionEntradas";
 import { DIVISORES, diasDelSemestre } from "@/lib/parametrosLaborales";
 import ReportModal from "@/components/ReportModal";
 import ReciboOficial from "@/components/calculadora/ReciboOficial";
@@ -108,8 +124,6 @@ const AVISO = "rounded-[14px] border border-amber-300 bg-amber-50 px-3 py-2.5 te
 const GRILLA_DEL_PUESTO = "grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-y-0 sm:mb-1";
 const CELDA = "flex flex-col sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:pb-4";
 const ETIQUETA_DE_CELDA = `${ETIQUETA} mb-1.5 font-medium sm:self-end`;
-/** Cómo se nombra, al lado de su campo, la unidad de una cantidad atada a una casilla. */
-const UNIDAD_DE_CANTIDAD = { km: "km", dia: "días", viaje: "viajes" };
 /** Las acciones de abajo del recibo: píldoras con borde. Se ven de 40 px y se
  * tocan en 44: el `after`, que no se ve, suma 3,5 px arriba y 3,5 abajo desde
  * adentro del borde (3/12/2026; medían 40 en el repaso final del rediseño). */
@@ -158,6 +172,15 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // contenido queda del lado donde sobra lugar, no en el celular.
   const [empleadorAbierto, setEmpleadorAbierto] = useState(false);
   const [familiaAbierta, setFamiliaAbierta] = useState(false);
+  // "Otros conceptos", del bloque de lo que se paga por unidad, arranca
+  // plegado en todos los anchos: es lo que casi nadie carga. Si la simulación
+  // llega con alguno cargado (un link, un F5), arranca abierto: lo que suma
+  // plata tiene que estar a la vista.
+  const [otrosAbierto, setOtrosAbierto] = useState(() =>
+    (inicial.convenio?.inputs_requeridos || []).some(
+      (i) => vaEnElBloque(i) && i.plegada === true && String(inicial.valores?.[i.id] ?? "") !== String(i.default ?? "")
+    )
+  );
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth >= 640) {
       setEmpleadorAbierto(true);
@@ -594,13 +617,37 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   // formato: por eso van en la grilla de los datos del puesto y no con las
   // opciones de simulación, y la aclaración es una sola para los dos, abajo,
   // para que los dos campos queden a la misma altura.
-  // Las cantidades atadas a una pregunta de sí o no (los km de Camioneros, que
-  // sólo se pagan al chofer de larga distancia) van en el mismo recuadro que
-  // su pregunta, al costado de la casilla, y bloqueadas hasta que se tilda (el
-  // dueño, 2/12/2026). Antes eran un campo suelto más abajo: quien cargaba
-  // 5.000 km sin tildar la casilla no veía ni un peso ni un aviso.
-  const atadas = cantidadesAtadas(convenio);
-  const cantidadesDe = (idPregunta) => (convenio.inputs_requeridos || []).filter((i) => atadas[i.id]?.pregunta === idPregunta);
+  // Lo que se paga por unidad va en su bloque (18/12/2026; el porqué está
+  // arriba de todo). Un renglón por pregunta: una cantidad, con su campo a la
+  // derecha, o una casilla. La aclaración va adentro de la etiqueta, como en
+  // las opciones de simulación. Una cantidad que no cuenta con lo tildado no
+  // se dibuja; lo que la persona había escrito queda guardado por si vuelve.
+  const bloque = bloqueDePorUnidad(convenio, valoresUsuario);
+  const filaDelBloque = (pregunta) =>
+    pregunta.tipo === "boolean" ? (
+      <label key={pregunta.id} className={`${ETIQUETA} flex min-h-11 cursor-pointer gap-2.5 ${pregunta.ayuda ? "items-start" : "items-center"}`}>
+        <input
+          id={pregunta.id}
+          type="checkbox"
+          name={pregunta.id}
+          checked={valoresUsuario[pregunta.id] ?? false}
+          onChange={handleChange}
+          className={`h-[18px] w-[18px] flex-none accent-principal ${pregunta.ayuda ? "mt-[3px]" : ""} ${FOCO_DE_CASILLA}`}
+        />
+        <span>
+          {pregunta.label}
+          {pregunta.ayuda && <span className={`block ${ACLARACION}`}>{pregunta.ayuda}</span>}
+        </span>
+      </label>
+    ) : (
+      <div key={pregunta.id} className="flex items-start justify-between gap-3">
+        <label htmlFor={pregunta.id} className={`${ETIQUETA} ${pregunta.ayuda ? "" : "pt-3"}`}>
+          {pregunta.label}
+          {pregunta.ayuda && <span className={`block ${ACLARACION}`}>{pregunta.ayuda}</span>}
+        </label>
+        <div className="flex flex-col items-end">{campoNumero(pregunta.id, "w-24 text-center")}{mensajeError(pregunta.id)}</div>
+      </div>
+    );
   const despuesDe = campoAntesDeLosFeriados(convenio);
   const celdaDeFeriados = (id, etiqueta) => (
     <div key={id} className={CELDA}>
@@ -666,8 +713,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
               <div className={GRILLA_DEL_PUESTO}>
                 {despuesDe === null && camposDeFeriados}
-                {(convenio.inputs_requeridos || []).filter((input) => !atadas[input.id]).flatMap((input) => [
-                  <div key={input.id} className={`${CELDA} ${input.tipo === "select" || cantidadesDe(input.id).length > 0 ? "sm:col-span-2" : ""}`}>
+                {(convenio.inputs_requeridos || []).filter((input) => !vaEnElBloque(input)).flatMap((input) => [
+                  <div key={input.id} className={`${CELDA} ${input.tipo === "select" ? "sm:col-span-2" : ""}`}>
                     <label htmlFor={input.id} className={ETIQUETA_DE_CELDA}>{input.label}</label>
 
                     {/* Las opciones van en el orden en que las cargó el convenio (el
@@ -680,31 +727,11 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     )}
                     {input.tipo === "number" && campoNumero(input.id, "w-full", input.ayuda ? `${input.id}-ayuda` : "", CAMPOS_ENTEROS.includes(input.id))}
                     {input.tipo === "boolean" && (
-                      <span className={`flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none ${cantidadesDe(input.id).length > 0 ? "py-1" : ""}`}>
+                      <span className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[14px] border-[1.5px] border-borde-pildora bg-papel px-3.5 transition-[border-color] duration-[180ms] hover:border-borde-hover motion-reduce:transition-none">
                         <span className="flex min-h-10 items-center gap-2.5">
                           <input id={input.id} type="checkbox" name={input.id} checked={valoresUsuario[input.id] ?? false} onChange={handleChange} className={`h-[18px] w-[18px] cursor-pointer accent-principal ${FOCO_DE_CASILLA}`} />
                           <label htmlFor={input.id} className={`${ETIQUETA} cursor-pointer`}>Sí, aplicar</label>
                         </span>
-                        {/* La cantidad de esa pregunta, al costado: se escribe recién con la casilla tildada. */}
-                        {cantidadesDe(input.id).map((cantidad) => (
-                          <span key={cantidad.id} className="ml-auto flex items-center gap-2">
-                            <input
-                              id={cantidad.id}
-                              type="text"
-                              inputMode="decimal"
-                              autoComplete="off"
-                              name={cantidad.id}
-                              aria-label={cantidad.label}
-                              disabled={!valoresUsuario[input.id]}
-                              value={valoresUsuario[cantidad.id] ?? ""}
-                              onChange={handleChange}
-                              aria-invalid={errores[cantidad.id] ? "true" : undefined}
-                              aria-describedby={errores[cantidad.id] ? `${cantidad.id}-error` : undefined}
-                              className={`h-10 w-28 rounded-[10px] border-[1.5px] px-2.5 text-right text-[16px] text-tinta transition-[border-color] duration-[180ms] motion-reduce:transition-none focus-visible:outline-[3px] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:border-linea disabled:bg-hoja disabled:text-tinta-suave ${errores[cantidad.id] ? CAMPO_MAL : CAMPO_BIEN}`}
-                            />
-                            <span className={`text-[15px] ${valoresUsuario[input.id] ? "text-tinta" : "text-tinta-suave"}`}>{UNIDAD_DE_CANTIDAD[atadas[cantidad.id].unidad] || ""}</span>
-                          </span>
-                        ))}
                       </span>
                     )}
                     {pieDeCelda(input.id, input.tipo === "select" ? (
@@ -722,13 +749,29 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                             (3/12/2026; Camioneros: más de seis meses cuentan como un año). */}
                         {input.tipo === "number" && input.ayuda && <span id={`${input.id}-ayuda`} className={`${ACLARACION} mt-1.5`}>{input.ayuda}</span>}
                         {descartaDecimales === input.id && <span role="status" className={`${ACLARACION} mt-1.5`}>Van años enteros.</span>}
-                        {cantidadesDe(input.id).map((cantidad) => <Fragment key={cantidad.id}>{mensajeError(cantidad.id)}</Fragment>)}
                       </>
                     ))}
                   </div>,
                   ...(input.id === despuesDe ? camposDeFeriados : []),
                 ])}
               </div>
+
+              {/* VIÁTICOS Y OTRAS REMUNERACIONES: lo que el convenio paga por día, por km, por viaje o por vez */}
+              {bloque.aLaVista.length + bloque.plegadas.length > 0 && (
+                <div className={`${PARTE} p-4 space-y-3`}>
+                  <h2 className={TITULO_DE_PARTE}>Viáticos y otras remuneraciones</h2>
+                  {bloque.aLaVista.map(filaDelBloque)}
+                  {bloque.plegadas.length > 0 && (
+                    <details open={otrosAbierto} onToggle={(e) => setOtrosAbierto(e.currentTarget.open)} className={otrosAbierto ? "space-y-3" : "-mb-2"}>
+                      <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] [&::-webkit-details-marker]:hidden ${FOCO}`}>
+                        <h3 className="text-[15px] font-semibold text-tinta">Otros conceptos</h3>
+                        <span className="text-[14px] font-semibold text-tinta-suave">{otrosAbierto ? "Ocultar" : "Ver"}</span>
+                      </summary>
+                      {bloque.plegadas.map(filaDelBloque)}
+                    </details>
+                  )}
+                </div>
+              )}
 
               {/* OPCIONES DE SIMULACIÓN */}
               <div className={`${PARTE} p-4 space-y-3`}>

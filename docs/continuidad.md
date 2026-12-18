@@ -45,6 +45,13 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   `npx wrangler pages dev .vercel/output/static --compatibility-flag=nodejs_compat`.
 - **Firestore no responde:** el sitio muestra "No pudimos traer los datos" y
   sigue en pie; vuelve solo cuando Firestore vuelve.
+- **Hay que cambiar muchas reglas de un convenio juntas:** las reglas sólo las
+  guarda el administrador, desde `/admin` (la API de cargas no puede). Para
+  no tipearlas una por una: `/admin` → Convenios → el convenio → "Cargar
+  reglas desde una copia", elegir el `convenio.json` de la carpeta del cambio
+  (`docs/acuerdos/…`), leer qué cambia y "Guardar cambios". Hasta guardar no
+  se escribe nada. Así se cargan los conceptos de Camioneros del 18/12/2026
+  (`docs/acuerdos/camioneros-2026-12-conceptos/`).
 - **Alguien llena las calificaciones o los reportes de basura:** cualquiera
   puede crear calificaciones y reportes sin registrarse (lib/calificaciones.js,
   lib/reportes.js), así que un programa podría cargar miles iguales. Las

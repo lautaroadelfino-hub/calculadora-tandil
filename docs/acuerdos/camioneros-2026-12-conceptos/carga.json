@@ -1,0 +1,30 @@
+{
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/camioneros-2026-12-conceptos --por-api`: le suma a las seis escalas de Camioneros ya publicadas (julio a diciembre de 2026) el viático del ítem 5.1.15, que hasta el 18/12/2026 el convenio no usaba. Son entradas sin \"csv\": no se vuelve a publicar ninguna escala, sólo se agrega ese valor a los que cada mes ya tiene. Va ANTES de cargar las reglas nuevas (convenio.json). Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "convenio": "camioneros-cct-40-89",
+  "escalas": {
+    "2026-07": {
+      "_fuente": "Planilla N° 244, hoja 2, 'Especial por Transporte de Caudales', ítem 5.1.15 'Servicio eventual larga distancia', zona general, por día de labor.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 27589.05 }
+    },
+    "2026-08": {
+      "_fuente": "Planilla N° 245, hoja 2, ítem 5.1.15, zona general.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 28002.89 }
+    },
+    "2026-09": {
+      "_fuente": "Planilla N° 246, hoja 2, ítem 5.1.15, zona general.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 28506.94 }
+    },
+    "2026-10": {
+      "_fuente": "Planilla N° 247, hoja 2, ítem 5.1.15, zona general.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 29310.46 }
+    },
+    "2026-11": {
+      "_fuente": "Planilla N° 248, hoja 2, ítem 5.1.15, zona general.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 29808.74 }
+    },
+    "2026-12": {
+      "_fuente": "Planilla N° 249, hoja 2, ítem 5.1.15, zona general.",
+      "valores_del_periodo": { "servicio_eventual_larga_distancia": 30285.68 }
+    }
+  }
+}

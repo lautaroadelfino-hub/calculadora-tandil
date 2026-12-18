@@ -36,7 +36,8 @@
         "ingreso_egreso_tierra_del_fuego": 47754.51,
         "adicional_bitrenes": 727717.74,
         "plus_vacacional_dia": 26305.99,
-        "choferes_larga_distancia_5_11_3a2": 354552.98
+        "choferes_larga_distancia_5_11_3a2": 354552.98,
+        "servicio_eventual_larga_distancia": 29310.46
       }
     },
     "2026-11": {
@@ -55,7 +56,8 @@
         "ingreso_egreso_tierra_del_fuego": 48566.34,
         "adicional_bitrenes": 740088.94,
         "plus_vacacional_dia": 26753.19,
-        "choferes_larga_distancia_5_11_3a2": 360580.38
+        "choferes_larga_distancia_5_11_3a2": 360580.38,
+        "servicio_eventual_larga_distancia": 29808.74
       }
     },
     "2026-12": {
@@ -74,7 +76,8 @@
         "ingreso_egreso_tierra_del_fuego": 49343.4,
         "adicional_bitrenes": 751930.36,
         "plus_vacacional_dia": 27181.24,
-        "choferes_larga_distancia_5_11_3a2": 366349.67
+        "choferes_larga_distancia_5_11_3a2": 366349.67,
+        "servicio_eventual_larga_distancia": 30285.68
       }
     }
   }

@@ -475,10 +475,13 @@ por una. Lo que cambió:
 - **Los km de Camioneros van en el recuadro de la casilla de larga distancia**
   (escribió: "yo lo pondria en el mismo recuadro. cuadradito donde tildas, si,
   aplica y si tildas al costadito se desbloquea para escribir"). Una cantidad
-  atada al sí de una pregunta (`cantidadesAtadas`, en
-  `lib/validacionEntradas.js`) se dibuja al lado de su casilla y queda
-  bloqueada hasta que se tilda; sin tildar vale cero. Antes era un campo
-  suelto: 5.000 km sin la casilla no pagaban nada y no avisaban.
+  atada al sí de una pregunta se dibujaba al lado de su casilla y quedaba
+  bloqueada hasta que se tildaba; sin tildar vale cero. Antes era un campo
+  suelto: 5.000 km sin la casilla no pagaban nada y no avisaban. **El dibujo
+  cambió el 18/12/2026** (más abajo, "Los conceptos de Camioneros que
+  faltaban"): los km son un renglón que aparece al tildar la casilla. Lo que
+  se buscaba sigue igual: sin la casilla no hay dónde escribirlos, y valen
+  cero.
 
 Los datos se cargaron desde /admin ese mismo día a la noche: en Camioneros, el
 adicional por día de vacaciones; en Comercio, la doceava parte y la pregunta
@@ -576,6 +579,53 @@ hay que ignorar los campos nuevos de `metodo` (`soloSac`,
 `noRemunerativoGeneraSac`, que ahora también dice que sí cuando lo pidió la
 persona, y `costoEmpleador.detraccion.soloSac`.
 
+**Los conceptos de Camioneros que faltaban, 18/12/2026.** El dueño: "¿no falta
+que la gente pueda agregar los demás componentes de convenio, comida,
+especial, control descarga, etc.?". Se le mostró un boceto y contestó
+"Implementar así" a: el bloque del boceto, la pernoctada sólo en corta
+distancia, mudanzas al 16 % y 18 %, y el 10 % de larga distancia sobre el
+básico. Los datos, con sus fuentes, están en
+`docs/acuerdos/camioneros-2026-12-conceptos/`.
+
+- **El bloque "Viáticos y otras remuneraciones".** Lo que se paga por día, por
+  km, por viaje o por vez sale de la grilla del puesto y va en un bloque
+  propio, un renglón por concepto. Cada renglón aparece sólo si alguna de sus
+  reglas corresponde con lo tildado (`bloqueDePorUnidad`, en
+  `lib/validacionEntradas.js`): al tildar "Chofer de larga distancia" se van
+  la comida y la pernoctada y aparecen los km y lo del capítulo 4.2. Lo que
+  no se ve vale cero, aunque llegue cargado por un link. Lo que casi nadie
+  cobra va plegado en "Otros conceptos". El nombre, la aclaración y si va
+  plegado se cargan en /admin, en cada adicional por unidad.
+- **Un adicional puede pagarse en jornales** (`jornales`, en vez de `valor`):
+  jornales × básico ÷ los días del mes del convenio (24 en Camioneros, ítem
+  6.1.6). Es el básico pelado, sin adicionales ni antigüedad y sin
+  proporcionar por la jornada; la antigüedad del 6.1.5 se le suma aparte,
+  como a los km. No hay importe que cargar cada mes.
+- **De qué categoría es el jornal** (`jornal_de`). El control de descarga
+  (4.2.6), el transporte de automóviles (4.2.9) y el calentamiento de asfalto
+  (5.5.2) pagan el jornal del conductor de primera, sea cual sea la categoría:
+  el 4.2.9 lo dice y la planilla imprime ese importe para los tres. La
+  limpieza de pozos (6.2.1) paga dos jornales "de acuerdo a su categoría
+  profesional". Al publicar una escala se revisa que traiga esa categoría.
+- **La pernoctada (4.1.14) es sólo de corta distancia**: está en el capítulo
+  4.1. Lo de larga distancia es la permanencia fuera de residencia (4.2.5),
+  que paga por día dos cosas: viáticos (inciso a, no remunerativos) y
+  remuneración (inciso b).
+- **Expresos, mudanzas y encomiendas: 16 %, o 18 %** para el chofer de reparto
+  y las cámaras de frío (cartilla N° 249, referencia 25). Eran 10 %. Con las
+  dos casillas va el 18 %, no los dos: una regla puede decir con qué otras
+  preguntas no va (`salvo_con`).
+- **10 % de profesionalidad** para el chofer de larga distancia que no cobra
+  un adicional de rama (cartilla, referencia 305), sobre el básico.
+- **Lo no remunerativo es lo que lista el 4.2.11** (comida, viático especial,
+  pernoctada, viático por km, 4.2.5 a, 4.2.17 y 5.1.15), sin incidencia. Lo
+  demás es remuneración.
+
+Quedó sin un acta que lo respalde: que el adicional bitrenes sea remunerativo,
+y que el 10 % vaya sobre el básico. Con los datos publicados el
+motor da lo mismo que antes: se compararon los 54.968 recibos de la vez
+anterior contra el motor de `main`, y no cambió ninguno.
+
 ---
 
 ## Lo que todavía NO cumple este criterio
@@ -591,7 +641,7 @@ una regla que nadie sigue.
 | Los adicionales de importe fijo van como "por unidad" con unidad `mes` y el importe en la escala del período; lo que todavía no existe es un adicional porcentual sobre otro adicional ("15% sobre el valor comida", ítem 5.3.11 del 40/89) ni los coeficientes zonales del sur (1,20 y 1,40) | Modelo incompleto |
 | Un adicional remunerativo de importe fijo por mes integra siempre la remuneración habitual (SAC, plus vacacional, solidaria, valor hora, obra social a jornada completa). El día que aparezca un premio que de verdad no sea normal y habitual, hace falta una palanca por regla (`integra_habitual: false`) con su casilla en /admin, porque la base de una retención es una sola palabra | Modelo incompleto |
 | Las bases de una contribución patronal son dos palabras (`remunerativo`, `remunerativo_mas_no_remunerativo`). Alcanzan para los convenios cargados; el día que uno tenga dos sumas no remunerativas con tratamiento distinto, la línea tiene que crecer | Modelo incompleto |
-| El panel no sabe guardar un adicional colgado de una pregunta que no sea la suya, ni uno que se active con el "no" (`depende_de`, `cuando`), ni una retención colgada de una pregunta: al guardar desde /admin se pierde. Ningún convenio cargado lo usa. `test/vocabulario.test.js` (chequeo 5) lo lleva anotado y avisa si aparece otro | Lo que se guarda tiene que ser lo que el motor lee |
+| El panel no sabe guardar una retención colgada de una pregunta: al guardar desde /admin se pierde. Ningún convenio cargado lo usa. `test/vocabulario.test.js` (chequeo 5) lo lleva anotado y avisa si aparece otro. (Los adicionales colgados de la pregunta de otra regla, o que se activan con el "no", se guardan desde el 18/12/2026) | Lo que se guarda tiene que ser lo que el motor lee |
 | `firestore.rules` y la consola coinciden desde el 13/9/2026 (lectura sólo de lo que usa la calculadora; escribe sólo el usuario admin, por UID; el resto cerrado). Lo que sigue siendo cierto: **el archivo no se aplica solo**, y cada cambio hay que volver a pegarlo en la consola con la cuenta `info@liquidar.ar` | A recordar al agregar una colección |
 
 **Ya saldado (13 de septiembre de 2026, tercera pasada, por Camioneros):** los

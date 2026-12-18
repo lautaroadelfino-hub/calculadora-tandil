@@ -286,6 +286,52 @@ describe("API de cargas: aplicar", () => {
     expect(escrituras).toHaveLength(1);
   });
 
+  it("sumarle un valor a las escalas ya publicadas no borra nada: escribe sólo ese campo y respalda la escala como estaba", async () => {
+    const soloValores = {
+      convenio: "camioneros-cct-40-89",
+      escalas: {
+        "2026-10": { valores_del_periodo: { servicio_eventual_larga_distancia: 29310.46 } },
+        "2026-11": { valores_del_periodo: { servicio_eventual_larga_distancia: 29808.74 } },
+      },
+    };
+    const { pedir, escrituras } = armar();
+    const ensayo = await pedir({ manifiesto: soloValores });
+    expect(ensayo.status).toBe(200);
+    expect(ensayo.cuerpo.borra).toEqual([]); // las 43 categorías siguen ahí aunque el escrito no las traiga
+    expect(ensayo.cuerpo.escritos.map((e) => e.ruta)).toEqual([
+      "convenios/camioneros-cct-40-89/escalas/2026-10",
+      "convenios/camioneros-cct-40-89/escalas/2026-11",
+    ]);
+    expect(ensayo.cuerpo.escritos[1].titulo).toContain('suma el valor "servicio_eventual_larga_distancia" (29.808,74)');
+    expect(escrituras).toEqual([]);
+
+    const r = await pedir({ manifiesto: soloValores, aplicar: true, huella: ensayo.cuerpo.huella });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("aplicado");
+    const [{ escritos, respaldo }] = escrituras;
+    for (const e of escritos) {
+      expect(e.mascara).toEqual(["valores_del_periodo"]);
+      expect(Object.keys(e.campos)).toEqual(["valores_del_periodo"]);
+    }
+    expect(escritos[1].campos.valores_del_periodo).toEqual({ ...escalasHastaNoviembre["2026-11"].valores_del_periodo, servicio_eventual_larga_distancia: 29808.74 });
+    // El convenio no se toca: ni sus categorías ni su último período.
+    expect(escritos.some((e) => e.ruta === "convenios/camioneros-cct-40-89")).toBe(false);
+    expect(JSON.parse(respaldo.campos.antes)).toEqual({
+      "convenios/camioneros-cct-40-89/escalas/2026-10": escalasHastaNoviembre["2026-10"],
+      "convenios/camioneros-cct-40-89/escalas/2026-11": escalasHastaNoviembre["2026-11"],
+    });
+
+    // Otra vez lo mismo, con el valor ya puesto: nada que escribir.
+    const yaCargado = estadoVivo();
+    for (const [periodo, entrada] of Object.entries(soloValores.escalas)) Object.assign(yaCargado.escalasVivas[periodo].valores_del_periodo, entrada.valores_del_periodo);
+    const segunda = armar({ estado: yaCargado });
+    const otroEnsayo = await segunda.pedir({ manifiesto: soloValores });
+    expect(otroEnsayo.cuerpo.escritos).toEqual([]);
+    const sinCambios = await segunda.pedir({ manifiesto: soloValores, aplicar: true, huella: otroEnsayo.cuerpo.huella });
+    expect(sinCambios.cuerpo.modo).toBe("sin_cambios");
+    expect(segunda.escrituras).toEqual([]);
+  });
+
   it("las contribuciones de un mes también entran, con su respaldo", async () => {
     const soloContribuciones = { contribuciones: { "2026-12": { ffep: 2050, bases_art9: { minima: 150000, maxima: 4900000 } } } };
     const { pedir, escrituras } = armar();
