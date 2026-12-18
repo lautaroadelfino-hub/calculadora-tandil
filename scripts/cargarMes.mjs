@@ -185,9 +185,17 @@ async function pedirALaApi(pedido, archivos = {}) {
     console.error(`No se pudo llegar a ${url}: ${e?.cause?.message || e.message}`);
     process.exit(1);
   }
-  const respuesta = await r.json().catch(() => null);
-  if (!respuesta) {
+  const texto = await r.text().catch(() => "");
+  let respuesta = null;
+  try { respuesta = JSON.parse(texto); } catch { /* no es JSON: abajo se muestra como llegó */ }
+  if (!respuesta || typeof respuesta !== "object") {
     console.error(`${url} contestó ${r.status} sin un cuerpo que se entienda. ¿Está desplegada la API de cargas?`);
+    // La API contesta siempre JSON: esto lo armó alguien del camino (Cloudflare, un proxy). Se muestra para saber quién.
+    const rayo = r.headers.get("cf-ray");
+    console.error(`Lo que llegó${rayo ? ` (cf-ray ${rayo})` : ""}: ${texto.replace(/\s+/g, " ").trim().slice(0, 300) || "nada"}`);
+    if (pedido.aplicar) {
+      console.error("No se sabe si la carga llegó a escribirse. Corré el ensayo de nuevo, sin --aplicar: si el plan y la huella son los mismos, no se escribió nada y se puede volver a aplicar; si dice que ya está publicado, se escribió.");
+    }
     process.exit(1);
   }
   return { status: r.status, cuerpo: respuesta, url };

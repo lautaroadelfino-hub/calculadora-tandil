@@ -225,9 +225,18 @@ describe("Camioneros (CCT 40/89): el día es el jornal, lo fijo del mes dividido
   });
 
   it("la comida, los viáticos y los kilómetros no entran en el día (ítem 4.2.11), ni la antigüedad de los kilómetros", () => {
-    const enRuta = deCamioneros({ feriados_trabajados: 1, dias_trabajados: 22, larga_distancia: true, km_recorridos: 5000, pernoctes: 4 });
+    // De corta distancia: 22 días de comida y viático especial y 4 pernoctadas.
+    const conViaticos = deCamioneros({ feriados_trabajados: 1, dias_trabajados: 22, pernoctes: 4 });
+    expect(monto(conViaticos, "Comida")).toBeGreaterThan(0);
+    expect(monto(conViaticos, "Pernoctada")).toBeGreaterThan(0);
+    expect(monto(conViaticos, "Feriado trabajado (1 día)")).toBeCloseTo(monto(con, "Feriado trabajado (1 día)"), 4);
+    // De larga distancia: el mismo chofer con 5.000 km y sin ellos.
+    const sinKm = deCamioneros({ feriados_trabajados: 1, larga_distancia: true });
+    const enRuta = deCamioneros({ feriados_trabajados: 1, larga_distancia: true, km_recorridos: 5000 });
     expect(enRuta.metodo.antiguedadSobreVariables).toBeGreaterThan(0);
-    expect(monto(enRuta, "Feriado trabajado (1 día)")).toBeCloseTo(monto(con, "Feriado trabajado (1 día)"), 4);
+    expect(monto(enRuta, "Feriado trabajado (1 día)")).toBeCloseTo(monto(sinKm, "Feriado trabajado (1 día)"), 4);
+    // Lo que sí entra es su 10% de profesionalidad (18/12/2026), que es fijo del mes.
+    expect(monto(sinKm, "Feriado trabajado (1 día)")).toBeCloseTo(monto(con, "Feriado trabajado (1 día)") * 1.1, 4);
   });
 
   it("no hay sumas no remunerativas de escala: no hay feriado no remunerativo", () => {
@@ -473,8 +482,13 @@ describe("el plus feriado en Camioneros y en Gastronómicos", () => {
   });
 
   it("Camioneros: los kilómetros, la comida y los viáticos no entran en el plus", () => {
-    const enRuta = deCamioneros({ feriados_no_trabajados: 1, dias_trabajados: 22, larga_distancia: true, km_recorridos: 5000, pernoctes: 4 });
-    expect(monto(enRuta, PLUS)).toBeCloseTo(monto(deCamioneros({ feriados_no_trabajados: 1 }), PLUS), 4);
+    const sinNada = monto(deCamioneros({ feriados_no_trabajados: 1 }), PLUS);
+    expect(monto(deCamioneros({ feriados_no_trabajados: 1, dias_trabajados: 22, pernoctes: 4 }), PLUS)).toBeCloseTo(sinNada, 4);
+    // De larga distancia se compara con el mismo chofer sin kilómetros: su 10%
+    // de profesionalidad (18/12/2026) es fijo del mes, y ése sí entra.
+    const sinKm = monto(deCamioneros({ feriados_no_trabajados: 1, larga_distancia: true }), PLUS);
+    expect(monto(deCamioneros({ feriados_no_trabajados: 1, larga_distancia: true, km_recorridos: 5000 }), PLUS)).toBeCloseTo(sinKm, 4);
+    expect(sinKm).toBeCloseTo(sinNada * 1.1, 4);
   });
 
   it("Gastronómicos: dividido 25, $12.976,39; la suma no remunerativa no paga plus", () => {

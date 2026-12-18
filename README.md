@@ -541,5 +541,7 @@ mandale esa hoja primero.
 - **`node scripts/capturarFixtures.mjs <id-del-convenio>`** baja el convenio y
   todas sus escalas a `test/fixtures/`, que es lo que leen los tests sobre
   datos actuales (invariantes, canario de producción). No toca
-  `test/fixtures/patron/`, la foto congelada de los tests con pesos fijos. No
+  `test/fixtures/patron/`, la foto congelada de los tests con pesos fijos, ni
+  `test/fixtures/antes-de-los-conceptos/`, el convenio de Camioneros como
+  estuvo publicado hasta el 18/12/2026, que usan los tests de ese cambio. No
   es un respaldo: para eso está `respaldar.bat`.

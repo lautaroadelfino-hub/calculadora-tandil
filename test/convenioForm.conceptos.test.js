@@ -4,10 +4,15 @@
 // (o que no va si la persona tildó otra), lo que se paga en jornales, la
 // aclaración y el pliegue de cada renglón del bloque de la calculadora, y la
 // carga de las reglas desde la copia de un convenio.
+//
+// El Camioneros de este archivo es el que estuvo publicado hasta ese día, sin
+// los conceptos nuevos (test/fixtures/antes-de-los-conceptos/): sobre él se
+// prueba cada campo y lo que cambia al cargar la copia de la carpeta. El
+// fixture de producción ya los trae desde que se publicaron.
 
 import { describe, it, expect } from "vitest";
 import { convenioToForm, formToConvenio, validarFormConvenio, aplicarCopiaDeReglas, cambiosDeReglas, idsDeLista, ErrorDeFormulario } from "../lib/convenioForm.js";
-import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
+import camioneros from "./fixtures/antes-de-los-conceptos/camioneros-cct-40-89.convenio.json";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
 import nuevo from "../docs/acuerdos/camioneros-2026-12-conceptos/convenio.json";
 

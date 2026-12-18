@@ -143,7 +143,10 @@ describe("el aguinaldo es la mitad de todo lo remunerativo del mes (art. 122 LCT
     const r = deCamioneros({ antiguedad_años: 10, larga_distancia: true, km_recorridos: 8000, horas_extras_50: 10, incluir_sac: true });
     const km = monto(r, "Horas extraordinarias por km");
     expect(km).toBeGreaterThan(0);
-    const fijo = monto(r, "Sueldo Básico") * 1.1;
+    // El chofer de larga distancia cobra además el 10% de profesionalidad
+    // (18/12/2026): es fijo del mes, y entra con su antigüedad.
+    expect(monto(r, "Adicional por profesionalidad")).toBeCloseTo(monto(r, "Sueldo Básico") * 0.1, 6);
+    const fijo = (monto(r, "Sueldo Básico") + monto(r, "Adicional por profesionalidad")) * 1.1;
     expect(linea(r, "SAC (medio aguinaldo)").detalle.base).toBeCloseTo(fijo + monto(r, "Horas Extras 50% ("), 6);
     expect(linea(r, "SAC (medio aguinaldo)").detalle.baseLabel).toBe("todo lo remunerativo del mes, sin lo que se paga por km, día o viaje");
     expect(r.metodo.porUnidadFueraDelSac).toBeCloseTo(km, 6);

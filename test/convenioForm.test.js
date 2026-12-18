@@ -4,7 +4,7 @@
 // y el neto del recibo queda idéntico.
 
 import { describe, it, expect } from "vitest";
-import { convenioToForm, formToConvenio } from "../lib/convenioForm.js";
+import { convenioToForm, formToConvenio, idsDeLista, ErrorDeFormulario } from "../lib/convenioForm.js";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
 import convenioComercio from "./fixtures/patron/comercio-cct-130-75.convenio.json";
 import escalasComercio from "./fixtures/patron/comercio-cct-130-75.escalas.json";
@@ -187,7 +187,12 @@ describe("abrir y guardar sin tocar nada, con los convenios de producción", () 
     const [primero, ...resto] = form.adicionales;
     expect(primero.condicional).toBe(true);
     const nuevo = { label: "Adicional de prueba", valorPct: 5, base: "basico", condicional: true, pregunta: "¿Adicional de prueba?", preguntaPorDefecto: false };
-    const guardado = formToConvenio({ ...form, adicionales: [nuevo, ...resto] }, camionerosVivo);
+    // Desde el 18/12/2026 la profesionalidad de larga distancia dice con qué
+    // casillas no va: la que se va hay que sacarla también de ahí, o el
+    // formulario no guarda.
+    expect(() => formToConvenio({ ...form, adicionales: [nuevo, ...resto] }, camionerosVivo)).toThrow(ErrorDeFormulario);
+    const sinNombrarla = resto.map((a) => ({ ...a, salvoCon: idsDeLista(a.salvoCon).filter((id) => id !== primero.id).join(", ") }));
+    const guardado = formToConvenio({ ...form, adicionales: [nuevo, ...sinNombrarla] }, camionerosVivo);
     const esperado = ids(camionerosVivo).filter((id) => id !== primero.id);
     expect(ids(guardado).slice(0, -1)).toEqual(esperado);
     expect(guardado.inputs_requeridos.at(-1)).toMatchObject({ tipo: "boolean", label: "¿Adicional de prueba?", origen: "adicional", default: false });

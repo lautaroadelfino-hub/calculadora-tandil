@@ -73,10 +73,16 @@ describe("la revisión antes de publicar", () => {
   });
 
   it("la categoría de la que sale un jornal tiene que venir en la escala, con su básico (18/12/2026)", () => {
-    const conJornal = JSON.parse(JSON.stringify(camioneros));
+    // Un Camioneros sin ninguna regla que nombre una categoría: el publicado las trae desde ese día.
+    const sinJornalDe = JSON.parse(JSON.stringify(camioneros));
+    const porUnidad = sinJornalDe.reglas_calculo.adicionales_por_unidad;
+    for (const id of Object.keys(porUnidad)) if (porUnidad[id].jornal_de) delete porUnidad[id];
+    const conJornal = JSON.parse(JSON.stringify(sinJornalDe));
     conJornal.reglas_calculo.adicionales_por_unidad.control_descarga = { label: "Control de descarga (ítem 4.2.6)", jornales: 1, jornal_de: "Conductor de primera categoría", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_trabajados" };
     expect(categoriasQueNecesita(conJornal)).toEqual([{ categoria: "Conductor de primera categoría", adicional: "Control de descarga (ítem 4.2.6)" }]);
-    expect(categoriasQueNecesita(camioneros)).toEqual([]);
+    expect(categoriasQueNecesita(sinJornalDe)).toEqual([]);
+    // El publicado la nombra una sola vez, aunque la usen tres conceptos.
+    expect(categoriasQueNecesita(camioneros).map((c) => c.categoria)).toEqual(["Conductor de primera categoría"]);
     expect(categoriasQueNecesita(null)).toEqual([]);
 
     const valoresDelPeriodo = Object.fromEntries(valoresQueNecesita(conJornal).map((v) => [v.clave, 1]));

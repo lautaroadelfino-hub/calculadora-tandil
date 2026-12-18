@@ -1,9 +1,10 @@
 // test/motorLiquidacion.camioneros.test.js
-// El canario de Camioneros (CCT 40/89), tal como quedó cargado en producción el
-// 13/9/2026: el convenio y las escalas de julio y agosto 2026 (planillas 7/26 y
-// 8/26 de la Federación, acta del 25/6/2026) están congelados en fixtures. Si
-// alguno de estos números se mueve sin que nadie haya tocado el convenio, algo
-// cambió en el motor.
+// El canario de Camioneros (CCT 40/89): el convenio y las escalas de julio y
+// agosto 2026 (planillas 7/26 y 8/26 de la Federación, acta del 25/6/2026),
+// como están en producción. Los fixtures se capturan de nuevo cuando cambia el
+// convenio (la última vez, el 18/12/2026, con los conceptos nuevos). Si alguno
+// de estos números se mueve sin que nadie haya tocado el convenio, algo cambió
+// en el motor.
 //
 // Lo que este convenio ejercita y los otros dos no:
 //   - jornada de 44 horas y divisor 192 (ítem 6.1.6: jornal = mensual / 24,
@@ -53,7 +54,10 @@ describe("Camioneros: el convenio cargado es coherente con el modelo", () => {
   it("las dos escalas traen las 43 categorías y todos los valores que usan los adicionales", () => {
     for (const periodo of ["2026-07", "2026-08"]) {
       expect(Object.keys(escalas[periodo].categorias)).toHaveLength(43);
-      for (const u of Object.values(convenio.reglas_calculo.adicionales_por_unidad)) {
+      // Lo que se paga en jornales (18/12/2026) no tiene importe en la planilla: sale del básico.
+      const conImporte = Object.values(convenio.reglas_calculo.adicionales_por_unidad).filter((u) => u.jornales === undefined);
+      expect(conImporte.length).toBeGreaterThanOrEqual(6);
+      for (const u of conImporte) {
         expect(escalas[periodo].valores_del_periodo[u.valor], `${periodo} ${u.valor}`).toBeGreaterThan(0);
       }
     }
@@ -106,17 +110,23 @@ describe("Camioneros: canarios de agosto 2026", () => {
     // Desde el 2/12/2026 el convenio paga además el adicional por día de vacaciones (ítem 3.3.2):
     // 14 días × $25.132,45. Es remunerativo, así que también lleva antigüedad.
     expect(money(linea(r, "Adicional por vacaciones").monto)).toBe(351854.3);
-    expect(money(linea(r, "Antigüedad").monto)).toBe(211636.23); // 10% de (básico + km + el adicional de vacaciones)
+    // Desde el 18/12/2026 el chofer de larga distancia cobra el 10% de
+    // profesionalidad sobre el básico: es fijo del mes, así que lleva
+    // antigüedad y entra en lo habitual. Con él cambiaron los pesos de este
+    // canario (antes: antigüedad 211.636,23, habitual 1.183.501,48, SAC 927.506,53).
+    expect(money(linea(r, "Adicional por profesionalidad").monto)).toBe(107591.04);
+    expect(money(linea(r, "Antigüedad").monto)).toBe(222395.33); // 10% de (básico + profesionalidad + km + el adicional de vacaciones)
     expect(money(r.metodo.antiguedadSobreVariables)).toBe(68859.75); // 10% de los km
     expect(money(linea(r, "Jubilación").detalle.base)).toBe(money(r.totales.bruto));
-    // La remuneración habitual: básico + 10% del básico.
-    const habitual = 1183501.48;
-    expect(money(r.metodo.valorHora)).toBe(6164.07); // habitual / 192
-    expect(money(linea(r, "Horas Extras 50%").monto)).toBe(92461.05);
+    // La remuneración habitual: el básico y la profesionalidad, con su 10% de antigüedad.
+    const habitual = 1301851.63;
+    expect(habitual).toBe(money((1075910.44 + 107591.044) * 1.1));
+    expect(money(r.metodo.valorHora)).toBe(6780.48); // habitual / 192
+    expect(money(linea(r, "Horas Extras 50%").monto)).toBe(101707.16);
     // Las vacaciones (2/12/2026): el día es el del convenio, 24, y las horas
     // extras del mes van como promedio. Los km no entran.
-    expect(money(linea(r, "Plus vacacional").monto)).toBe(138075.17); // habitual / 120 × 14
-    expect(money(linea(r, "Horas extras en vacaciones").monto)).toBe(53935.61); // las horas extras / 24 × 14
+    expect(money(linea(r, "Plus vacacional").monto)).toBe(151882.69); // habitual / 120 × 14
+    expect(money(linea(r, "Horas extras en vacaciones").monto)).toBe(59329.18); // las horas extras / 24 × 14
     // El aguinaldo (2/12/2026): la mitad de todo lo remunerativo del mes, sin
     // los km ni su antigüedad, que siguen afuera. El adicional por día de
     // vacaciones es parte de las vacaciones: entra, con su antigüedad.
@@ -124,12 +134,12 @@ describe("Camioneros: canarios de agosto 2026", () => {
       habitual + linea(r, "Horas Extras 50%").monto + linea(r, "Plus vacacional").monto + linea(r, "Horas extras en vacaciones").monto +
       linea(r, "Adicional por vacaciones").monto * 1.1;
     expect(linea(r, "SAC").detalle.base).toBeCloseTo(paraElSac, 2);
-    expect(money(linea(r, "SAC").detalle.base)).toBe(1855013.06);
-    expect(money(linea(r, "SAC").monto)).toBe(927506.53);
+    expect(money(linea(r, "SAC").detalle.base)).toBe(2001810.39);
+    expect(money(linea(r, "SAC").monto)).toBe(1000905.19);
     expect(linea(r, "SAC").detalle.baseLabel).toBe("todo lo remunerativo del mes, sin lo que se paga por km, día o viaje");
     expect(r.totales.bruto - linea(r, "SAC").monto - linea(r, "SAC").detalle.base).toBeCloseTo(linea(r, "Horas extraordinarias por km").monto + r.metodo.antiguedadSobreVariables, 2);
     expect(money(linea(r, "Contribución solidaria").detalle.base)).toBe(habitual);
-    expect(money(linea(r, "Contribución solidaria").monto)).toBe(23670.03);
+    expect(money(linea(r, "Contribución solidaria").monto)).toBe(26037.03);
   });
 
   it("Peón, 20 días, 3 pernoctes, 10 horas extras al 50%: la hora sale del divisor 192", () => {
