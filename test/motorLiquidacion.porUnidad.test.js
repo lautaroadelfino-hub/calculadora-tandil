@@ -299,3 +299,247 @@ describe("lo que frena en vez de adivinar", () => {
     expect(linea(r, "Adicional bitrenes").tipo).toBe("remunerativo");
   });
 });
+
+// Lo que se sumó el 18/12/2026 para que Camioneros pueda cargar el resto de
+// lo que paga el convenio: lo que se paga en JORNALES (el control de descarga
+// del 4.2.6, los viajes del 4.2.9 y del 5.5.2, los pozos del 6.2.1), lo que
+// se paga POR VEZ (el cruce de frontera) y los adicionales que no van si la
+// persona cobra otro (`salvo_con`).
+describe("lo que se paga en jornales (18/12/2026)", () => {
+  const conJornales = JSON.parse(JSON.stringify(camioneros));
+  conJornales.reglas_calculo.jornada = { horas_semanales_completas: 48, divisor_horas_mensuales: 200, divisor_dias_mensuales: 24 };
+  conJornales.inputs_requeridos.push(
+    { id: "dias_control_descarga", tipo: "number", label: "Control de descarga o reparto", default: 0, origen: "por_unidad" },
+    { id: "pozos", tipo: "number", label: "Limpieza de pozos, depósitos o tanques", default: 0, origen: "por_unidad" },
+  );
+  conJornales.reglas_calculo.adicionales_por_unidad.control_descarga = {
+    label: "Control de descarga (ítem 4.2.6)", jornales: 1, unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_control_descarga",
+  };
+  conJornales.reglas_calculo.adicionales_por_unidad.pozos = {
+    label: "Limpieza de pozos (ítem 6.2.1)", jornales: 2, unidad: "vez", naturaleza: "remunerativo", cantidad_de: "pozos",
+  };
+  const jornal = 1060010.29 / 24; // la planilla 244 lo imprime: $ 44.167,10
+
+  it("el control de descarga: un jornal por día, el básico de la categoría dividido 24", () => {
+    const r = procesarRecibo(conJornales, escalaJulio, entradas({ dias_control_descarga: 3 }), null, opciones);
+    const control = linea(r, "Control de descarga");
+    expect(control.concepto).toBe("Control de descarga (ítem 4.2.6) (3 días)");
+    expect(control.tipo).toBe("remunerativo");
+    expect(money(control.detalle.valorUnitario)).toBe(44167.1);
+    expect(money(control.monto)).toBe(132501.29);
+    expect(control.detalle).toMatchObject({ tipo: "por_unidad", cantidad: 3, unidad: "dia", jornales: 1, baseJornal: 1060010.29, divisor: 24 });
+    // Paga aportes, como los kilómetros.
+    const sin = procesarRecibo(conJornales, escalaJulio, entradas(), null, opciones);
+    expect(money(r.totales.bruto - sin.totales.bruto)).toBe(132501.29);
+    expect(money(linea(r, "Jubilación").monto - linea(sin, "Jubilación").monto)).toBe(money(jornal * 3 * 0.11));
+  });
+
+  it("no pide ningún valor de la planilla: sale del básico", () => {
+    const sinValores = { ...escalaJulio, valores_del_periodo: {} };
+    const r = procesarRecibo(conJornales, sinValores, entradas({ dias_trabajados: 0, dias_control_descarga: 1 }), null, opciones);
+    expect(money(linea(r, "Control de descarga").monto)).toBe(44167.1);
+  });
+
+  it("dos jornales por cada pozo, y la unidad es la vez", () => {
+    const uno = procesarRecibo(conJornales, escalaJulio, entradas({ pozos: 1 }), null, opciones);
+    expect(linea(uno, "Limpieza de pozos").concepto).toBe("Limpieza de pozos (ítem 6.2.1) (1 vez)");
+    expect(money(linea(uno, "Limpieza de pozos").monto)).toBe(money(jornal * 2));
+    const tres = procesarRecibo(conJornales, escalaJulio, entradas({ pozos: 3 }), null, opciones);
+    expect(linea(tres, "Limpieza de pozos").concepto).toBe("Limpieza de pozos (ítem 6.2.1) (3 veces)");
+    expect(money(linea(tres, "Limpieza de pozos").monto)).toBe(money(jornal * 2 * 3));
+    expect(linea(tres, "Limpieza de pozos").detalle).toMatchObject({ jornales: 2, cantidad: 3, unidad: "vez" });
+  });
+
+  it("es el jornal de su categoría: el peón cobra el suyo", () => {
+    const r = procesarRecibo(conJornales, escalaJulio, entradas({ categoria: "Peón", dias_control_descarga: 2 }), null, opciones);
+    expect(money(linea(r, "Control de descarga").monto)).toBe(money((968120.14 / 24) * 2));
+  });
+
+  // El transporte de automóviles paga "un jornal diario del Chofer de Primera
+  // Categoría" (ítem 4.2.9), y la planilla imprime ese importe también para el
+  // control de descarga y el calentamiento de asfalto.
+  describe("con `jornal_de`, el jornal es el de la categoría que nombra la regla", () => {
+    const dePrimera = JSON.parse(JSON.stringify(conJornales));
+    dePrimera.reglas_calculo.adicionales_por_unidad.control_descarga.jornal_de = "Conductor de primera categoría";
+
+    it("el peón cobra el jornal del conductor de primera, y el renglón dice de quién es", () => {
+      const r = procesarRecibo(dePrimera, escalaJulio, entradas({ categoria: "Peón", dias_control_descarga: 2 }), null, opciones);
+      const control = linea(r, "Control de descarga");
+      expect(money(control.monto)).toBe(money(jornal * 2));
+      expect(control.detalle).toMatchObject({ jornales: 1, baseJornal: 1060010.29, divisor: 24, jornalDe: "Conductor de primera categoría" });
+      // Los pozos siguen con el jornal de su categoría.
+      const pozos = procesarRecibo(dePrimera, escalaJulio, entradas({ categoria: "Peón", pozos: 1 }), null, opciones);
+      expect(money(linea(pozos, "Limpieza de pozos").monto)).toBe(money((968120.14 / 24) * 2));
+      expect(linea(pozos, "Limpieza de pozos").detalle.jornalDe).toBeUndefined();
+    });
+
+    it("para el conductor de primera es su propio jornal: no hace falta decir de quién", () => {
+      const r = procesarRecibo(dePrimera, escalaJulio, entradas({ dias_control_descarga: 3 }), null, opciones);
+      expect(money(linea(r, "Control de descarga").monto)).toBe(132501.29);
+      expect(linea(r, "Control de descarga").detalle.jornalDe).toBeUndefined();
+    });
+
+    it("en un convenio con zonas, es el de esa categoría en la zona de la persona", () => {
+      const conZonas = JSON.parse(JSON.stringify(dePrimera));
+      conZonas.inputs_requeridos.push({ id: "zona", tipo: "select", label: "Zona", default: "General", opciones: ["General", "Sur"] });
+      const escala = {
+        ...escalaJulio,
+        categorias: {
+          "General|Conductor de primera categoría": { basico: 1060010.29 }, "General|Peón": { basico: 968120.14 },
+          "Sur|Conductor de primera categoría": { basico: 1272012.35 }, "Sur|Peón": { basico: 1161744.17 },
+        },
+      };
+      const r = procesarRecibo(conZonas, escala, entradas({ categoria: "Peón", zona: "Sur", dias_control_descarga: 1 }), null, opciones);
+      expect(money(linea(r, "Control de descarga").monto)).toBe(money(1272012.35 / 24));
+    });
+
+    it("si la escala del mes no trae esa categoría, frena a quien carga el concepto y a nadie más", () => {
+      const sinPrimera = { ...escalaJulio, categorias: { "Peón": escalaJulio.categorias["Peón"] } };
+      expect(() => procesarRecibo(dePrimera, sinPrimera, entradas({ categoria: "Peón", dias_control_descarga: 1 }), null, opciones))
+        .toThrow('se paga con el jornal de "Conductor de primera categoría", y la escala de este período no trae el básico de esa categoría');
+      expect(() => procesarRecibo(dePrimera, sinPrimera, entradas({ categoria: "Peón" }), null, opciones)).not.toThrow();
+    });
+
+    it("sin jornales, nombrar una categoría es un error de carga y frena", () => {
+      const rota = JSON.parse(JSON.stringify(dePrimera));
+      rota.reglas_calculo.adicionales_por_unidad.comida.jornal_de = "Conductor de primera categoría";
+      expect(() => procesarRecibo(rota, escalaJulio, entradas())).toThrow(/dice de qué categoría es el jornal .* y no cuántos jornales paga/);
+    });
+  });
+
+  it("va sobre el básico de la escala: ni los adicionales, ni la antigüedad, ni la jornada lo cambian", () => {
+    const r = procesarRecibo(conJornales, escalaJulio, entradas({ dias_control_descarga: 3, combustibles: true, antiguedad_años: 10, carga_horaria: 24 }), null, opciones);
+    expect(money(linea(r, "Control de descarga").monto)).toBe(132501.29);
+  });
+
+  it("es remunerativo: la antigüedad del 6.1.5 también va sobre los jornales, como parte variable", () => {
+    const r = procesarRecibo(conJornales, escalaJulio, entradas({ dias_control_descarga: 3, antiguedad_años: 10 }), null, opciones);
+    expect(money(linea(r, "Antigüedad").monto)).toBe(money((1060010.29 + jornal * 3) * 0.1));
+    expect(money(r.metodo.antiguedadSobreVariables)).toBe(money(jornal * 3 * 0.1));
+  });
+
+  it("sin el divisor del convenio, el de ley: 25", () => {
+    const sinDivisor = JSON.parse(JSON.stringify(conJornales));
+    delete sinDivisor.reglas_calculo.jornada;
+    const r = procesarRecibo(sinDivisor, escalaJulio, entradas({ dias_control_descarga: 1 }), null, opciones);
+    expect(money(linea(r, "Control de descarga").monto)).toBe(money(1060010.29 / 25));
+    expect(linea(r, "Control de descarga").detalle.divisor).toBe(25);
+  });
+
+  it("jornales fijos por mes: se proporcionan por la jornada y son remuneración habitual", () => {
+    const conFijos = JSON.parse(JSON.stringify(conJornales));
+    conFijos.reglas_calculo.adicionales_por_unidad.siete = { label: "Siete jornales mensuales", jornales: 7, unidad: "mes", naturaleza: "remunerativo" };
+    const r = procesarRecibo(conFijos, escalaJulio, entradas({ carga_horaria: 24 }), null, opciones);
+    expect(money(linea(r, "Siete jornales").monto)).toBe(money((jornal * 7) / 2));
+    expect(linea(r, "Siete jornales").concepto).toBe("Siete jornales mensuales");
+    expect(r.metodo.antiguedadSobreVariables).toBe(0);
+  });
+
+  it("frena si los jornales no son una cantidad o el divisor de días es cero", () => {
+    for (const mal of [0, -1, "dos"]) {
+      const rota = JSON.parse(JSON.stringify(conJornales));
+      rota.reglas_calculo.adicionales_por_unidad.control_descarga.jornales = mal;
+      expect(() => procesarRecibo(rota, escalaJulio, entradas())).toThrow(/jornales, que no es una cantidad/);
+    }
+    const sinDias = JSON.parse(JSON.stringify(conJornales));
+    sinDias.reglas_calculo.jornada.divisor_dias_mensuales = 0;
+    expect(() => procesarRecibo(sinDias, escalaJulio, entradas())).toThrow(/se paga en jornales y el convenio tiene cargado un divisor de días de cero/);
+  });
+});
+
+describe("sin cantidad no se pide el importe (18/12/2026)", () => {
+  const sinPernoctada = { ...escalaJulio, valores_del_periodo: { comida: 16219.85, viatico_especial: 8139.09, km_hora_extra: 84.80265, km_viatico: 84.80265 } };
+
+  it("un mes que no trae un valor liquida igual para quien no lo carga", () => {
+    const r = procesarRecibo(camioneros, sinPernoctada, entradas(), null, opciones);
+    expect(linea(r, "Pernoctada")).toBeUndefined();
+    expect(money(linea(r, "Comida").monto)).toBe(356836.7);
+  });
+
+  it("y frena para quien sí: no hay importe que inventar", () => {
+    expect(() => procesarRecibo(camioneros, sinPernoctada, entradas({ pernoctes: 2 }), null, opciones))
+      .toThrow(/usa el valor "pernoctada" y la escala de este período no lo trae/);
+  });
+
+  it("lo fijo por mes va siempre, así que frena siempre", () => {
+    const conPremio = JSON.parse(JSON.stringify(camioneros));
+    conPremio.reglas_calculo.adicionales_por_unidad.premio = { label: "Premio asistencia", valor: "premio_asistencia", unidad: "mes", naturaleza: "remunerativo" };
+    expect(() => procesarRecibo(conPremio, escalaJulio, entradas(), null, opciones)).toThrow(/usa el valor "premio_asistencia"/);
+  });
+
+  it("una regla mal armada frena aunque la cantidad sea cero", () => {
+    const rota = JSON.parse(JSON.stringify(camioneros));
+    rota.reglas_calculo.adicionales_por_unidad.pernoctada.unidad = "noche";
+    expect(() => procesarRecibo(rota, escalaJulio, entradas())).toThrow(/"noche", que el motor no conoce/);
+  });
+});
+
+describe("lo que se paga por vez (18/12/2026)", () => {
+  const conCruces = JSON.parse(JSON.stringify(camioneros));
+  conCruces.inputs_requeridos.push({ id: "cruces_frontera", tipo: "number", label: "Cruce de frontera", default: 0, origen: "por_unidad" });
+  conCruces.reglas_calculo.adicionales_por_unidad.cruce = {
+    label: "Cruce de frontera (ítem 4.2.17)", valor: "cruce_frontera", unidad: "vez", naturaleza: "no_remunerativo", con_incidencia: false, cantidad_de: "cruces_frontera",
+  };
+  const escala = { ...escalaJulio, valores_del_periodo: { ...escalaJulio.valores_del_periodo, cruce_frontera: 94371.45 } };
+
+  it("el cruce de frontera: un viático por cada cruce", () => {
+    const uno = procesarRecibo(conCruces, escala, entradas({ cruces_frontera: 1 }), null, opciones);
+    expect(linea(uno, "Cruce de frontera").concepto).toBe("Cruce de frontera (ítem 4.2.17) (1 vez)");
+    const cuatro = procesarRecibo(conCruces, escala, entradas({ cruces_frontera: 4 }), null, opciones);
+    const cruce = linea(cuatro, "Cruce de frontera");
+    expect(cruce.concepto).toBe("Cruce de frontera (ítem 4.2.17) (4 veces)");
+    expect(cruce.tipo).toBe("no_remunerativo");
+    expect(cruce.sinIncidencia).toBe(true);
+    expect(money(cruce.monto)).toBe(money(94371.45 * 4));
+    expect(cuatro.totales.bruto).toBe(uno.totales.bruto);
+  });
+});
+
+describe("un adicional que no va si la persona cobra otro: `salvo_con` (18/12/2026)", () => {
+  const conRamas = JSON.parse(JSON.stringify(camioneros));
+  conRamas.inputs_requeridos.push(
+    { id: "larga_distancia", tipo: "boolean", label: "Chofer de larga distancia", default: false, origen: "por_unidad" },
+    { id: "mudanzas", tipo: "boolean", label: "¿Expresos, mudanzas o encomiendas? (+16%)", default: false, origen: "adicional" },
+    { id: "mudanzas_reparto_frio", tipo: "boolean", label: "¿Chofer de reparto o cámaras de frío? (+18%)", default: false, origen: "adicional" },
+  );
+  Object.assign(conRamas.reglas_calculo.adicionales_remunerativos, {
+    mudanzas: { label: "Adicional expresos, mudanzas y encomiendas (16%)", porcentaje: 0.16, aplica_sobre: "basico", depende_de: "mudanzas", salvo_con: ["mudanzas_reparto_frio"] },
+    mudanzas_reparto_frio: { label: "Adicional chofer de reparto o cámaras de frío (18%)", porcentaje: 0.18, aplica_sobre: "basico", depende_de: "mudanzas_reparto_frio" },
+    profesionalidad: {
+      label: "Adicional por profesionalidad, larga distancia (10%)", porcentaje: 0.1, aplica_sobre: "basico",
+      depende_de: "larga_distancia", salvo_con: ["combustibles", "mudanzas", "mudanzas_reparto_frio"],
+    },
+  });
+  const con = (o) => procesarRecibo(conRamas, escalaJulio, entradas({ larga_distancia: false, mudanzas: false, mudanzas_reparto_frio: false, ...o }), null, opciones);
+  const basico = 1060010.29;
+
+  it("el 16 % va solo; con el 18 % tildado, va el 18 % y no los dos", () => {
+    const solo16 = con({ mudanzas: true });
+    expect(money(linea(solo16, "Adicional expresos").monto)).toBe(money(basico * 0.16));
+    expect(linea(solo16, "Adicional chofer de reparto")).toBeUndefined();
+    const losDos = con({ mudanzas: true, mudanzas_reparto_frio: true });
+    expect(linea(losDos, "Adicional expresos")).toBeUndefined();
+    expect(money(linea(losDos, "Adicional chofer de reparto").monto)).toBe(money(basico * 0.18));
+    const solo18 = con({ mudanzas_reparto_frio: true });
+    expect(money(solo18.totales.bruto)).toBe(money(losDos.totales.bruto));
+  });
+
+  it("el 10 % de larga distancia es para quien no cobra un adicional de rama", () => {
+    const larga = con({ larga_distancia: true });
+    expect(money(linea(larga, "Adicional por profesionalidad").monto)).toBe(money(basico * 0.1));
+    expect(linea(con({}), "Adicional por profesionalidad")).toBeUndefined();
+    const conRama = con({ larga_distancia: true, combustibles: true });
+    expect(linea(conRama, "Adicional por profesionalidad")).toBeUndefined();
+    expect(money(linea(conRama, "Transporte de combustibles").monto)).toBe(money(basico * 0.15));
+  });
+
+  it("frena si nombra una pregunta que el convenio no hace, esté tildada la suya o no", () => {
+    const rota = JSON.parse(JSON.stringify(conRamas));
+    rota.reglas_calculo.adicionales_remunerativos.mudanzas.salvo_con = ["frio"];
+    expect(() => procesarRecibo(rota, escalaJulio, entradas({ mudanzas: false }), null, opciones))
+      .toThrow(/no va con la pregunta "frio", que este convenio no le hace al usuario/);
+    const rota2 = JSON.parse(JSON.stringify(conRamas));
+    rota2.reglas_calculo.adicionales_remunerativos.mudanzas.salvo_con = "mudanzas_reparto_frio";
+    expect(() => procesarRecibo(rota2, escalaJulio, entradas(), null, opciones)).toThrow(/tiene mal cargado con qué respuestas no va/);
+  });
+});

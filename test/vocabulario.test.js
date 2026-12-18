@@ -197,9 +197,8 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
   // usa, y está anotado en docs/criterio.md ("Lo que todavía NO cumple este
   // criterio"). Cuando el panel aprenda a guardarlo, el test avisa para sacarlo.
   const PENDIENTES_DEL_PANEL = [
-    // El panel cuelga un adicional sólo de su propia pregunta, y sólo por el "sí".
-    "adicionales_remunerativos.*.depende_de",
-    "adicionales_remunerativos.*.cuando",
+    // (Los adicionales colgados de la pregunta de otra regla, o del "no", se
+    // guardan desde el 18/12/2026.)
     // A las retenciones el panel les ofrece sólo la afiliación (`condicion`).
     "retenciones_sindicales.*.depende_de",
     "retenciones_sindicales.*.cuando",
@@ -228,6 +227,8 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
       pu_x: { label: "PU X", valor: "pu_x", unidad: "viaje", naturaleza: "no_remunerativo", con_incidencia: true, cantidad_de: "cantidad_x", depende_de: "pregunta_x", cuando: false },
       // La cantidad sale de un campo que la calculadora pregunta siempre: no lleva pregunta propia.
       pu_vacaciones: { label: "PU vacaciones", valor: "pu_vacaciones", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_vacaciones" },
+      // En jornales y por vez (18/12/2026): no lleva `valor`. El jornal, el de una categoría que la regla nombra.
+      pu_jornal: { label: "PU jornal", jornales: 2, jornal_de: "A", unidad: "vez", naturaleza: "remunerativo", cantidad_de: "cantidad_x" },
     },
   };
   // Dos documentos, porque la antigüedad lineal y por tramos no conviven en uno.
@@ -236,7 +237,7 @@ describe("5. todo lo que el modelo declara sobrevive a guardarlo desde el panel"
       ...comunes,
       no_remunerativo_genera_adicionales: false,
       antiguedad: { modo: "tramos", tramos: [{ desde_años: 1, porcentaje: 0.01 }, { desde_años: 5, porcentaje: 0.04 }], aplica_sobre: "basico_mas_adicionales" },
-      adicionales_remunerativos: { ad_x: { label: "Ad X", porcentaje: 0.05, aplica_sobre: "basico", depende_de: "pregunta_x", cuando: false } },
+      adicionales_remunerativos: { ad_x: { label: "Ad X", porcentaje: 0.05, aplica_sobre: "basico", depende_de: "pregunta_x", cuando: false, salvo_con: ["afiliado_sindicato"] } },
     },
     "lineal, sobre el básico": {
       ...comunes,

@@ -2,12 +2,12 @@
 // Pestaña "Convenios": editor por FORMULARIO de las reglas de cálculo de cada
 // convenio (antigüedad, presentismo, retenciones sindicales). Sin editar JSON.
 // La conversión doc<->formulario vive en lib/convenioForm.js (con tests).
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { collection, getDocs, doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import {
   convenioToForm, formToConvenio, validarFormConvenio, BASES, BASES_PATRONALES, CONDICIONES,
-  BASES_ANTIGUEDAD, UNIDADES_POR_UNIDAD, NATURALEZAS,
+  BASES_ANTIGUEDAD, UNIDADES_POR_UNIDAD, NATURALEZAS, aplicarCopiaDeReglas, cambiosDeReglas,
 } from "@/lib/convenioForm";
 import { RUBROS_DEL_COSTO_LABORAL } from "@/lib/vocabularioConvenios";
 import { SECTORES } from "@/lib/herramientas";
@@ -31,6 +31,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
   const [form, setForm] = useState(null);          // null = nada abierto
   const [esNuevo, setEsNuevo] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const archivoDeCopia = useRef(null);
 
   const cargar = async () => {
     try {
@@ -87,7 +88,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
   const setAdic = (i, campo, valor) =>
     setForm((f) => ({ ...f, adicionales: f.adicionales.map((a, idx) => (idx === i ? { ...a, [campo]: valor } : a)) }));
   const agregarAdic = () =>
-    setForm((f) => ({ ...f, adicionales: [...f.adicionales, { label: "", valorPct: "", base: "basico", condicional: false, pregunta: "", preguntaPorDefecto: true }] }));
+    setForm((f) => ({ ...f, adicionales: [...f.adicionales, { label: "", valorPct: "", base: "basico", condicional: false, dependeDe: "", cuando: "si", pregunta: "", preguntaPorDefecto: true, salvoCon: "" }] }));
   const quitarAdic = (i) =>
     setForm((f) => ({ ...f, adicionales: f.adicionales.filter((_, idx) => idx !== i) }));
 
@@ -106,7 +107,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
   const agregarPU = () =>
     setForm((f) => ({
       ...f,
-      porUnidad: [...(f.porUnidad || []), { label: "", valor: "", unidad: "dia", naturaleza: "no_remunerativo", conIncidencia: false, cantidadDe: "dias_trabajados", preguntaCantidad: "Días trabajados en el mes", cantidadPorDefecto: 22, condicional: false, dependeDe: "", pregunta: "", preguntaPorDefecto: true, cuando: "si" }],
+      porUnidad: [...(f.porUnidad || []), { label: "", valor: "", jornales: "", jornalDe: "", unidad: "dia", naturaleza: "no_remunerativo", conIncidencia: false, cantidadDe: "dias_trabajados", preguntaCantidad: "Días trabajados en el mes", cantidadPorDefecto: 22, ayudaCantidad: "", plegadaCantidad: false, condicional: false, dependeDe: "", pregunta: "", preguntaPorDefecto: true, ayudaPregunta: "", plegadaPregunta: false, cuando: "si" }],
     }));
   const quitarPU = (i) =>
     setForm((f) => ({ ...f, porUnidad: f.porUnidad.filter((_, idx) => idx !== i) }));
@@ -180,6 +181,35 @@ export default function ConveniosTab({ onConveniosChanged }) {
     a.href = url;
     a.download = `convenio_${form.id || "nuevo"}.json`;
     a.click();
+  };
+
+  // Las reglas de una copia del convenio, puestas en el formulario (18/12/2026):
+  // para un cambio grande de reglas, sin tipear cada campo. No guarda nada:
+  // deja el formulario cargado para revisarlo y guardarlo como siempre.
+  const cargarCopia = async (evento) => {
+    const archivo = evento.target.files && evento.target.files[0];
+    evento.target.value = ""; // para poder elegir el mismo archivo otra vez
+    if (!archivo) return;
+    let cargado;
+    try {
+      let copia;
+      try { copia = JSON.parse(await archivo.text()); } catch { throw new Error("El archivo no se pudo leer: tiene que ser la copia de un convenio (.json)."); }
+      cargado = aplicarCopiaDeReglas(original, copia);
+      // Lo que quedaría guardado: si la copia no cierra (una regla colgada de
+      // una pregunta que no trae), se dice ahora y no al guardar.
+      const comoQuedaria = formToConvenio(cargado.form, cargado.original);
+      const cambios = cambiosDeReglas(original, comoQuedaria);
+      if (!cambios.length) return alert("La copia trae las mismas reglas que ya están cargadas. No hay nada que cambiar.");
+      const aviso =
+        `Las reglas de "${archivo.name}" cambian esto en ${original.nombre || original.id}:` + String.fromCharCode(10, 10) +
+        cambios.map((c) => "• " + c).join(String.fromCharCode(10)) + String.fromCharCode(10, 10) +
+        'Todavía no se guarda nada: se cargan en el formulario para revisarlas. Lo que escribiste y no guardaste se pierde. Después, "Guardar cambios".';
+      if (!window.confirm(aviso)) return;
+    } catch (e) {
+      return alert("No se cargó la copia: " + (e.message || e));
+    }
+    setOriginal(cargado.original);
+    setForm(cargado.form);
   };
 
   const inp = "border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 bg-white outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 w-full";
@@ -585,6 +615,23 @@ export default function ConveniosTab({ onConveniosChanged }) {
                       placeholder="La pregunta. Ej: ¿Tuvo asistencia perfecta este mes?"
                       className={inp}
                     />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        value={a.dependeDe || ""}
+                        onChange={(e) => setAdic(i, "dependeDe", e.target.value)}
+                        placeholder="id de la pregunta de otra regla (ej: larga_distancia)"
+                        aria-label={`${a.label || "Adicional"}: id de la pregunta de otra regla`}
+                        className={`${inp} font-mono`}
+                      />
+                      <select value={a.cuando || "si"} onChange={(e) => setAdic(i, "cuando", e.target.value)} aria-label={`${a.label || "Adicional"}: con qué respuesta se paga`} className={inp}>
+                        <option value="si">Se paga si contesta SÍ</option>
+                        <option value="no">Se paga si contesta NO</option>
+                      </select>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      El id va vacío si la pregunta es de este adicional. Con el id de otra pregunta de sí/no del convenio
+                      (la casilla de larga distancia de Camioneros) el adicional se cuelga de ésa, y su texto se cambia en la regla que la hace.
+                    </p>
                     <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
                       <input
                         type="checkbox"
@@ -600,6 +647,20 @@ export default function ConveniosTab({ onConveniosChanged }) {
                     </p>
                   </div>
                 )}
+
+                <div>
+                  <input
+                    value={a.salvoCon || ""}
+                    onChange={(e) => setAdic(i, "salvoCon", e.target.value)}
+                    placeholder="No va si la persona tildó… (ids de preguntas, con coma)"
+                    aria-label={`${a.label || "Adicional"}: con qué preguntas no va`}
+                    className={`${inp} font-mono`}
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Para lo que se paga &quot;salvo que cobre otro&quot;: los ids de las preguntas de sí/no con las que este adicional no va.
+                    En Camioneros, el 16% de mudanzas no va con <span className="font-mono">mudanzas_reparto_frio</span>.
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -609,7 +670,7 @@ export default function ConveniosTab({ onConveniosChanged }) {
       {/* Adicionales por unidad: por día, por km, por viaje o por mes */}
       <div className="bg-white border border-slate-200 rounded-xl p-5">
         <div className="flex items-center justify-between mb-1">
-          <h3 className="text-sm font-bold text-slate-700">Adicionales por día, por kilómetro, por viaje o por mes</h3>
+          <h3 className="text-sm font-bold text-slate-700">Adicionales por día, por kilómetro, por viaje, por vez o por mes</h3>
           <button type="button" onClick={agregarPU} className="text-xs font-bold text-purple-700 hover:text-purple-900">+ Agregar adicional</button>
         </div>
         <p className="text-[11px] text-slate-400 mb-3">
@@ -617,7 +678,9 @@ export default function ConveniosTab({ onConveniosChanged }) {
           contesta en la calculadora (la comida, el viático especial, la pernoctada y los kilómetros de Camioneros). Por
           mes es un importe fijo, sin cantidad: remunerativo va como el presentismo (se proporciona por la jornada y suma
           al aguinaldo); no remunerativo se paga entero. El IMPORTE se carga por período en Escalas paritarias → Valores
-          del período, con la clave que pongas acá.
+          del período, con la clave que pongas acá. Lo que se paga en jornales no lleva clave ni importe: sale del básico
+          de cada mes, dividido el divisor de días del convenio. En la calculadora estas preguntas van juntas, en el bloque
+          &quot;Viáticos y otras remuneraciones&quot;, en el orden en que quedaron guardadas (las nuevas, al final).
         </p>
         {(form.porUnidad || []).length === 0 ? (
           <p className="text-sm text-slate-400 py-3">Sin adicionales por unidad. Agregá uno si el convenio paga por día, por km, por viaje o un importe fijo por mes.</p>
@@ -638,6 +701,14 @@ export default function ConveniosTab({ onConveniosChanged }) {
                     {NATURALEZAS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
                   </select>
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input value={u.jornales ?? ""} onChange={(e) => setPU(i, "jornales", e.target.value)} inputMode="decimal" placeholder="O en jornales (ej: 1)" aria-label={`${u.label || "Adicional"}: cuántos jornales paga`} className={inp} />
+                  <input value={u.jornalDe || ""} onChange={(e) => setPU(i, "jornalDe", e.target.value)} placeholder="Jornal de la categoría… (vacío: la de la persona)" aria-label={`${u.label || "Adicional"}: de qué categoría es el jornal`} className={`${inp} sm:col-span-2`} />
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  O la clave del importe o los jornales, no las dos cosas. La categoría del jornal se escribe igual que en la escala
+                  (Camioneros: el control de descarga paga un jornal de &quot;Conductor de primera categoría&quot;, sea cual sea la de la persona).
+                </p>
                 {u.naturaleza === "no_remunerativo" && (
                   <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
                     <input type="checkbox" checked={!!u.conIncidencia} onChange={(e) => setPU(i, "conIncidencia", e.target.checked)} className="h-4 w-4 accent-purple-600" />
@@ -651,8 +722,16 @@ export default function ConveniosTab({ onConveniosChanged }) {
                       <input value={u.preguntaCantidad} onChange={(e) => setPU(i, "preguntaCantidad", e.target.value)} placeholder="La pregunta. Ej: Días trabajados en el mes" className={inp} />
                       <input value={u.cantidadPorDefecto} onChange={(e) => setPU(i, "cantidadPorDefecto", e.target.value)} inputMode="numeric" placeholder="Default" className={`${inp} w-24 text-center`} />
                     </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-[2fr_auto] gap-2 items-center">
+                      <input value={u.ayudaCantidad || ""} onChange={(e) => setPU(i, "ayudaCantidad", e.target.value)} placeholder="Aclaración abajo del nombre. Ej: Por día." aria-label={`${u.label || "Adicional"}: aclaración de la cantidad`} className={inp} />
+                      <label className="flex items-center gap-2 text-[11px] text-slate-500 cursor-pointer">
+                        <input type="checkbox" checked={!!u.plegadaCantidad} onChange={(e) => setPU(i, "plegadaCantidad", e.target.checked)} className="h-3.5 w-3.5 accent-purple-600" />
+                        Va en &quot;Otros conceptos&quot;
+                      </label>
+                    </div>
                     <p className="text-[11px] text-slate-400">
-                      Si dos adicionales usan el mismo id (la comida y el viático usan los días trabajados), la pregunta se hace una sola vez.
+                      Si dos adicionales usan el mismo id (la comida y el viático usan los días trabajados), la pregunta se hace una sola vez,
+                      con el texto del primero de la lista.
                       Con el id <span className="font-mono">dias_vacaciones</span> la cantidad son los días de vacaciones, que la calculadora ya
                       pregunta: no hace falta escribir la pregunta, y el renglón va con las vacaciones.
                     </p>
@@ -671,6 +750,13 @@ export default function ConveniosTab({ onConveniosChanged }) {
                         <option value="si">Se paga si contesta SÍ</option>
                         <option value="no">Se paga si contesta NO</option>
                       </select>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-[2fr_auto] gap-2 items-center">
+                      <input value={u.ayudaPregunta || ""} onChange={(e) => setPU(i, "ayudaPregunta", e.target.value)} placeholder="Aclaración abajo de la casilla. Ej: Más de 100 km." aria-label={`${u.label || "Adicional"}: aclaración de la casilla`} className={inp} />
+                      <label className="flex items-center gap-2 text-[11px] text-slate-500 cursor-pointer">
+                        <input type="checkbox" checked={!!u.plegadaPregunta} onChange={(e) => setPU(i, "plegadaPregunta", e.target.checked)} className="h-3.5 w-3.5 accent-purple-600" />
+                        Va en &quot;Otros conceptos&quot;
+                      </label>
                     </div>
                     <label className="flex items-center gap-2 text-[11px] text-slate-500 cursor-pointer">
                       <input type="checkbox" checked={u.preguntaPorDefecto !== false} onChange={(e) => setPU(i, "preguntaPorDefecto", e.target.checked)} className="h-3.5 w-3.5 accent-purple-600" />
@@ -799,6 +885,14 @@ export default function ConveniosTab({ onConveniosChanged }) {
         <button type="button" onClick={descargarRespaldo} className="bg-white hover:bg-slate-50 text-slate-600 font-semibold px-5 py-3.5 rounded-xl border border-slate-300 text-sm">
           Descargar copia de seguridad
         </button>
+        {!esNuevo && (
+          <>
+            <button type="button" onClick={() => archivoDeCopia.current?.click()} className="bg-white hover:bg-slate-50 text-slate-600 font-semibold px-5 py-3.5 rounded-xl border border-slate-300 text-sm">
+              Cargar reglas desde una copia
+            </button>
+            <input ref={archivoDeCopia} type="file" accept="application/json,.json" onChange={cargarCopia} className="hidden" aria-label="Archivo con la copia del convenio" />
+          </>
+        )}
       </div>
     </div>
   );

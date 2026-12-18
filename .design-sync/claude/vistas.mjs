@@ -149,28 +149,30 @@ function Vista() {
   {
     pieza: "Casilla",
     grupo: "Formulario",
-    alto: 300,
+    alto: 400,
     jsx: `
 const { Casilla } = window.LiquidarUI;
 function Vista() {
   const [larga, setLarga] = React.useState(true);
   const [combustibles, setCombustibles] = React.useState(false);
+  const [peligrosos, setPeligrosos] = React.useState(true);
   const [sac, setSac] = React.useState(true);
   const [conyuge, setConyuge] = React.useState(false);
   return (
-    <div className="flex max-w-[380px] flex-col gap-4 p-5">
+    <div className="flex max-w-[420px] flex-col gap-4 p-5">
       <div>
         <p className="mb-1.5 text-[15px] font-medium text-tinta">¿Transporta combustibles líquidos? (+15%)</p>
         <Casilla id="combustibles" label="Sí, aplicar" checked={combustibles} onChange={(e) => setCombustibles(e.target.checked)} conMarco />
       </div>
       <div>
-        <p className="mb-1.5 text-[15px] font-medium text-tinta">¿Es chofer de larga distancia (más de 100 km)?</p>
-        <Casilla id="larga_distancia" label="Sí, aplicar" checked={larga} onChange={(e) => setLarga(e.target.checked)} conMarco />
+        <p className="mb-1.5 text-[15px] font-medium text-tinta">¿Transporta materiales peligrosos? (+20%)</p>
+        <Casilla id="materiales_peligrosos" label="Sí, aplicar" checked={peligrosos} onChange={(e) => setPeligrosos(e.target.checked)} conMarco />
       </div>
       <div className="flex flex-col">
         <Casilla id="incluir_sac" label="Incluir SAC (medio aguinaldo)" checked={sac} onChange={(e) => setSac(e.target.checked)} />
         <Casilla id="conyuge" label="Cónyuge / conviviente a cargo" checked={conyuge} onChange={(e) => setConyuge(e.target.checked)} />
       </div>
+      <Casilla id="larga_distancia" label="Chofer de larga distancia" descripcion="Más de 100 km. Cobra por kilómetro, sin comida ni viático especial." checked={larga} onChange={(e) => setLarga(e.target.checked)} />
     </div>
   );
 }`,
@@ -178,12 +180,18 @@ function Vista() {
   {
     pieza: "Plegable",
     grupo: "Formulario",
-    alto: 330,
+    alto: 720,
     jsx: `
 const { Plegable, CampoNumero, Casilla } = window.LiquidarUI;
 function Vista() {
   const [art, setArt] = React.useState("5");
   const [conyuge, setConyuge] = React.useState(false);
+  const [dias, setDias] = React.useState("22");
+  const [asfalto, setAsfalto] = React.useState("0");
+  const [bitrenes, setBitrenes] = React.useState(false);
+  const renglon = "flex items-start justify-between gap-3";
+  const nombre = "text-[15px] text-tinta";
+  const aclaracion = "block text-[13px] text-tinta-suave";
   return (
     <div className="flex max-w-[440px] flex-col gap-4 p-5">
       <Plegable titulo="Lo que paga el empleador" tono="indigo" abierto>
@@ -192,6 +200,20 @@ function Vista() {
       <Plegable titulo="Ganancias" abierto={false}>
         <Casilla id="conyuge_plegable" label="Cónyuge / conviviente a cargo" checked={conyuge} onChange={(e) => setConyuge(e.target.checked)} />
       </Plegable>
+      <div className="space-y-3 rounded-[18px] border border-linea p-4">
+        <h2 className="text-[17px] font-semibold text-tinta">Viáticos y otras remuneraciones</h2>
+        <div className={renglon}>
+          <span className={nombre}>Comida y viático especial<span className={aclaracion}>Por día efectivamente trabajado.</span></span>
+          <CampoNumero id="dias_trabajados" label="" value={dias} onChange={(e) => setDias(e.target.value)} ancho="corto" />
+        </div>
+        <Plegable titulo="Otros conceptos" anidado abierto>
+          <div className={renglon}>
+            <span className={nombre}>Calentamiento de asfalto<span className={aclaracion}>Por viaje.</span></span>
+            <CampoNumero id="viajes_asfalto" label="" value={asfalto} onChange={(e) => setAsfalto(e.target.value)} ancho="corto" />
+          </div>
+          <Casilla id="bitrenes" label="Adicional bitrenes" descripcion="Conductor de primera a cargo de un bitren." checked={bitrenes} onChange={(e) => setBitrenes(e.target.checked)} />
+        </Plegable>
+      </div>
     </div>
   );
 }`,

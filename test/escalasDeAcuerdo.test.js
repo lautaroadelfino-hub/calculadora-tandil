@@ -352,6 +352,17 @@ describe("valoresDelMes", () => {
     expect(filas.some((f) => f.clave === "adicional_bitrenes")).toBe(false);
   });
 
+  it("lo que se paga por vez lo dice, y lo que va en jornales no tiene valor que mostrar (18/12/2026)", () => {
+    const convenio = JSON.parse(JSON.stringify(convenioCamioneros));
+    Object.assign(convenio.reglas_calculo.adicionales_por_unidad, {
+      cruce: { label: "Cruce de frontera (ítem 4.2.17)", valor: "cruce_frontera", unidad: "vez", naturaleza: "no_remunerativo", cantidad_de: "dias_trabajados" },
+      control: { label: "Control de descarga (ítem 4.2.6)", jornales: 1, unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_trabajados" },
+    });
+    const filas = valoresDelMes(convenio, escalasCamioneros, ["2026-11"]);
+    expect(filas.find((f) => f.clave === "cruce_frontera")).toMatchObject({ nombre: "Cruce de frontera (ítem 4.2.17)", unidad: "por vez" });
+    expect(filas.some((f) => /Control de descarga/.test(f.nombre))).toBe(false);
+  });
+
   it("un convenio sin valores del mes no tiene filas", () => {
     expect(valoresDelMes({ reglas_calculo: {} }, escalasComercio, ["2026-09"])).toEqual([]);
     expect(valoresDelMes(null, escalasComercio, ["2026-09"])).toEqual([]);

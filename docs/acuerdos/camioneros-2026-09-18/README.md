@@ -44,6 +44,13 @@ las publicó el sindicato (en JPG), para la pestaña Acuerdos.
 Los meses que siguen del mismo acuerdo (enero y febrero) se agregan acá
 cuando salga cada planilla: su CSV y su entrada en `carga.json`.
 
+Desde el 18/12/2026 las tres entradas llevan un valor más,
+`servicio_eventual_larga_distancia` (ítem 5.1.15 de la hoja 2: octubre
+29.310,46, noviembre 29.808,74, diciembre 30.285,68), que el convenio empezó
+a usar ese día. A las escalas ya publicadas se lo suma la carga de
+`docs/acuerdos/camioneros-2026-12-conceptos`; las tablas de abajo muestran
+los 12 valores con los que se publicó cada mes.
+
 ## Qué dice el acuerdo
 
 Firmado el 18/9/2026 por la Federación Nacional de Trabajadores Camioneros
@@ -308,7 +315,8 @@ corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
   que entrar como suma no remunerativa de cada uno.
 - **La tabla de contribuciones de diciembre** (FFEP y bases del art. 9).
 - **Enero y febrero.** Cuando el sindicato publique cada planilla, se
-  agrega su CSV y su entrada en `carga.json`. Volver a correr la carga
+  agrega su CSV y su entrada en `carga.json`, con 13 valores: desde el
+  18/12/2026 también el del ítem 5.1.15. Volver a correr la carga
   reemplaza los meses ya publicados por lo mismo: no pasa nada.
 - **La descripción del convenio** (en `/admin` → Convenios) todavía dice
   "planillas 7/26 y 8/26 de la Federación (acta 25/6/2026)" y una contribución

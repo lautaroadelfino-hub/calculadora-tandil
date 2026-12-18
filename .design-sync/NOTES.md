@@ -29,6 +29,7 @@ El dueño contestó "lo de design ok" a armar el sistema de diseño en Claude, q
 - Para mirar las vistas antes de subirlas: `--prueba` arma una hoja por vista y por tema en `design/dist/ds-claude/prueba/`, con un `tokens.css` como el que arma la página.
 - Para publicar un cambio: la herramienta Artifact, `publish` con `url` el del artefacto, `root` en `design/dist/ds-claude/sistema` y sólo los archivos que cambiaron (`index.d.ts` con `contentType: "text/plain"`). El índice (`project/design-system.json`) no lo vuelve a escribir el armador: se lee del artefacto, se le cambia `lastChange` y se manda último.
 - Si cambia la fuente de las reglas (`docs/diseno.md`), se cambia también `claude/textos/README.md`.
+- 18/12/2026: el bloque "Viáticos y otras remuneraciones" de la calculadora llegó a las piezas. `Casilla` con `descripcion` se alinea con el primer renglón y `Plegable` tiene `anidado` ("Otros conceptos"); cambiaron sus vistas y sus textos, y el ejemplo de error de `CampoNumero`. En el artefacto hay que publicar `components/bundle.js`, `components/bundle.css`, `components/index.d.ts`, y de `Casilla`, `Plegable` y `CampoNumero` el `preview.html` y el README. **Sin publicar todavía**: va cuando el cambio esté en producción.
 
 ## Known render warns
 

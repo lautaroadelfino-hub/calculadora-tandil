@@ -3,7 +3,10 @@
 // revés: rechazaba 36,5 horas sin decir nada y aceptaba 999 pernoctes.
 
 import { describe, it, expect } from "vitest";
-import { normalizarEntradas, etiquetaDeCampo, camposNumericos, cantidadesAtadas, TOPES, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo } from "../lib/validacionEntradas.js";
+import {
+  normalizarEntradas, etiquetaDeCampo, camposNumericos, cantidadesOcultas, bloqueDePorUnidad, ordenDePantalla, campoAntesDeLosFeriados,
+  TOPES, CAMPOS_ENTEROS, elConvenioPagaSacNoRemunerativo, pagaSacNoRemunerativo,
+} from "../lib/validacionEntradas.js";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
@@ -71,10 +74,19 @@ describe("lo que frena, y dice por qué", () => {
     expect(c.errores.horas_extras_100).toMatch(/300/);
     expect(c.errores.antiguedad_años).toMatch(/60/);
     expect(c.errores.dias_vacaciones).toMatch(/35/);
-    const k = normalizarEntradas(camioneros, base(camioneros, { pernoctes: 999, dias_trabajados: 99, larga_distancia: true, km_recorridos: 999999 }), "2026-08");
+    const k = normalizarEntradas(camioneros, base(camioneros, { pernoctes: 999, dias_trabajados: 99 }), "2026-08");
     expect(k.errores.pernoctes).toMatch(/máximo 31/);
     expect(k.errores.dias_trabajados).toMatch(/máximo 31/);
-    expect(k.errores.km_recorridos).toMatch(/km en un mes/);
+    const larga = normalizarEntradas(camioneros, base(camioneros, { larga_distancia: true, km_recorridos: 999999 }), "2026-08");
+    expect(larga.errores.km_recorridos).toMatch(/km en un mes/);
+  });
+
+  it("lo que se paga por vez tiene su tope (18/12/2026)", () => {
+    const conCruces = JSON.parse(JSON.stringify(camioneros));
+    conCruces.inputs_requeridos.push({ id: "cruces_frontera", tipo: "number", label: "Cruce de frontera", default: 0, origen: "por_unidad" });
+    conCruces.reglas_calculo.adicionales_por_unidad.cruce = { label: "Cruce de frontera", valor: "cruce_frontera", unidad: "vez", naturaleza: "no_remunerativo", cantidad_de: "cruces_frontera" };
+    expect(normalizarEntradas(conCruces, base(conCruces, { cruces_frontera: 201 }), "2026-08").errores.cruces_frontera).toBe("201 veces en un mes no es posible (máximo 200).");
+    expect(normalizarEntradas(conCruces, base(conCruces, { cruces_frontera: 8 }), "2026-08").hayErrores).toBe(false);
   });
 
   it("una regla por mes con una pregunta de cantidad colgada no le saca el tope a la pregunta de otra regla", () => {
@@ -115,24 +127,55 @@ describe("la jornada completa es el máximo (el dueño, 2/12/2026: 'bloqueá, el
   });
 });
 
-describe("las cantidades atadas a una casilla (el dueño, 2/12/2026: 'si tildás, al costadito se desbloquea para escribir')", () => {
-  it("en Camioneros los km están atados a larga distancia; los días trabajados y los pernoctes, no", () => {
-    expect(cantidadesAtadas(camioneros)).toEqual({ km_recorridos: { pregunta: "larga_distancia", unidad: "km" } });
+// Hasta el 18/12/2026 los km iban "al costadito" de la casilla de larga
+// distancia, bloqueados hasta tildarla (el dueño, 2/12/2026). Ese día aprobó,
+// sobre un boceto, el bloque "Viáticos y otras remuneraciones": al tildar la
+// casilla cambian los renglones. Lo que no cambia es la regla: una cantidad
+// que no cuenta con lo tildado vale cero y no frena.
+describe("las cantidades que no cuentan con lo que la persona tildó (18/12/2026)", () => {
+  it("en Camioneros, sin la casilla no cuentan los km; con ella, los días de la comida", () => {
+    expect([...cantidadesOcultas(camioneros, { larga_distancia: false })]).toEqual(["km_recorridos"]);
+    expect([...cantidadesOcultas(camioneros, {})]).toEqual(["km_recorridos"]);
+    expect([...cantidadesOcultas(camioneros, { larga_distancia: true })]).toEqual(["dias_trabajados"]);
   });
 
   it("Comercio y Gastronómicos no tienen ninguna", () => {
-    expect(cantidadesAtadas(comercio)).toEqual({});
-    expect(cantidadesAtadas(gastronomicos)).toEqual({});
-    expect(cantidadesAtadas(undefined)).toEqual({});
+    expect(cantidadesOcultas(comercio, {}).size).toBe(0);
+    expect(cantidadesOcultas(gastronomicos, {}).size).toBe(0);
+    expect(cantidadesOcultas(undefined).size).toBe(0);
   });
 
-  it("una cantidad que usa alguna regla sin la pregunta, o por el no, no está atada", () => {
+  it("una cantidad que usa alguna regla que va siempre, o una por el sí y otra por el no, cuenta siempre", () => {
     const suelta = JSON.parse(JSON.stringify(camioneros));
     suelta.reglas_calculo.adicionales_por_unidad.peaje = { label: "Peaje", valor: "km_viatico", unidad: "km", naturaleza: "no_remunerativo", cantidad_de: "km_recorridos" };
-    expect(cantidadesAtadas(suelta)).toEqual({});
+    expect(cantidadesOcultas(suelta, { larga_distancia: false }).has("km_recorridos")).toBe(false);
     const porElNo = JSON.parse(JSON.stringify(camioneros));
     porElNo.reglas_calculo.adicionales_por_unidad.km_viatico.cuando = false;
-    expect(cantidadesAtadas(porElNo)).toEqual({});
+    expect(cantidadesOcultas(porElNo, { larga_distancia: false }).has("km_recorridos")).toBe(false);
+    expect(cantidadesOcultas(porElNo, { larga_distancia: true }).has("km_recorridos")).toBe(false);
+  });
+
+  it("los días de vacaciones se preguntan siempre, aunque su regla dependa de una casilla", () => {
+    const atada = JSON.parse(JSON.stringify(camioneros));
+    atada.reglas_calculo.adicionales_por_unidad.adicional_por_vacaciones_item_3_3_2.depende_de = "larga_distancia";
+    expect(cantidadesOcultas(atada, { larga_distancia: false }).has("dias_vacaciones")).toBe(false);
+    expect(normalizarEntradas(atada, base(atada, { dias_vacaciones: 14 }), "2026-08").valores.dias_vacaciones).toBe(14);
+  });
+
+  it("si la regla está mal armada, la cantidad queda a la vista: el que avisa es el motor", () => {
+    const rota = JSON.parse(JSON.stringify(camioneros));
+    for (const regla of Object.values(rota.reglas_calculo.adicionales_por_unidad)) {
+      if (regla.cantidad_de === "km_recorridos") regla.depende_de = "no_existe";
+    }
+    expect(cantidadesOcultas(rota, {}).has("km_recorridos")).toBe(false);
+  });
+
+  it("con larga distancia tildada, los días de la comida valen cero digan lo que digan, y no frenan", () => {
+    for (const dias of [22, "22", 99, -3, "muchos"]) {
+      const r = normalizarEntradas(camioneros, base(camioneros, { larga_distancia: true, dias_trabajados: dias }), "2026-08");
+      expect(r.hayErrores, String(dias)).toBe(false);
+      expect(r.valores.dias_trabajados, String(dias)).toBe(0);
+    }
   });
 
   it("sin la casilla tildada, la cantidad vale cero diga lo que diga, y no frena", () => {
@@ -167,6 +210,48 @@ describe("los años de antigüedad van enteros (el dueño, 2/12/2026: 'sólo añ
 
   it("los campos enteros son los que la pantalla no deja escribir con decimales", () => {
     expect(CAMPOS_ENTEROS).toEqual(["antiguedad_años"]);
+  });
+});
+
+describe("el bloque de lo que se paga por unidad (18/12/2026)", () => {
+  const ids = (preguntas) => preguntas.map((i) => i.id);
+
+  it("Camioneros: los renglones cambian con la casilla de larga distancia", () => {
+    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: false }).aLaVista)).toEqual(["dias_trabajados", "larga_distancia", "pernoctes"]);
+    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: true }).aLaVista)).toEqual(["larga_distancia", "pernoctes", "km_recorridos"]);
+    expect(bloqueDePorUnidad(camioneros, {}).plegadas).toEqual([]);
+  });
+
+  it("las preguntas que el convenio marca `plegada` van aparte, en su orden", () => {
+    const conOtros = JSON.parse(JSON.stringify(camioneros));
+    conOtros.inputs_requeridos.push(
+      { id: "pozos", tipo: "number", label: "Limpieza de pozos, depósitos o tanques", default: 0, origen: "por_unidad", plegada: true },
+      { id: "bitrenes", tipo: "boolean", label: "Adicional bitrenes", default: false, origen: "por_unidad", plegada: true },
+    );
+    const bloque = bloqueDePorUnidad(conOtros, {});
+    expect(ids(bloque.plegadas)).toEqual(["pozos", "bitrenes"]);
+    expect(ids(bloque.aLaVista)).toEqual(["dias_trabajados", "larga_distancia", "pernoctes"]);
+  });
+
+  it("un convenio sin nada por unidad no tiene bloque", () => {
+    expect(bloqueDePorUnidad(comercio, {})).toEqual({ aLaVista: [], plegadas: [] });
+    expect(bloqueDePorUnidad(undefined)).toEqual({ aLaVista: [], plegadas: [] });
+  });
+
+  it("el orden de la pantalla: la grilla del puesto con los feriados, el bloque y el resto", () => {
+    const orden = ordenDePantalla(camioneros);
+    expect(campoAntesDeLosFeriados(camioneros)).toBe("horas_extras_100");
+    const lugar = (id) => orden.indexOf(id);
+    expect(lugar("horas_extras_100")).toBeLessThan(lugar("feriados_trabajados"));
+    expect(lugar("mudanzas")).toBeLessThan(lugar("dias_trabajados"));
+    expect(lugar("km_recorridos")).toBeLessThan(lugar("dias_vacaciones"));
+    expect(orden.filter((id) => ["dias_trabajados", "larga_distancia", "pernoctes", "km_recorridos"].includes(id))).toEqual(["dias_trabajados", "larga_distancia", "pernoctes", "km_recorridos"]);
+    expect(new Set(orden).size).toBe(orden.length);
+  });
+
+  it("si lo único que pregunta el convenio va en el bloque, los feriados van solos", () => {
+    const soloBloque = { inputs_requeridos: [{ id: "dias_trabajados", tipo: "number", label: "Días", default: 22, origen: "por_unidad" }] };
+    expect(campoAntesDeLosFeriados(soloBloque)).toBeNull();
   });
 });
 

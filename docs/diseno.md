@@ -152,6 +152,21 @@ en la calculadora.
 - Detrás, el velo de los modales: negro al 50 %, sin esmerilar. Es el único
   negro del sitio público y lo único semitransparente.
 
+## Viáticos y otras remuneraciones
+El bloque de la calculadora para lo que un convenio paga por día, por km, por
+viaje o por vez (Camioneros). Lo aprobó el dueño el 18/12/2026 sobre un boceto.
+- Va entre los datos del puesto y las opciones de simulación, con la forma de
+  las opciones: una parte de 18 px de radio con su título.
+- Un renglón por concepto: el nombre, abajo una aclaración de 13 px y, a la
+  derecha, la cantidad en un campo corto. Una casilla es un renglón más, sin
+  recuadro ni "Sí, aplicar".
+- Al tildar una casilla cambian los renglones: se ven sólo los que cuentan.
+- Lo que casi nadie cobra va en "Otros conceptos", plegado, con "Ver" y
+  "Ocultar". Se abre solo si llega con algo cargado o si adentro hay un error.
+- Los nombres y las aclaraciones se cargan en /admin; no se escriben acá.
+- En la grilla del puesto quedan las preguntas de sí o no de los adicionales,
+  cada una en su recuadro.
+
 ## Las piezas de Claude Design
 `design/` (el paquete `liquidar-ui`) y `.design-sync/conventions.md` son lo
 que lee Claude Design para armar pantallas con este diseño; están al día

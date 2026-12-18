@@ -159,6 +159,114 @@ describe("planDeCarga: escalas", () => {
   });
 });
 
+// Decisión del 18/12/2026: el convenio de Camioneros empieza a usar un valor
+// de la planilla (el viático del ítem 5.1.15) que los meses ya cargados no
+// tienen. Se les suma sin volver a publicar la escala: una entrada sin "csv".
+describe("planDeCarga: sumar valores a una escala ya publicada", () => {
+  const CLAVE = "servicio_eventual_larga_distancia";
+  const sumar = (escalas, vivas = escalasCamioneros) =>
+    planDeCarga({ manifiesto: { convenio: camioneros.id, escalas }, convenio: camioneros, escalasVivas: vivas });
+
+  it("escribe sólo el campo de los valores, con los que había más el nuevo, y no toca el convenio", () => {
+    const plan = sumar({
+      "2026-11": { valores_del_periodo: { [CLAVE]: 29808.74 } },
+      "2026-12": { _fuente: "planilla 249", valores_del_periodo: { [CLAVE]: 30285.68, _nota: "zona general" } },
+    });
+    expect(plan.errores).toEqual([]);
+    expect(plan.avisos).toEqual([]);
+    expect(plan.escritos.map((e) => [e.ruta, e.reemplaza, e.mascara])).toEqual([
+      [`convenios/${camioneros.id}/escalas/2026-11`, true, ["valores_del_periodo"]],
+      [`convenios/${camioneros.id}/escalas/2026-12`, true, ["valores_del_periodo"]],
+    ]);
+    const [, dic] = plan.escritos;
+    // Ni las categorías ni el nombre del mes viajan: con la máscara, Firestore los deja como están.
+    expect(Object.keys(dic.campos)).toEqual(["valores_del_periodo"]);
+    expect(dic.campos.valores_del_periodo).toEqual({ ...escalasCamioneros["2026-12"].valores_del_periodo, [CLAVE]: 30285.68 });
+    expect(Object.keys(dic.campos.valores_del_periodo)).toHaveLength(13);
+    expect(dic.titulo).toBe('escala 2026-12: suma el valor "servicio_eventual_larga_distancia" (30.285,68); los básicos y los otros 12 valores no se tocan');
+  });
+
+  it("si la escala de ese mes no está publicada, frena: primero va con su CSV", () => {
+    const plan = sumar({ "2027-01": { valores_del_periodo: { [CLAVE]: 31000 } } });
+    expect(plan.errores).toEqual(["Escala 2027-01: no está publicada, así que no hay a qué sumarle valores. Publicala primero con su CSV."]);
+    expect(plan.escritos).toEqual([]);
+  });
+
+  it("sin CSV no se puede cambiar nada más de la escala", () => {
+    const plan = sumar({ "2026-12": { mes_vigencia: "Diciembre", valores_del_periodo: { [CLAVE]: 30285.68 } } });
+    expect(plan.errores).toEqual(['Escala 2026-12: sin "csv" sólo se pueden sumar "valores_del_periodo", y trae además "mes_vigencia".']);
+    expect(plan.escritos).toEqual([]);
+  });
+
+  it("un valor que no es un número mayor que cero, una clave mal escrita o ninguna: no pasa", () => {
+    for (const valor of ["30285.68", 0, -1, null, Number.NaN, {}]) {
+      const plan = sumar({ "2026-12": { valores_del_periodo: { [CLAVE]: valor } } });
+      expect(plan.errores).toHaveLength(1);
+      expect(plan.errores[0]).toContain(`el valor del período "${CLAVE}" tiene que ser un número mayor que cero`);
+      expect(plan.escritos).toEqual([]);
+    }
+    expect(sumar({ "2026-12": { valores_del_periodo: { "Servicio eventual": 30285.68 } } }).errores).toEqual([
+      'Escala 2026-12: la clave "Servicio eventual" tiene que ser de minúsculas, números y guiones bajos.',
+    ]);
+    for (const vacio of [{}, { _nota: "nada" }, [], "x"]) {
+      expect(sumar({ "2026-12": { valores_del_periodo: vacio } }).errores).toEqual(['Escala 2026-12: "valores_del_periodo" no trae ningún valor.']);
+    }
+  });
+
+  it("un error en un mes frena los demás: no queda la carga a medias", () => {
+    const plan = sumar({
+      "2026-11": { valores_del_periodo: { [CLAVE]: 29808.74 } },
+      "2026-12": { valores_del_periodo: { [CLAVE]: "mucho" } },
+    });
+    expect(plan.errores).toHaveLength(1);
+    expect(plan.escritos).toEqual([]);
+  });
+
+  it("lo que ya está publicado tal cual no se vuelve a escribir, y lo dice", () => {
+    const yaCargado = structuredClone(escalasCamioneros);
+    yaCargado["2026-12"].valores_del_periodo[CLAVE] = 30285.68;
+    const plan = sumar({
+      "2026-11": { valores_del_periodo: { [CLAVE]: 29808.74 } },
+      "2026-12": { valores_del_periodo: { [CLAVE]: 30285.68 } },
+    }, yaCargado);
+    expect(plan.errores).toEqual([]);
+    expect(plan.avisos).toEqual(["Escala 2026-12: los valores ya están publicados tal cual; no se toca."]);
+    expect(plan.escritos.map((e) => e.ruta)).toEqual([`convenios/${camioneros.id}/escalas/2026-11`]);
+  });
+
+  it("cambiar un valor que ya estaba publicado se puede, y avisa de cuánto a cuánto", () => {
+    const plan = sumar({ "2026-12": { valores_del_periodo: { comida: 17900.5, [CLAVE]: 30285.68 } } });
+    expect(plan.errores).toEqual([]);
+    expect(plan.avisos).toEqual(['Escala 2026-12: cambia el valor "comida", que ya estaba publicado: de 17.805,23 a 17.900,5.']);
+    expect(plan.escritos[0].campos.valores_del_periodo).toMatchObject({ comida: 17900.5, [CLAVE]: 30285.68, pernoctada: 20738.14 });
+    expect(plan.escritos[0].titulo).toContain("suma los valores");
+    expect(plan.escritos[0].titulo).toContain("los otros 11 valores no se tocan");
+  });
+
+  it("en la misma carga que un mes nuevo: el mes nuevo sale con su CSV y recién ahí se toca el convenio", () => {
+    const dic = escalasCamioneros["2026-12"];
+    const plan = planDeCarga({
+      manifiesto: {
+        convenio: camioneros.id,
+        escalas: {
+          "2026-12": { valores_del_periodo: { [CLAVE]: 30285.68 } },
+          "2027-01": { csv: "ene.csv", valores_del_periodo: { ...dic.valores_del_periodo, [CLAVE]: 30285.68 } },
+        },
+      },
+      csv: { "ene.csv": generarCsvEscala(Object.keys(dic.categorias), dic.categorias) },
+      convenio: camioneros,
+      escalasVivas: escalasCamioneros,
+    });
+    expect(plan.errores).toEqual([]);
+    expect(plan.escritos.map((e) => [e.ruta, e.mascara || null])).toEqual([
+      [`convenios/${camioneros.id}/escalas/2026-12`, ["valores_del_periodo"]],
+      [`convenios/${camioneros.id}/escalas/2027-01`, null],
+      [`convenios/${camioneros.id}`, ["inputs_requeridos", "ultimo_periodo", "ultimo_periodo_nombre"]],
+    ]);
+    expect(plan.escritos[2].campos.ultimo_periodo).toBe("2027-01");
+  });
+});
+
 describe("planDeCarga: contribuciones", () => {
   const vivas = { "2026-09": { id: "2026-09", ...tablaSep } };
 

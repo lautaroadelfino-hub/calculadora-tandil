@@ -116,6 +116,15 @@ describe("las celdas UNIDAD y BASE de cada línea", () => {
     const c = celdasDeLinea(comida);
     expect(c.unidad).toMatch(/^22 días$/);
     expect(c.base).toMatch(/^\$ /);
+    // En jornales (18/12/2026), la nota dice de dónde sale el jornal; por vez, la unidad es la vez.
+    expect(celdasDeLinea({ tipo: "remunerativo", detalle: { tipo: "por_unidad", cantidad: 3, unidad: "dia", valorUnitario: 48484.11, jornales: 1, baseJornal: 1163618.64, divisor: 24 } }))
+      .toEqual({ unidad: "3 días", base: "$ 48.484,11", baseNota: "jornal: $ 1.163.618,64 / 24" });
+    expect(celdasDeLinea({ tipo: "remunerativo", detalle: { tipo: "por_unidad", cantidad: 2, unidad: "vez", valorUnitario: 96968.22, jornales: 2, baseJornal: 1163618.64, divisor: 24 } }))
+      .toEqual({ unidad: "2 veces", base: "$ 96.968,22", baseNota: "2 jornales de $ 1.163.618,64 / 24" });
+    expect(celdasDeLinea({ tipo: "remunerativo", detalle: { tipo: "por_unidad", cantidad: 3, unidad: "dia", valorUnitario: 48484.11, jornales: 1, baseJornal: 1163618.64, divisor: 24, jornalDe: "Conductor de primera categoría" } }).baseNota)
+      .toBe("jornal de Conductor de primera categoría: $ 1.163.618,64 / 24");
+    expect(celdasDeLinea({ tipo: "no_remunerativo", detalle: { tipo: "por_unidad", cantidad: 1, unidad: "vez", valorUnitario: 10 } }))
+      .toEqual({ unidad: "1 vez", base: "$ 10,00", baseNota: "por unidad" });
   });
 
   it("las contribuciones: porcentaje con base, suma fija sin base, ART pendiente 'sin dato'", () => {

@@ -10,7 +10,7 @@ export const Completo = () => (
 export const ConError = () => (
   <div style={{ width: 360, display: "grid", gap: 16 }}>
     <CampoNumero id="horas_vacias" label="Horas Semanales (Jornada)" value="" error="Cargá las horas semanales que trabaja. La jornada completa de este convenio es de 48 hs." />
-    <CampoNumero id="pernoctes" label="Noches que pernoctó fuera de su residencia" value="999" error="999 días en un mes no es posible (máximo 31)." />
+    <CampoNumero id="feriados" label="Feriados trabajados" value="99" error="Más de 10 feriados trabajados en un mes no es posible. Van los días feriados, no las horas." />
   </div>
 );
 

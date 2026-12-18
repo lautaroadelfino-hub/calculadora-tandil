@@ -3,14 +3,23 @@
 // Dos cambios de pantalla que salieron de la auditoría de las fórmulas del
 // 2/12/2026, contestados por el dueño:
 //
-//   - Camioneros: los kilómetros van en el mismo recuadro que la casilla de
-//     larga distancia y se escriben recién con la casilla tildada ("yo lo
-//     pondría en el mismo recuadro... si tildás, al costadito se desbloquea
-//     para escribir"). Antes eran un campo suelto: quien cargaba 5.000 km sin
-//     tildar la casilla no veía ni un peso ni un aviso.
+//   - Camioneros: los kilómetros se escriben recién con la casilla de larga
+//     distancia tildada. Antes eran un campo suelto: quien cargaba 5.000 km
+//     sin tildar la casilla no veía ni un peso ni un aviso. Ese día fueron al
+//     costado de la casilla, bloqueados ("si tildás, al costadito se
+//     desbloquea para escribir"). El 18/12/2026 el dueño aprobó otro dibujo,
+//     sobre un boceto, para que entre el resto de lo que paga el convenio: lo
+//     que se paga por día, por km, por viaje o por vez va en un bloque
+//     propio, "Viáticos y otras remuneraciones", con un renglón por concepto,
+//     y al tildar la casilla cambian los renglones. Lo que no cambió es lo que
+//     se buscaba: sin la casilla no hay dónde escribir los km.
 //   - Las opciones de Ganancias aparecen sólo cuando el sueldo llega a pagar
 //     el impuesto ("si el monto no llega a ganancias... que no aparezca el
 //     panel de ganancias").
+//
+// Los datos de Camioneros de este archivo son los que están publicados (el
+// fixture), con las preguntas como estaban antes del 18/12/2026. El bloque
+// con los conceptos nuevos se prueba en test/ui/calculadoraConceptos.test.jsx.
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
@@ -74,35 +83,54 @@ async function abrir(id, periodo) {
   return inicial;
 }
 
-describe("Camioneros: los kilómetros van en el recuadro de larga distancia", () => {
+describe("Camioneros: lo que se paga por unidad va en su bloque, y los km aparecen con la casilla de larga distancia", () => {
   const casilla = () => document.getElementById("larga_distancia");
+  const bloque = () => screen.getByRole("heading", { name: "Viáticos y otras remuneraciones" }).parentElement;
+  const grilla = () => document.getElementById("categoria").closest("div.grid");
+  const DIAS = "Días efectivamente trabajados en el mes";
+  const NOCHES = "Noches que pernoctó fuera de su residencia";
 
-  it("hay un solo campo de km, adentro del recuadro de la casilla, y arranca bloqueado", async () => {
+  it("el bloque va entre los datos del puesto y las opciones de simulación, con un renglón por pregunta", async () => {
     await abrir(CAMIONEROS, "2026-11");
-    const km = screen.getByLabelText(KM);
-    expect(document.querySelectorAll("#km_recorridos").length).toBe(1);
-    expect(km.disabled).toBe(true);
-    // El mismo recuadro: la casilla, "Sí, aplicar", el campo y su unidad.
-    const recuadro = casilla().closest("span.rounded-\\[14px\\]");
-    expect(recuadro.contains(km)).toBe(true);
-    expect(recuadro.textContent).toBe("Sí, aplicarkm");
-    // Y la celda es la de la pregunta de larga distancia, a todo el ancho.
-    const celda = recuadro.parentElement;
-    expect(celda.querySelector("label").textContent).toMatch(/^¿Es chofer de larga distancia/);
-    expect(celda.className).toContain("sm:col-span-2");
-    // Ya no hay una celda aparte con la pregunta de los km.
+    const opciones = screen.getByRole("heading", { name: "Opciones de simulación" }).parentElement;
+    expect(grilla().compareDocumentPosition(bloque()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bloque().compareDocumentPosition(opciones) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Los renglones, en el orden del convenio. Sin la casilla no hay km.
+    expect(Array.from(bloque().querySelectorAll("input")).map((i) => i.id)).toEqual(["dias_trabajados", "larga_distancia", "pernoctes"]);
+    expect(document.getElementById("km_recorridos")).toBeNull();
     expect(screen.queryByText(KM)).toBeNull();
+    // Y en la grilla del puesto ya no queda ninguno.
+    for (const id of ["dias_trabajados", "larga_distancia", "pernoctes"]) expect(grilla().contains(document.getElementById(id))).toBe(false);
+    expect(screen.getByLabelText(DIAS).value).toBe("22");
+    expect(screen.getByLabelText(NOCHES).value).toBe("0");
   });
 
-  it("al tildar la casilla el campo se desbloquea; al destildarla se vuelve a bloquear y conserva lo escrito", async () => {
+  it("la casilla es un renglón más: su pregunta es la etiqueta, sin recuadro ni \"Sí, aplicar\"", async () => {
     await abrir(CAMIONEROS, "2026-11");
+    const etiqueta = casilla().closest("label");
+    expect(etiqueta.textContent).toMatch(/^¿Es chofer de larga distancia/);
+    expect(bloque().textContent).not.toContain("Sí, aplicar");
+    // Se toca en 44 px o más: toda la etiqueta tilda la casilla.
+    expect(etiqueta.className).toContain("min-h-11");
+    fireEvent.click(etiqueta);
+    expect(casilla().checked).toBe(true);
+  });
+
+  it("al tildar la casilla cambian los renglones; al destildarla vuelven, con lo que estaba escrito", async () => {
+    await abrir(CAMIONEROS, "2026-11");
+    fireEvent.change(screen.getByLabelText(DIAS), { target: { value: "20" } });
     fireEvent.click(casilla());
+    // De larga distancia: se van los días de comida y viático, aparecen los km.
+    expect(Array.from(bloque().querySelectorAll("input")).map((i) => i.id)).toEqual(["larga_distancia", "pernoctes", "km_recorridos"]);
+    expect(document.querySelectorAll("#km_recorridos").length).toBe(1);
     const km = screen.getByLabelText(KM);
     expect(km.disabled).toBe(false);
     fireEvent.change(km, { target: { value: "8000" } });
     expect(km.value).toBe("8000");
     fireEvent.click(casilla());
-    expect(screen.getByLabelText(KM).disabled).toBe(true);
+    expect(document.getElementById("km_recorridos")).toBeNull();
+    expect(screen.getByLabelText(DIAS).value).toBe("20");
+    fireEvent.click(casilla());
     expect(screen.getByLabelText(KM).value).toBe("8000");
   });
 
@@ -122,7 +150,7 @@ describe("Camioneros: los kilómetros van en el recuadro de larga distancia", ()
     expect(filasDelTrabajador().some((c) => /^(Horas extraordinarias|Viático) por km/.test(c))).toBe(false);
   });
 
-  it("un valor imposible se dice abajo del recuadro, con el campo marcado", async () => {
+  it("un valor imposible se dice abajo de su campo, en su renglón, con el campo marcado", async () => {
     await abrir(CAMIONEROS, "2026-11");
     fireEvent.click(casilla());
     fireEvent.change(screen.getByLabelText(KM), { target: { value: "999999" } });
@@ -131,18 +159,32 @@ describe("Camioneros: los kilómetros van en el recuadro de larga distancia", ()
     await waitFor(() => expect(km.getAttribute("aria-invalid")).toBe("true"));
     const error = document.getElementById("km_recorridos-error");
     expect(error.textContent).toMatch(/km en un mes no es posible/);
-    expect(casilla().closest("span.rounded-\\[14px\\]").parentElement.contains(error)).toBe(true);
+    expect(km.getAttribute("aria-describedby")).toBe("km_recorridos-error");
+    expect(km.parentElement.contains(error)).toBe(true);
     expect(screen.queryByRole("heading", { name: "Simulación de recibo" })).toBeNull();
   });
 
-  it("las otras casillas de Camioneros y los días trabajados siguen como estaban", async () => {
+  it("las casillas de los adicionales siguen en la grilla del puesto, cada una en su recuadro", async () => {
     await abrir(CAMIONEROS, "2026-11");
     const combustibles = document.getElementById("combustibles").closest("span.rounded-\\[14px\\]");
     expect(combustibles.textContent).toBe("Sí, aplicar");
     expect(combustibles.querySelector("input[type=text]")).toBeNull();
     expect(combustibles.parentElement.className).not.toContain("sm:col-span-2");
-    expect(screen.getByLabelText("Días efectivamente trabajados en el mes").disabled).toBe(false);
-    expect(screen.getByLabelText("Noches que pernoctó fuera de su residencia").disabled).toBe(false);
+    expect(grilla().contains(combustibles)).toBe(true);
+  });
+
+  it("sin nada plegado no hay \"Otros conceptos\"", async () => {
+    await abrir(CAMIONEROS, "2026-11");
+    expect(screen.queryByText("Otros conceptos")).toBeNull();
+    expect(bloque().querySelector("details")).toBeNull();
+  });
+});
+
+describe("Comercio, que no paga nada por unidad, no tiene el bloque", () => {
+  it("de los datos del puesto se pasa a las opciones de simulación", async () => {
+    await abrir(COMERCIO, "2026-09");
+    expect(screen.queryByRole("heading", { name: "Viáticos y otras remuneraciones" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Opciones de simulación" })).toBeTruthy();
   });
 });
 

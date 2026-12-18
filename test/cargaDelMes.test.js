@@ -7,7 +7,7 @@
 // compara con el mes anterior.
 
 import { describe, it, expect } from "vitest";
-import { parsearCsvEscala, revisarEscalaAntesDePublicar, valoresQueNecesita } from "../lib/escalaCsv.js";
+import { parsearCsvEscala, revisarEscalaAntesDePublicar, valoresQueNecesita, categoriasQueNecesita } from "../lib/escalaCsv.js";
 import { validarFormConvenio } from "../lib/convenioForm.js";
 import { paramsDesdeEntradas, entradasDesdeParams } from "../lib/permalink.js";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
@@ -63,6 +63,33 @@ describe("la revisión antes de publicar", () => {
     expect(valoresQueNecesita(camioneros).map((v) => v.clave)).toEqual(expect.arrayContaining(["comida", "viatico_especial", "pernoctada", "km_hora_extra", "km_viatico"]));
     expect(valoresQueNecesita(comercio)).toEqual([]);
     expect(valoresQueNecesita(null)).toEqual([]);
+  });
+
+  it("lo que se paga en jornales no pide ningún valor: sale del básico (18/12/2026)", () => {
+    const conJornal = JSON.parse(JSON.stringify(camioneros));
+    conJornal.reglas_calculo.adicionales_por_unidad.control_descarga = { label: "Control de descarga (ítem 4.2.6)", jornales: 1, unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_trabajados" };
+    expect(valoresQueNecesita(conJornal).map((v) => v.clave)).toEqual(valoresQueNecesita(camioneros).map((v) => v.clave));
+    expect(valoresQueNecesita(conJornal).some((v) => v.clave === "control_descarga")).toBe(false);
+  });
+
+  it("la categoría de la que sale un jornal tiene que venir en la escala, con su básico (18/12/2026)", () => {
+    const conJornal = JSON.parse(JSON.stringify(camioneros));
+    conJornal.reglas_calculo.adicionales_por_unidad.control_descarga = { label: "Control de descarga (ítem 4.2.6)", jornales: 1, jornal_de: "Conductor de primera categoría", unidad: "dia", naturaleza: "remunerativo", cantidad_de: "dias_trabajados" };
+    expect(categoriasQueNecesita(conJornal)).toEqual([{ categoria: "Conductor de primera categoría", adicional: "Control de descarga (ítem 4.2.6)" }]);
+    expect(categoriasQueNecesita(camioneros)).toEqual([]);
+    expect(categoriasQueNecesita(null)).toEqual([]);
+
+    const valoresDelPeriodo = Object.fromEntries(valoresQueNecesita(conJornal).map((v) => [v.clave, 1]));
+    expect(revisarEscalaAntesDePublicar({ claves, sueldos, convenio: conJornal, valoresDelPeriodo }).errores).toEqual([]);
+    const falta = 'Falta la categoría "Conductor de primera categoría" con su básico: de ahí sale el jornal del adicional "Control de descarga (ítem 4.2.6)".';
+    const sinPrimera = claves.filter((c) => c !== "Conductor de primera categoría");
+    expect(revisarEscalaAntesDePublicar({ claves: sinPrimera, sueldos, convenio: conJornal, valoresDelPeriodo }).errores).toEqual([falta]);
+    const enCero = { ...sueldos, "Conductor de primera categoría": { basico: 0, no_remunerativo: 0 } };
+    expect(revisarEscalaAntesDePublicar({ claves, sueldos: enCero, convenio: conJornal, valoresDelPeriodo }).errores).toEqual([falta]);
+    // Con zonas, alcanza con que venga en alguna.
+    const conZona = claves.map((c) => `General|${c}`);
+    const sueldosConZona = Object.fromEntries(claves.map((c) => [`General|${c}`, sueldos[c]]));
+    expect(revisarEscalaAntesDePublicar({ claves: conZona, sueldos: sueldosConZona, convenio: conJornal, valoresDelPeriodo }).errores).toEqual([]);
   });
 
   it("publicar Camioneros sin los valores del período frena y nombra cada uno", () => {
