@@ -20,15 +20,24 @@ de ese cambio:
 
 ## En qué orden
 
-1. El código. Con las reglas de antes la calculadora da lo mismo que antes;
-   las preguntas de siempre pasan al bloque nuevo, con sus nombres viejos.
-2. Los valores del `carga.json`, por la API: aplicados el 18/12/2026, con el
-   visto bueno del dueño, cuando la API todavía no llevaba reglas.
-3. La regla nueva de `firestore.rules` pegada en la consola de Firebase: sin
-   ella la cuenta de cargas no puede escribir las reglas de un convenio.
-4. El `carga.json` otra vez, por la API: los valores ya están (no los toca)
-   y publica las reglas. Ensayo, y con el visto bueno del dueño, aplicar.
-5. `node scripts/capturarFixtures.mjs camioneros-cct-40-89`.
+Se hizo todo el 18/12/2026. Desde entonces el ensayo de esta carpeta dice
+que no hay nada que escribir.
+
+1. El código. Con las reglas de antes la calculadora daba lo mismo que
+   antes; las preguntas de siempre pasaban al bloque nuevo, con sus nombres
+   viejos.
+2. Los valores del `carga.json`, por la API, con el visto bueno del dueño,
+   cuando la API todavía no llevaba reglas.
+3. La regla nueva de `firestore.rules`, que el dueño pegó en la consola de
+   Firebase: sin ella la cuenta de cargas no puede escribir las reglas de un
+   convenio.
+4. El `carga.json` otra vez, por la API: los valores ya estaban (no los
+   tocó) y publicó las reglas, con el visto bueno del dueño. Lo que había
+   quedó en `cargas/20261218T212239Z-14af7598`. El primer intento de aplicar
+   volvió con un 502 y no escribió nada; el segundo anduvo.
+5. `node scripts/capturarFixtures.mjs camioneros-cct-40-89`. El convenio
+   como estaba antes quedó en `test/fixtures/antes-de-los-conceptos/`, para
+   los tests de este cambio.
 
 Las reglas no se publican sin el valor: la API las prueba contra las
 escalas, y si a diciembre le falta el importe, frena.

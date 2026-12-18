@@ -133,10 +133,14 @@ describe("la jornada completa es el máximo (el dueño, 2/12/2026: 'bloqueá, el
 // casilla cambian los renglones. Lo que no cambia es la regla: una cantidad
 // que no cuenta con lo tildado vale cero y no frena.
 describe("las cantidades que no cuentan con lo que la persona tildó (18/12/2026)", () => {
-  it("en Camioneros, sin la casilla no cuentan los km; con ella, los días de la comida", () => {
-    expect([...cantidadesOcultas(camioneros, { larga_distancia: false })]).toEqual(["km_recorridos"]);
-    expect([...cantidadesOcultas(camioneros, {})]).toEqual(["km_recorridos"]);
-    expect([...cantidadesOcultas(camioneros, { larga_distancia: true })]).toEqual(["dias_trabajados"]);
+  it("en Camioneros, sin la casilla no cuenta lo de larga distancia; con ella, ni los días de la comida ni las pernoctadas", () => {
+    // Desde que se publicaron los conceptos que faltaban (18/12/2026), de larga
+    // distancia son también la permanencia, el control de descarga, los cruces
+    // y los viajes de automóviles; y la pernoctada, sólo de corta.
+    const deLarga = ["cruces_frontera", "dias_control_descarga", "dias_permanencia", "km_recorridos", "viajes_automoviles"];
+    expect([...cantidadesOcultas(camioneros, { larga_distancia: false })].sort()).toEqual(deLarga);
+    expect([...cantidadesOcultas(camioneros, {})].sort()).toEqual(deLarga);
+    expect([...cantidadesOcultas(camioneros, { larga_distancia: true })].sort()).toEqual(["dias_trabajados", "pernoctes"]);
   });
 
   it("Comercio y Gastronómicos no tienen ninguna", () => {
@@ -217,20 +221,18 @@ describe("el bloque de lo que se paga por unidad (18/12/2026)", () => {
   const ids = (preguntas) => preguntas.map((i) => i.id);
 
   it("Camioneros: los renglones cambian con la casilla de larga distancia", () => {
-    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: false }).aLaVista)).toEqual(["dias_trabajados", "larga_distancia", "pernoctes"]);
-    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: true }).aLaVista)).toEqual(["larga_distancia", "pernoctes", "km_recorridos"]);
-    expect(bloqueDePorUnidad(camioneros, {}).plegadas).toEqual([]);
+    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: false }).aLaVista)).toEqual(["larga_distancia", "dias_trabajados", "pernoctes"]);
+    expect(ids(bloqueDePorUnidad(camioneros, { larga_distancia: true }).aLaVista)).toEqual(["larga_distancia", "km_recorridos", "dias_permanencia", "dias_control_descarga", "cruces_frontera", "viajes_automoviles"]);
   });
 
   it("las preguntas que el convenio marca `plegada` van aparte, en su orden", () => {
-    const conOtros = JSON.parse(JSON.stringify(camioneros));
-    conOtros.inputs_requeridos.push(
-      { id: "pozos", tipo: "number", label: "Limpieza de pozos, depósitos o tanques", default: 0, origen: "por_unidad", plegada: true },
-      { id: "bitrenes", tipo: "boolean", label: "Adicional bitrenes", default: false, origen: "por_unidad", plegada: true },
-    );
-    const bloque = bloqueDePorUnidad(conOtros, {});
-    expect(ids(bloque.plegadas)).toEqual(["pozos", "bitrenes"]);
-    expect(ids(bloque.aLaVista)).toEqual(["dias_trabajados", "larga_distancia", "pernoctes"]);
+    const bloque = bloqueDePorUnidad(camioneros, {});
+    expect(ids(bloque.plegadas)).toEqual(["viajes_asfalto", "pozos", "dias_servicio_eventual", "bitrenes"]);
+    expect(ids(bloque.aLaVista)).toEqual(["larga_distancia", "dias_trabajados", "pernoctes"]);
+    // Sin la marca van a la vista, con las demás, y no queda nada plegado.
+    const sinPliegues = { ...camioneros, inputs_requeridos: camioneros.inputs_requeridos.map(({ plegada: _plegada, ...pregunta }) => pregunta) };
+    expect(bloqueDePorUnidad(sinPliegues, {}).plegadas).toEqual([]);
+    expect(ids(bloqueDePorUnidad(sinPliegues, {}).aLaVista)).toEqual(["larga_distancia", "dias_trabajados", "pernoctes", "viajes_asfalto", "pozos", "dias_servicio_eventual", "bitrenes"]);
   });
 
   it("un convenio sin nada por unidad no tiene bloque", () => {
@@ -245,7 +247,10 @@ describe("el bloque de lo que se paga por unidad (18/12/2026)", () => {
     expect(lugar("horas_extras_100")).toBeLessThan(lugar("feriados_trabajados"));
     expect(lugar("mudanzas")).toBeLessThan(lugar("dias_trabajados"));
     expect(lugar("km_recorridos")).toBeLessThan(lugar("dias_vacaciones"));
-    expect(orden.filter((id) => ["dias_trabajados", "larga_distancia", "pernoctes", "km_recorridos"].includes(id))).toEqual(["dias_trabajados", "larga_distancia", "pernoctes", "km_recorridos"]);
+    expect(orden.filter((id) => ["dias_trabajados", "larga_distancia", "pernoctes", "km_recorridos"].includes(id))).toEqual(["larga_distancia", "dias_trabajados", "pernoctes", "km_recorridos"]);
+    // Lo plegado va al final del bloque, antes de lo que sigue en la pantalla.
+    expect(lugar("viajes_automoviles")).toBeLessThan(lugar("viajes_asfalto"));
+    expect(lugar("bitrenes")).toBeLessThan(lugar("dias_vacaciones"));
     expect(new Set(orden).size).toBe(orden.length);
   });
 

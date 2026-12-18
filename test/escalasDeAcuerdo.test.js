@@ -342,14 +342,21 @@ describe("frasesDelMes", () => {
 describe("valoresDelMes", () => {
   it("Camioneros: los valores que una regla del convenio nombra, con su unidad", () => {
     const filas = valoresDelMes(convenioCamioneros, escalasCamioneros, ["2026-11"]);
-    expect(filas.map((f) => f.clave).sort()).toEqual(["comida", "km_hora_extra", "km_viatico", "pernoctada", "plus_vacacional_dia", "viatico_especial"]);
+    // Con los conceptos que se publicaron el 18/12/2026 las reglas nombran 11 de los 13 valores de la planilla (antes, 6).
+    expect(filas.map((f) => f.clave).sort()).toEqual([
+      "adicional_bitrenes", "comida", "cruce_frontera", "km_hora_extra", "km_viatico", "permanencia_fuera_residencia", "pernoctada",
+      "plus_vacacional_dia", "servicio_eventual_larga_distancia", "simple_presencia", "viatico_especial",
+    ]);
     // El adicional por día de vacaciones (ítem 3.3.2) lo nombra una regla desde el 2/12/2026: sale en la página del acuerdo.
     expect(filas.find((f) => f.clave === "plus_vacacional_dia")).toEqual({ clave: "plus_vacacional_dia", nombre: "Adicional por vacaciones (ítem 3.3.2)", unidad: "por día", valores: [26753.19] });
     const comida = filas.find((f) => f.clave === "comida");
     expect(comida).toEqual({ clave: "comida", nombre: "Comida (ítem 4.1.12)", unidad: "por día", valores: [17524.83] });
     expect(filas.find((f) => f.clave === "km_viatico").unidad).toBe("por km");
-    // La base guarda 12 valores; los que ninguna regla nombra no salen con su clave interna.
-    expect(filas.some((f) => f.clave === "adicional_bitrenes")).toBe(false);
+    expect(filas.find((f) => f.clave === "cruce_frontera").unidad).toBe("por vez");
+    expect(filas.find((f) => f.clave === "adicional_bitrenes")).toEqual({ clave: "adicional_bitrenes", nombre: "Adicional bitrenes", unidad: "por mes", valores: [740088.94] });
+    // La base guarda 13 valores; los que ninguna regla nombra no salen con su clave interna.
+    expect(Object.keys(escalasCamioneros["2026-11"].valores_del_periodo)).toHaveLength(13);
+    expect(filas.some((f) => f.clave === "ingreso_egreso_tierra_del_fuego")).toBe(false);
   });
 
   it("lo que se paga por vez lo dice, y lo que va en jornales no tiene valor que mostrar (18/12/2026)", () => {

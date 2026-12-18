@@ -123,6 +123,12 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   reglas de un convenio, lo que falta en la consola es `'reglas_calculo'` en
   la lista de campos que la cuenta de cargas puede cambiar de un convenio
   (se agregó al archivo el 18/12/2026). No se escribió nada.
+- **La API de cargas contesta 502 sin un cuerpo que se entienda:** no lo
+  armó la API, que contesta siempre JSON, sino alguien del camino; el script
+  muestra lo que llegó. Si fue al aplicar, ensayar de nuevo: con el mismo
+  plan y la misma huella no se escribió nada (la carga entra entera o no
+  entra) y se puede volver a aplicar. Pasó el 18/12/2026 con las reglas de
+  Camioneros: el segundo intento anduvo.
 - **La API de cargas ensaya bien pero al aplicar dice que no se pudo subir el
   archivo (HTTP 403):** lo mismo, en Storage: las reglas de la consola
   (Storage → Reglas) no tienen el UID de la cuenta de cargas, o no son las

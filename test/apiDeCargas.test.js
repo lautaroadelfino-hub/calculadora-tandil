@@ -294,7 +294,13 @@ describe("API de cargas: aplicar", () => {
         "2026-11": { valores_del_periodo: { servicio_eventual_larga_distancia: 29808.74 } },
       },
     };
-    const { pedir, escrituras } = armar();
+    // Las escalas como estaban antes de esa carga (18/12/2026): el fixture ya trae el valor.
+    const sinElValor = Object.fromEntries(Object.entries(escalasHastaNoviembre).map(([periodo, escala]) => {
+      const { servicio_eventual_larga_distancia: _yaCargado, ...otros } = escala.valores_del_periodo;
+      return [periodo, { ...escala, valores_del_periodo: otros }];
+    }));
+    const estado = { ...estadoVivo(), escalasVivas: Object.fromEntries(Object.entries(structuredClone(sinElValor)).map(([id, e]) => [id, { id, ...e }])) };
+    const { pedir, escrituras } = armar({ estado });
     const ensayo = await pedir({ manifiesto: soloValores });
     expect(ensayo.status).toBe(200);
     expect(ensayo.cuerpo.borra).toEqual([]); // las 43 categorías siguen ahí aunque el escrito no las traiga
@@ -313,12 +319,12 @@ describe("API de cargas: aplicar", () => {
       expect(e.mascara).toEqual(["valores_del_periodo"]);
       expect(Object.keys(e.campos)).toEqual(["valores_del_periodo"]);
     }
-    expect(escritos[1].campos.valores_del_periodo).toEqual({ ...escalasHastaNoviembre["2026-11"].valores_del_periodo, servicio_eventual_larga_distancia: 29808.74 });
+    expect(escritos[1].campos.valores_del_periodo).toEqual({ ...sinElValor["2026-11"].valores_del_periodo, servicio_eventual_larga_distancia: 29808.74 });
     // El convenio no se toca: ni sus categorías ni su último período.
     expect(escritos.some((e) => e.ruta === "convenios/camioneros-cct-40-89")).toBe(false);
     expect(JSON.parse(respaldo.campos.antes)).toEqual({
-      "convenios/camioneros-cct-40-89/escalas/2026-10": escalasHastaNoviembre["2026-10"],
-      "convenios/camioneros-cct-40-89/escalas/2026-11": escalasHastaNoviembre["2026-11"],
+      "convenios/camioneros-cct-40-89/escalas/2026-10": sinElValor["2026-10"],
+      "convenios/camioneros-cct-40-89/escalas/2026-11": sinElValor["2026-11"],
     });
 
     // Otra vez lo mismo, con el valor ya puesto: nada que escribir.

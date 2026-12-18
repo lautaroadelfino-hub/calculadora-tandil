@@ -17,9 +17,11 @@
 //     el impuesto ("si el monto no llega a ganancias... que no aparezca el
 //     panel de ganancias").
 //
-// Los datos de Camioneros de este archivo son los que están publicados (el
-// fixture), con las preguntas como estaban antes del 18/12/2026. El bloque
-// con los conceptos nuevos se prueba en test/ui/calculadoraConceptos.test.jsx.
+// El convenio de Camioneros de este archivo es el que estuvo publicado hasta
+// el 18/12/2026 (test/fixtures/antes-de-los-conceptos/), con las preguntas
+// como estaban: sin aclaraciones y sin nada plegado. El bloque con los
+// conceptos nuevos, que es lo publicado desde ese día, se prueba en
+// test/ui/calculadoraConceptos.test.jsx.
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
@@ -36,6 +38,7 @@ vi.mock("@/lib/firestoreRest", async () => {
     escalasDe[id] = (await import(`../fixtures/${id}.escalas.json`)).default;
     for (const [periodo, escala] of Object.entries(escalasDe[id])) documentos[`convenios/${id}/escalas/${periodo}`] = escala;
   }
+  documentos["convenios/camioneros-cct-40-89"] = (await import("../fixtures/antes-de-los-conceptos/camioneros-cct-40-89.convenio.json")).default;
   return {
     leerDocumento: vi.fn(async (ruta) => documentos[ruta] ?? null),
     listarColeccion: vi.fn(async (ruta) => {

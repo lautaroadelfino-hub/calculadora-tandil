@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 // test/ui/conveniosTab.test.jsx
 // La pestaña Convenios de /admin, dibujada de verdad (jsdom), con el
-// convenio de Camioneros como está publicado. Lo que se protege: que "Cargar
-// reglas desde una copia" (18/12/2026) muestre lo que cambia antes de tocar
-// el formulario, no guarde nada por su cuenta, y que al guardar quede
-// exactamente el convenio de la carpeta
+// convenio de Camioneros como estuvo publicado hasta el 18/12/2026, sin los
+// conceptos nuevos (test/fixtures/antes-de-los-conceptos/). Lo que se
+// protege: que "Cargar reglas desde una copia" (18/12/2026) muestre lo que
+// cambia antes de tocar el formulario, no guarde nada por su cuenta, y que
+// al guardar quede exactamente el convenio de la carpeta
 // docs/acuerdos/camioneros-2026-12-conceptos. Firestore está simulado.
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
-import camioneros from "../fixtures/camioneros-cct-40-89.convenio.json";
+import camioneros from "../fixtures/antes-de-los-conceptos/camioneros-cct-40-89.convenio.json";
 import comercio from "../fixtures/comercio-cct-130-75.convenio.json";
 import nuevo from "../../docs/acuerdos/camioneros-2026-12-conceptos/convenio.json";
 

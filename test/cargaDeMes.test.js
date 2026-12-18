@@ -164,7 +164,12 @@ describe("planDeCarga: escalas", () => {
 // tienen. Se les suma sin volver a publicar la escala: una entrada sin "csv".
 describe("planDeCarga: sumar valores a una escala ya publicada", () => {
   const CLAVE = "servicio_eventual_larga_distancia";
-  const sumar = (escalas, vivas = escalasCamioneros) =>
+  // Las escalas como estaban ese día: el fixture ya trae el valor, desde que se cargó.
+  const sinElValor = Object.fromEntries(Object.entries(escalasCamioneros).map(([periodo, escala]) => {
+    const { [CLAVE]: _yaCargado, ...otros } = escala.valores_del_periodo;
+    return [periodo, { ...escala, valores_del_periodo: otros }];
+  }));
+  const sumar = (escalas, vivas = sinElValor) =>
     planDeCarga({ manifiesto: { convenio: camioneros.id, escalas }, convenio: camioneros, escalasVivas: vivas });
 
   it("escribe sólo el campo de los valores, con los que había más el nuevo, y no toca el convenio", () => {
@@ -181,7 +186,7 @@ describe("planDeCarga: sumar valores a una escala ya publicada", () => {
     const [, dic] = plan.escritos;
     // Ni las categorías ni el nombre del mes viajan: con la máscara, Firestore los deja como están.
     expect(Object.keys(dic.campos)).toEqual(["valores_del_periodo"]);
-    expect(dic.campos.valores_del_periodo).toEqual({ ...escalasCamioneros["2026-12"].valores_del_periodo, [CLAVE]: 30285.68 });
+    expect(dic.campos.valores_del_periodo).toEqual({ ...sinElValor["2026-12"].valores_del_periodo, [CLAVE]: 30285.68 });
     expect(Object.keys(dic.campos.valores_del_periodo)).toHaveLength(13);
     expect(dic.titulo).toBe('escala 2026-12: suma el valor "servicio_eventual_larga_distancia" (30.285,68); los básicos y los otros 12 valores no se tocan');
   });
@@ -223,7 +228,7 @@ describe("planDeCarga: sumar valores a una escala ya publicada", () => {
   });
 
   it("lo que ya está publicado tal cual no se vuelve a escribir, y lo dice", () => {
-    const yaCargado = structuredClone(escalasCamioneros);
+    const yaCargado = structuredClone(sinElValor);
     yaCargado["2026-12"].valores_del_periodo[CLAVE] = 30285.68;
     const plan = sumar({
       "2026-11": { valores_del_periodo: { [CLAVE]: 29808.74 } },
@@ -244,7 +249,7 @@ describe("planDeCarga: sumar valores a una escala ya publicada", () => {
   });
 
   it("en la misma carga que un mes nuevo: el mes nuevo sale con su CSV y recién ahí se toca el convenio", () => {
-    const dic = escalasCamioneros["2026-12"];
+    const dic = sinElValor["2026-12"];
     const plan = planDeCarga({
       manifiesto: {
         convenio: camioneros.id,
@@ -255,7 +260,7 @@ describe("planDeCarga: sumar valores a una escala ya publicada", () => {
       },
       csv: { "ene.csv": generarCsvEscala(Object.keys(dic.categorias), dic.categorias) },
       convenio: camioneros,
-      escalasVivas: escalasCamioneros,
+      escalasVivas: sinElValor,
     });
     expect(plan.errores).toEqual([]);
     expect(plan.escritos.map((e) => [e.ruta, e.mascara || null])).toEqual([
