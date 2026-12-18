@@ -610,7 +610,15 @@ básico. Los datos, con sus fuentes, están en
 - **La pernoctada (4.1.14) es sólo de corta distancia**: está en el capítulo
   4.1. Lo de larga distancia es la permanencia fuera de residencia (4.2.5),
   que paga por día dos cosas: viáticos (inciso a, no remunerativos) y
-  remuneración (inciso b).
+  remuneración (inciso b). A la comida y al viático especial los excluye el
+  texto mismo: los cobran todos "a excepción de los comprendidos en el
+  capítulo 4.2" (4.1.12 y 4.1.13). La pernoctada no trae esa frase: va por
+  el capítulo en que está y por la planilla, que la lista con la corta
+  distancia. Con las reglas ya publicadas el dueño volvió a preguntarlo
+  ("¿o sea que si es de larga distancia comida y viático y pernoctada no
+  cobra?"); se le avisó además que la casilla es una cosa o la otra, y que
+  un mes con días de corta y viajes de larga no se puede cargar. Contestó
+  **"lo dejamos así"** (18/12/2026).
 - **Expresos, mudanzas y encomiendas: 16 %, o 18 %** para el chofer de reparto
   y las cámaras de frío (cartilla N° 249, referencia 25). Eran 10 %. Con las
   dos casillas va el 18 %, no los dos: una regla puede decir con qué otras
