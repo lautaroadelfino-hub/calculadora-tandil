@@ -1,12 +1,12 @@
 // app/api/cargas/route.js
-// POST /api/cargas: publicar escalas, contribuciones, acuerdos y novedades
-// desde cualquier lado, con la clave de cargas. Toda la lógica está en
-// lib/apiDeCargas.js (pura, con tests); acá sólo se lee el entorno y el
-// pedido, y se arma la respuesta.
+// POST /api/cargas: publicar escalas, contribuciones, acuerdos, novedades y
+// las reglas de un convenio desde cualquier lado, con la clave de cargas.
+// Toda la lógica está en lib/apiDeCargas.js (pura, con tests); acá sólo se
+// lee el entorno y el pedido, y se arma la respuesta.
 //
-// El pedido es JSON ({ manifiesto, csv, aplicar, huella }) o, si la carga trae
-// el archivo de un acuerdo, multipart/form-data: ese mismo JSON en el campo
-// `carga` y cada archivo en un campo `archivo`, con su nombre.
+// El pedido es JSON ({ manifiesto, csv, json, aplicar, huella }) o, si la
+// carga trae el archivo de un acuerdo, multipart/form-data: ese mismo JSON en
+// el campo `carga` y cada archivo en un campo `archivo`, con su nombre.
 //
 // Los tres secretos van en Cloudflare Pages (Settings → Variables and
 // Secrets), sólo en Production: así una vista previa de una rama nunca puede

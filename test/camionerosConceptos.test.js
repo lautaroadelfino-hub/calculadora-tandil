@@ -1,9 +1,11 @@
 // test/camionerosConceptos.test.js
 // Los conceptos del CCT 40/89 que la calculadora de Camioneros no tenía
 // (18/12/2026): la carpeta docs/acuerdos/camioneros-2026-12-conceptos trae el
-// convenio con las reglas nuevas, que el dueño carga desde /admin, y la carga
-// que le suma a las seis escalas publicadas el valor del ítem 5.1.15. Acá se
-// prueba que esos dos archivos, juntos, liquidan lo que dice el convenio.
+// convenio con las reglas nuevas y la carga que le suma a las seis escalas
+// publicadas el valor del ítem 5.1.15. Acá se prueba que esos dos archivos,
+// juntos, liquidan lo que dice el convenio. Las reglas van por la misma
+// carga desde ese día (el "reglas" del carga.json): eso se prueba en
+// test/cargaDeReglas.test.js; acá el plan es el de los valores.
 //
 // Las cuentas van contra diciembre de 2026 (planilla N° 249): el básico del
 // conductor de primera es $ 1.163.618,64 y su jornal, dividido 24 (ítem
@@ -36,7 +38,8 @@ const sinElValor = Object.fromEntries(MESES.map((p) => {
   const { [CLAVE]: _ya, ...otros } = escalasPublicadas[p].valores_del_periodo;
   return [p, { ...escalasPublicadas[p], valores_del_periodo: otros }];
 }));
-const plan = planDeCarga({ manifiesto: carga, convenio: produccion, escalasVivas: sinElValor });
+const { reglas: _lasReglas, ...losValores } = carga;
+const plan = planDeCarga({ manifiesto: losValores, convenio: produccion, escalasVivas: sinElValor });
 const escalas = Object.fromEntries(MESES.map((p) => {
   const escrito = plan.escritos.find((e) => e.ruta.endsWith(`/escalas/${p}`));
   return [p, { ...sinElValor[p], ...(escrito ? escrito.campos : {}) }];

@@ -37,6 +37,11 @@
 // dirección (para probar contra `npm run dev`). No hace falta .env.local. El
 // respaldo de lo que reemplaza lo deja la propia API, en `cargas/<id>`.
 //
+// Las reglas de un convenio (desde el 18/12/2026): si el carga.json dice
+// "reglas": "convenio.json", se publican las reglas de esa copia del convenio,
+// que tiene que estar en la carpeta (el formato y las revisiones están en
+// lib/cargaDeReglas.js). Es la copia que descarga /admin → Convenios.
+//
 // Por la API se publican también los acuerdos y las novedades del carga.json
 // (el formato está en lib/cargaDePublicaciones.js), con el archivo de cada
 // acuerdo, que se lee de la carpeta. Sin --por-api no se publican: este
@@ -106,7 +111,7 @@ if (aplicar && !API_KEY) {
 const { leerDocumento, listarColeccion, camposARest, nombreDeDocumento, URL_COMMIT } = await import("../lib/firestoreRest.js");
 const { planDeCarga } = await import("../lib/cargaDeMes.js");
 
-const { manifiesto, csv } = leerCarpeta();
+const { manifiesto, csv, json } = leerCarpeta();
 const conEntradas = (obj) => Object.keys(obj || {}).some((k) => !k.startsWith("_"));
 if (conEntradas(manifiesto.acuerdos) || conEntradas(manifiesto.novedades)) {
   console.log("Los acuerdos y las novedades de este carga.json no se publican así: van por la API (agregá --por-api).\n");
@@ -117,7 +122,7 @@ const convenio = manifiesto.convenio ? await leerDocumento(`convenios/${manifies
 const escalasVivas = manifiesto.convenio ? porPeriodo(await listarColeccion(`convenios/${manifiesto.convenio}/escalas`)) : {};
 const contribucionesVivas = porPeriodo(await listarColeccion("parametros_contribuciones"));
 
-const plan = planDeCarga({ manifiesto, csv, convenio, escalasVivas, contribucionesVivas });
+const plan = planDeCarga({ manifiesto, csv, json, convenio, escalasVivas, contribucionesVivas });
 
 console.log(`${aplicar ? "Se va a escribir" : "Ensayo: se escribiría"} desde ${carpetaArg} en el proyecto ${PROYECTO}:`);
 for (const e of plan.escritos) console.log(`  ${e.reemplaza ? "reemplaza" : "crea     "}  ${e.ruta}  —  ${e.titulo}`);
@@ -135,7 +140,7 @@ if (!aplicar) {
   process.exit(0);
 }
 
-/** Lo que pide el carga.json de la carpeta: su contenido, el texto de cada CSV y el archivo de cada acuerdo. */
+/** Lo que pide el carga.json de la carpeta: su contenido, el texto de cada CSV, el de la copia del convenio y el archivo de cada acuerdo. */
 function leerCarpeta() {
   const manifiesto = JSON.parse(readFileSync(rutaManifiesto, "utf8"));
   const sinNotas = (obj) => Object.entries(obj || {}).filter(([k]) => !k.startsWith("_")).map(([, entrada]) => entrada || {});
@@ -150,9 +155,11 @@ function leerCarpeta() {
   };
   const csv = {};
   for (const { csv: nombre } of sinNotas(manifiesto.escalas)) if (nombre) csv[nombre] = leer(nombre, "utf8");
+  const json = {};
+  if (typeof manifiesto.reglas === "string" && manifiesto.reglas) json[manifiesto.reglas] = leer(manifiesto.reglas, "utf8");
   const archivos = {};
   for (const { archivo: nombre } of sinNotas(manifiesto.acuerdos)) if (nombre) archivos[nombre] = leer(nombre);
-  return { manifiesto, csv, archivos };
+  return { manifiesto, csv, json, archivos };
 }
 
 /** Un pedido a la API de cargas: JSON o, si lleva archivos, un formulario con el JSON y los archivos. */

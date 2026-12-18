@@ -48,13 +48,16 @@ service cloud.firestore {
     // La API de cargas (https://liquidar.ar/api/cargas, desde el 14/12/2026)
     // publica las escalas y la tabla de contribuciones de un mes sin la
     // contraseña del administrador y, desde el 15/12/2026, también los
-    // acuerdos y las novedades. Escribe con una cuenta aparte de Firebase
+    // acuerdos y las novedades, y desde el 18/12/2026, las reglas de cálculo
+    // de un convenio. Escribe con una cuenta aparte de Firebase
     // Authentication, identificada por su UID, que puede crear y reemplazar
-    // escalas y tablas de contribuciones, cambiar los tres campos del convenio
-    // que toca publicar una escala, crear y cambiar acuerdos y novedades, y
-    // dejar el respaldo de cada carga. No puede borrar nada, ni tocar las
-    // reglas de un convenio, Ganancias, calificaciones o reportes. El archivo
-    // de un acuerdo lo sube con el mismo UID: va también en storage.rules.
+    // escalas y tablas de contribuciones, cambiar cuatro campos de un convenio
+    // que ya existe (los tres que toca publicar una escala y sus reglas),
+    // crear y cambiar acuerdos y novedades, y dejar el respaldo de cada carga.
+    // No puede borrar nada, ni crear un convenio, ni cambiarle el nombre, el
+    // CCT, el sector o si está activo, ni tocar Ganancias, calificaciones o
+    // reportes. El archivo de un acuerdo lo sube con el mismo UID: va también
+    // en storage.rules.
     // El UID de abajo es el de la cuenta de cargas. Lo dice
     // `node scripts/cargarMes.mjs --por-api --comprobar`, y está también en la
     // consola (Authentication -> Users). Si se cambia la cuenta, se cambia acá
@@ -69,10 +72,12 @@ service cloud.firestore {
     match /convenios/{convenioId} {
       allow read: if true;
       allow write: if esAdmin();
-      // Los tres campos de CAMPOS_DEL_CONVENIO_AL_PUBLICAR (lib/publicarEscala.js).
+      // Los campos de CAMPOS_DEL_CONVENIO_QUE_ESCRIBE (lib/apiDeCargas.js): los
+      // tres que cambia publicar una escala y, desde el 18/12/2026, las reglas
+      // de cálculo, que la API revisa como el panel (lib/cargaDeReglas.js).
       allow update: if esCargas()
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['inputs_requeridos', 'ultimo_periodo', 'ultimo_periodo_nombre']);
+               .hasOnly(['inputs_requeridos', 'ultimo_periodo', 'ultimo_periodo_nombre', 'reglas_calculo']);
 
       match /escalas/{periodo} {
         allow read: if true;

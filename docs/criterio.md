@@ -626,6 +626,35 @@ y que el 10 % vaya sobre el básico. Con los datos publicados el
 motor da lo mismo que antes: se compararon los 54.968 recibos de la vez
 anterior contra el motor de `main`, y no cambió ninguno.
 
+**Las reglas de un convenio, por la API de cargas, 18/12/2026.** Las reglas
+nuevas de Camioneros quedaron para cargar desde `/admin`, y el dueño
+preguntó: "¿no lo cargás por API, que creamos?". Se le explicó que la cuenta
+de cargas sólo podía tocar tres campos de un convenio, y eligió "Ampliar la
+API". Desde ese día una carga puede llevar la copia de un convenio
+(`lib/cargaDeReglas.js`):
+
+- **Es el camino del panel.** La copia pasa por `aplicarCopiaDeReglas` y el
+  formulario, como "Cargar reglas desde una copia", y se escribe lo que arma
+  el formulario. Regla 3, lo que se guarda tiene que ser lo que el motor lee:
+  si la copia no es, campo por campo, lo que el panel guardaría, no se
+  publica y se dice en qué campo.
+- **Las opciones se revisan contra el modelo.** En el panel salen de un
+  desplegable; en un archivo se pueden escribir mal, y el formulario las deja
+  pasar. Una regla o una opción que `lib/vocabularioConvenios.js` no tiene,
+  frena.
+- **Las preguntas fijas no se tocan**: ni se agregan, ni se sacan, ni se
+  cambian. Las categorías las administra "Escalas paritarias".
+- **Las reglas se prueban antes de publicarse.** Al último mes publicado no
+  le puede faltar un valor ni una categoría que usen, y su recibo tiene que
+  salir sin tocar nada y con cada concepto cargado (ahí se ve, por ejemplo,
+  un adicional sobre básico más antigüedad en un convenio con la antigüedad
+  sobre básico más adicionales, que frena recién al tildar la casilla). A un
+  mes anterior le puede faltar el importe de un concepto nuevo: se avisa, y
+  frena sólo si deja sin recibo a quien no lo carga.
+- **Del convenio se escriben las reglas y las preguntas que nacen de ellas**,
+  nunca el documento entero, y lo que había queda en el respaldo de la carga.
+  La cuenta de cargas no puede crear un convenio ni cambiarle el nombre.
+
 ---
 
 ## Lo que todavía NO cumple este criterio
