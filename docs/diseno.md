@@ -99,6 +99,11 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   F.931" ("eso te lo pasé yo para sacar el dato, no para que lo chusmees en
   la noticia"; "hay que informarlo sí, porque sirve, pero no como lo
   redactás").
+- Se escribe como una nota: oraciones completas y cada número al lado de su
+  nombre. Nada de filas de números sueltos con el orden explicado arriba, ni
+  de frases cortadas con dos puntos ("no se descuenta: se suma"). Lo marcó
+  el dueño el 21/12/2026, sobre la primera versión de la novedad de SICOSS
+  48: "muy mal redactado, no se entiende nada", "se nota la IA".
 
 ## Acuerdos
 La piel de la Fase 4 (1/12/2026): `app/acuerdos/`, `components/ListaAcuerdos.jsx`

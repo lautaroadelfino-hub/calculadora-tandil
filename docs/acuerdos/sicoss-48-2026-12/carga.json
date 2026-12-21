@@ -1,17 +1,17 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas de la primera son las del anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo; de dónde salen lo cuenta el README.md de esta carpeta, no la novedad.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas de la primera son las de una MiPyME según el anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo; de dónde salen lo cuenta el README.md de esta carpeta, no la novedad. La nota completa, con los cuatro regímenes, está en nota.md: espera la página de notas.",
   "novedades": {
     "sicoss-48-fal-2026-12": {
       "fecha": "2026-12-21",
-      "titulo": "Ya está la versión 48 de SICOSS, con el FAL",
-      "detalle": "ARCA la habilitó para el F.931 de diciembre, que vence del 11 al 13 de enero. El Fondo de Asistencia Laboral sale de las otras contribuciones: el total no cambia. En las altas con RIFL no se descuenta: se suma.\nLas alícuotas quedan así, en este orden: SIPA, asignaciones familiares, Fondo Nacional de Empleo, INSSJP y FAL.\nMiPyME y sin fines de lucro (18 %)\n9,27 · 4,05 · 0,81 · 1,37 · 2,50\nResto, empresas grandes (18 %)\n10,17 · 4,44 · 0,89 · 1,50 · 1,00\nServicios y comercio, grandes (20,40 %)\n11,74 · 5,14 · 1,03 · 1,49 · 1,00\nServicios y comercio, sin fines de lucro (20,40 %)\n10,83 · 4,74 · 0,95 · 1,38 · 2,50\nLa calculadora las usa desde diciembre.",
+      "titulo": "Salió la versión 48 de SICOSS, que calcula el FAL",
+      "detalle": "ARCA la habilitó el 21 de diciembre. Con ella se presenta el F.931 de diciembre, que vence entre el 11 y el 13 de enero.\nEl FAL es del 2,5 % para las MiPyME y las entidades sin fines de lucro, y del 1 % para los demás empleadores. Su importe se descuenta de las otras contribuciones, así que en total se paga lo mismo que antes.\nPara una MiPyME, el 18 % queda repartido en 9,27 % de SIPA, 4,05 % de asignaciones familiares, 0,81 % de Fondo Nacional de Empleo, 1,37 % de INSSJP y 2,50 % de FAL.",
       "url": "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion",
       "general": true
     },
     "sicoss-48-fal-agro-2026-12": {
       "fecha": "2026-12-21",
-      "titulo": "Las alícuotas del agro con el FAL",
-      "detalle": "Para una MiPyME quedan así:\nSIPA 9,1917 %\nAsignaciones familiares 4,0113 %\nINSSJP 1,3570 %\nFAL 2,50 %\nSuman 17,06 %, lo mismo que antes. El agro no paga Fondo de Empleo: sigue con el 1,50 % de RENATRE.",
+      "titulo": "Las contribuciones del agro con el FAL",
+      "detalle": "Los empleadores agrarios no pagan Fondo Nacional de Empleo, porque aportan el 1,5 % al RENATRE, y por eso sus alícuotas son distintas. Para una MiPyME agraria quedan en 9,1917 % de SIPA, 4,0113 % de asignaciones familiares, 1,3570 % de INSSJP y 2,50 % de FAL. Suman 17,06 %, igual que antes del FAL.",
       "general": true
     }
   }

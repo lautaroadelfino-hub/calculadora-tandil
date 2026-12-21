@@ -22,12 +22,12 @@ publicaron", las había sacado él de un F.931, y las aportó.
   de la 5915/2026.
 - **El vencimiento.** 11, 12 y 13 de enero de 2027
   ([aviso de ARCA del 1/12/2026](https://www.argentina.gob.ar/noticias/fondo-de-asistencia-laboral-como-deberan-declarar-los-empleadores-desde-el-periodo)).
-- **Las alícuotas.** Las cuatro filas del anexo de la Resolución General
-  5907/2026, que se volvió a leer de la imagen oficial el 21/12/2026. Son las
-  de la tabla de contribuciones de diciembre
-  (`docs/acuerdos/contribuciones-2026-12`), que el sitio usa desde el
-  15/12/2026. Van en el orden del anexo: SIPA, asignaciones familiares, Fondo
-  Nacional de Empleo, INSSJP y FAL.
+- **Las alícuotas.** Las del anexo de la Resolución General 5907/2026, que
+  se volvió a leer de la imagen oficial el 21/12/2026. Son las de la tabla
+  de contribuciones de diciembre (`docs/acuerdos/contribuciones-2026-12`),
+  que el sitio usa desde el 15/12/2026. La tarjeta trae sólo las de una
+  MiPyME, que es el régimen predeterminado de la calculadora; las cuatro
+  filas van en la nota (ver "Cómo están escritas").
 - **El RIFL.** Es el único caso en que el FAL encarece el costo. Por las
   altas del Régimen de Incentivo a la Formalización Laboral (modalidad 710:
   2 % para SIPA, Fondo de Empleo y asignaciones familiares y 3 % de INSSJP
@@ -40,9 +40,9 @@ publicaron", las había sacado él de un F.931, y las aportó.
   [Decreto 408/2026](https://biblioteca.afip.gob.ar/dcp/DEC_C_000408_2026_05_29),
   art. 24, y la
   [página de ARCA sobre la contribución](https://www.arca.gob.ar/fal/caracteristicas/contribucion.asp).
-  La frase se sumó el 21/12/2026, cuando el dueño preguntó si había "alguno
-  más diferenciado que tengamos que tener en cuenta". La calculadora no
-  tiene ese régimen.
+  Se miró el 21/12/2026, cuando el dueño preguntó si había "alguno más
+  diferenciado que tengamos que tener en cuenta". Va en la nota; en la
+  tarjeta no entra. La calculadora no tiene ese régimen.
 - **El botón** ("Ver la fuente") lleva al
   [texto actualizado de la Resolución 5907/2026](https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion),
   que trae el anexo.
@@ -85,7 +85,8 @@ publicaron", las había sacado él de un F.931, y las aportó.
 
 ## Los otros casos que se miraron (21/12/2026)
 
-Ninguno va en las novedades: o no pagan FAL, o no hay con qué dar un número.
+Ninguno va en las tarjetas. La nota dice quiénes no pagan FAL (los del
+primer punto); de los demás no hay con qué dar un número.
 
 - **Construcción y casas particulares** no pagan FAL: las leyes 22.250 y
   26.844 son las únicas que excluye el art. 58 de la Ley 27.802. Tampoco el
@@ -107,16 +108,33 @@ Ninguno va en las novedades: o no pagan FAL, o no hay con qué dar un número.
 
 ## Cómo están escritas
 
-La de SICOSS es más larga que las demás novedades: lleva una tabla. Cada
-régimen ocupa dos renglones, el nombre y sus cinco alícuotas, porque en una
-tarjeta de 300 px una lista corrida no se puede leer. Los nombres son los
-del desplegable de la calculadora, acortados.
+En oraciones completas, con cada alícuota al lado de su nombre.
 
-El agro va en una tarjeta aparte. Sumado a la primera la dejaba en 24
-renglones, y hacía falta un cero en el lugar del Fondo de Empleo. Sola es
-corta y cada alícuota lleva su nombre. Las dos tienen la misma fecha; queda
-primero la de SICOSS porque, con la fecha igual, las novedades salen en el
-orden de su id.
+La primera versión traía los cuatro regímenes del anexo en filas de cinco
+números separados por puntos, con una frase arriba que decía el orden, y
+frases cortadas con dos puntos ("no se descuenta: se suma"). El dueño la vio
+el 21/12/2026 y la rechazó entera: "muy mal redactado, no se entiende nada",
+"se nota la IA". Las dos tarjetas se reescribieron ese día, mirando cómo
+contaron la noticia Ignacio Online e iProfesional (por el registro; ninguna
+de las dos da alícuotas).
+
+La de SICOSS da las alícuotas de una MiPyME y no las de los cuatro
+regímenes: escritas así, con su nombre, no entran en una tarjeta. La tabla
+completa necesita una página.
+
+El agro va en una tarjeta aparte, con la misma fecha; queda primero la de
+SICOSS porque, con la fecha igual, las novedades salen en el orden de su id.
+
+## La nota (`nota.md`)
+
+El 21/12/2026 el dueño pidió además "algo piola tipo portal de noticias como
+Errepar, Ignacio Online", para que el sitio aparezca en Google cuando la
+gente busca el tema. `nota.md` es el texto de la primera nota: lo de las dos
+tarjetas, más la tabla de los cuatro regímenes, el RIFL y quiénes no pagan
+FAL. El dueño lo vio en un boceto, dibujado sobre la página de novedades.
+
+**Esta carga no la publica.** Falta la página de notas, que al 21/12/2026 el
+dueño no aprobó.
 
 ## Cómo se carga
 
