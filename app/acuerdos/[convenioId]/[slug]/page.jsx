@@ -27,6 +27,7 @@ import { notFound } from "next/navigation";
 import Link from "@/components/Link";
 import { convenioCacheado, acuerdosCacheados, cargarEscalasDeAcuerdo, esIdDeConvenio } from "@/lib/datosCalculadora";
 import { metadataDeAcuerdo, tituloDeConvenio } from "@/lib/metadataConvenio";
+import { fraseDelBasico } from "@/lib/textoConvenio";
 import { acuerdosPublicados, acuerdoPorSlug, vecinosDe, etiquetaDeTipo, etiquetaDeFormato, ES_SLUG } from "@/lib/acuerdosPublicados";
 import { fechaLarga } from "@/lib/fechas";
 import { jsonLdMigas, jsonLdAcuerdo } from "@/lib/jsonLd";
@@ -75,7 +76,14 @@ export async function generateMetadata({ params }) {
       const acuerdo = acuerdoPorSlug(acuerdos, convenioId, slug);
       if (convenio && acuerdo) {
         const { vista } = await escalasDe(convenio, convenioId, acuerdo, acuerdos);
-        const escalas = vista ? { categorias: vista.tabla.categorias, meses: vista.meses, variosMeses: vista.tabla.periodos.length > 1 } : null;
+        const escalas = vista
+          ? {
+              categorias: vista.tabla.categorias,
+              meses: vista.meses,
+              variosMeses: vista.tabla.periodos.length > 1,
+              basico: fraseDelBasico(convenio, vista, vista.periodoEnCurso),
+            }
+          : null;
         return metadataDeAcuerdo(acuerdo, convenio, convenioId, { etiquetaDeTipo, fechaLarga, escalas });
       }
     }

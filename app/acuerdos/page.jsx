@@ -29,9 +29,9 @@ import { ANCHO_DE_PAGINA, TITULO_DE_PAGINA, TARJETA, CHIP, BOTON_SUAVE, FOCO } f
 export const runtime = "edge";
 
 export const metadata = metadataDePagina({
-  title: "Acuerdos y escalas",
+  title: "Escalas salariales y acuerdos paritarios por convenio",
   description:
-    "Acuerdos paritarios, escalas salariales y homologaciones por convenio colectivo, con el documento de cada uno para descargar.",
+    "Escalas salariales, acuerdos paritarios y homologaciones por convenio colectivo, con el documento de cada uno para descargar.",
   canonical: "/acuerdos",
 });
 

@@ -172,7 +172,8 @@ describe("/novedades/nota/<id>", () => {
   it("el título de la pestaña, la descripción y la dirección propia", async () => {
     vi.stubGlobal("fetch", firestoreSimulado());
     const meta = await generateMetadata(params(ID));
-    expect(meta.title).toBe("SICOSS versión 48: cómo quedan las contribuciones patronales con el FAL");
+    // Sin " — LiquidAR" atrás: Google ya pone el nombre del sitio (21/12/2026).
+    expect(meta.title).toEqual({ absolute: "SICOSS versión 48: cómo quedan las contribuciones patronales con el FAL" });
     expect(meta.description).toBe(manifiesto.novedades[ID].nota.copete);
     expect(meta.alternates.canonical).toBe(`/novedades/nota/${ID}`);
     expect(meta.openGraph).toMatchObject({ type: "article", url: `/novedades/nota/${ID}`, publishedTime: "2026-12-21T00:00:00-03:00" });

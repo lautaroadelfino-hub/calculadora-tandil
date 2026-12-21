@@ -124,6 +124,82 @@ no alcanza para eso.
 - La primera que se escribió es la de la versión 48 de SICOSS
   (`docs/acuerdos/sicoss-48-2026-12`; su README dice cuándo se publicó).
 
+## Revisión del 21/12/2026
+
+| | Últimos 28 días | Los 28 anteriores |
+|---|---|---|
+| Clics | 435 | 149 |
+| Impresiones | 9.880 | 1.620 |
+
+En tres meses: 600 clics, 11.800 impresiones, 5,1 % de los que ven el sitio
+entran, y la posición media es 7,2.
+
+| Página (tres meses) | Clics | Impresiones | Entran | Posición media |
+|---|---|---|---|---|
+| `/calcular/camioneros-cct-40-89` | 181 | 2.075 | 8,7 % | 4,3 |
+| `/calcular/gastronomicos-cct-389-04` | 144 | 2.520 | 5,7 % | 5,5 |
+| La escala de Camioneros de noviembre de 2026 | 36 | 1.776 | 2 % | 4,8 |
+| `/calcular/comercio-cct-130-75` | 32 | 1.518 | 2,1 % | 6,8 |
+| `/acuerdos/comercio-cct-130-75` | 7 | 305 | 2,3 % | 13,5 |
+| `/acuerdos/camioneros-cct-40-89` | 0 | 67 | 0 % | 21,6 |
+
+La escala de Camioneros de diciembre de 2026, publicada el 1/12, no había
+salido ni una vez. Las consultas que más se repiten son variantes de "cuánto
+está la hora de empleado de comercio 2026".
+
+Indexación, con datos al 17/12: 23 páginas indexadas y 22 sin indexar, 14 de
+ellas en "Descubierta: actualmente sin indexar". El sitemap, "Correcto", con
+41 páginas. **Enlaces externos: 0.** En Métricas web principales, la
+interacción en el celular (INP) daba 361 ms desde el 15/12; lo bueno es hasta
+200.
+
+Y la portada mandaba su título y su descripción al final del cuerpo, no en el
+`<head>` (en 5 de 5 pedidos). En Cloudflare, Next.js manda la metadata aparte
+si la página termina antes que ella; las demás páginas no tenían el problema
+porque la metadata y la página esperan la misma lectura de Firestore.
+
+### Lo que se concluyó
+
+- La página de cada mes arranca de cero en Google: la de noviembre de
+  Camioneros tenía 1.776 impresiones y la de diciembre, ninguna. La página
+  del convenio es siempre la misma dirección, pero no mostraba ni un importe.
+- La gente busca cuánto vale la hora, y el texto de la calculadora no lo
+  decía.
+- Los títulos no decían el mes, que es lo que la gente escribe.
+
+### Lo que se cambió
+
+- **`/acuerdos/<convenio>` empieza por la escala que rige**: el mes de hoy y,
+  al lado, el que sigue si ya está cargado o, si no, el anterior
+  (`mesesVigentes` en `lib/escalasDeAcuerdo.js`). Los acuerdos siguen abajo.
+  El título es "Escala salarial Camioneros diciembre 2026 y acuerdos (CCT
+  40/89)" y la descripción empieza por el básico de la categoría de
+  referencia. En el sitemap lleva la fecha del mes que rige y prioridad 0,8.
+- **Las calculadoras dicen el mes en el título** ("Calculadora de sueldo
+  Camioneros diciembre 2026 (CCT 40/89)"), tienen la pregunta "¿Cuánto vale
+  la hora…?" con la hora de la categoría de referencia, la más baja y la más
+  alta, y la de las horas extras dice cuánto vale la hora al 50 % y al 100 %.
+  El texto enlaza la escala salarial del convenio.
+- **La página de cada acuerdo** lleva el convenio y el mes en el título
+  ("Escala salarial Camioneros diciembre 2026 (CCT 40/89)") y la descripción
+  empieza por el básico.
+- **La portada** comparte la lectura entre la metadata y la página, como las
+  demás: el título vuelve al `<head>`.
+- **La calculadora responde antes al tocar**: el recibo se dibuja después de
+  pintar la respuesta, y no se vuelve a dibujar si no cambió. Medido en esta
+  PC como un celular (390 px, la CPU seis veces más lenta), "Calcular
+  liquidación" pasó de 400 a 32 ms en Gastronómicos y de 408 a 40 ms en
+  Camioneros.
+- **Las tablas de escala no se cortan en el celular.** A 360 px las de
+  Comercio y Gastronómicos se salían de la pantalla y el último mes quedaba
+  cortado, sin poder deslizarlo.
+
+### La indexación que se pidió a mano
+
+El 21/12/2026, antes de publicar esto, Google aceptó cuatro pedidos: la
+escala de Camioneros de diciembre de 2026, la nota de SICOSS 48, el acuerdo
+de Comercio del 27/10/2026 y `/novedades/comercio-cct-130-75`.
+
 ## Para la próxima revisión
 
 Mirar primero Rendimiento → Páginas: si los acuerdos sueltos empiezan a
@@ -131,3 +207,8 @@ sumar impresiones y clics, el cambio sirvió. El número de "sin indexar"
 importa menos: va a bajar solo, y despacio.
 
 Y si las notas (`/novedades/nota/…`) suman impresiones, y con qué consultas.
+
+Desde el 21/12/2026: si `/acuerdos/<convenio>` sale para "escala salarial
+<convenio> <mes>", y si la calculadora de Comercio sale para "cuánto está la
+hora". El INP de Métricas web principales es el de los últimos 28 días: la
+mejora se ve recién a mediados de enero.

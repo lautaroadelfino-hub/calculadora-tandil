@@ -148,6 +148,18 @@ y `components/EscalaDeAcuerdo.jsx`.
   meses sin deslizar.
 - Ningún botón lleva una flecha escrita. "Anterior" y "siguiente" llevan una
   punta dibujada, que dice para qué lado se va.
+- Tres meses entran en el celular sin deslizar sólo si los importes no llevan
+  centavos y la pantalla es de 390 px o más (medido el 21/12/2026). Una tabla
+  que no entra se desliza adentro de su tarjeta: la grilla es de una columna
+  que se achica (`grid-cols-1`); sin eso la tarjeta se salía de la pantalla y
+  el último mes quedaba cortado.
+- La página de un convenio (desde el 21/12/2026) empieza por la escala que
+  rige: la tabla de la página de un acuerdo, con el mes de hoy y el de al lado
+  (dos meses entran en 360 px aun con centavos). Al lado del título de la
+  escala, "Ver los N acuerdos", el botón con borde, baja a la lista, que sigue
+  con su título "Acuerdos y escalas". El título de la página es "Escala
+  salarial y acuerdos de <convenio>". Sin escala cargada, la página es la de
+  antes.
 
 ## Pantallas de estado
 La que no existe (`app/not-found.js`), "no pudimos traer…"

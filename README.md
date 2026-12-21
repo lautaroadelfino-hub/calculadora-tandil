@@ -493,6 +493,12 @@ mandale esa hoja primero.
   planilla (tipo "Escala salarial") y el acuerdo la enlaza; si un acuerdo
   posterior revisa un mes, va en el posterior. Las homologaciones no
   muestran escalas. La regla y sus casos están en `lib/escalasDeAcuerdo.js`.
+- **La página de cada convenio** (`/acuerdos/<convenio>`) **empieza por la
+  escala que rige** (desde el 21/12/2026): el mes de hoy y, al lado, el que
+  sigue si ya está cargado o, si no, el anterior; los acuerdos siguen abajo.
+  Tampoco hay que cargar nada: sale de las mismas escalas y cambia sola cuando
+  empieza el mes. Es una dirección que Google ya conoce, así que la escala de
+  cada mes aparece ahí sin esperar a que indexe una página nueva.
 - **Novedades** (pestaña Novedades de /admin): cada una lleva fecha, título
   y, desde el 27/11/2026, un **detalle** de dos o tres líneas que se lee
   debajo del título; el enlace y el convenio son opcionales. Conviene
@@ -522,7 +528,7 @@ mandale esa hoja primero.
   falta pedirle nada a Google cada mes**: un acuerdo publicado entra solo al
   sitemap. "Solicitar indexación" (Inspección de URLs) es un atajo para
   cuando algo tiene que aparecer rápido. Cómo se revisa y qué había el
-  27/11/2026 (qué estaba indexado, qué no y por qué) está en
+  27/11/2026 y el 21/12/2026 (qué estaba indexado, qué no y por qué) está en
   `docs/indexacion.md`.
 - **A `/admin` entra cualquier usuario autenticado de Firebase, pero guardar
   sólo puede `admin@liquidar.ar`**, porque las reglas llevan el UID de ese

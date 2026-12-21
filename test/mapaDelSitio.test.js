@@ -7,9 +7,11 @@
 // Desde el 21/12/2026: cada nota publicada (lib/notas.js) tiene su página en
 // el mapa. El dueño pidió las notas "para que aparezca en Google cuando la
 // gente lo busque", y el mapa es por donde Google se entera de que existen.
+// Desde el 21/12/2026 la página de cada convenio muestra la escala que rige:
+// lleva la fecha de ese cambio y, después, el primer día de cada mes nuevo.
 
 import { describe, it, expect } from "vitest";
-import { armarMapaDelSitio, ESCALAS_EN_LA_PAGINA_DESDE } from "../lib/mapaDelSitio.js";
+import { armarMapaDelSitio, ESCALAS_EN_LA_PAGINA_DESDE, ESCALA_VIGENTE_DESDE } from "../lib/mapaDelSitio.js";
 
 const convenios = [
   { id: "comercio-cct-130-75", activo: true, ultimo_periodo: "2026-09" },
@@ -194,5 +196,41 @@ describe("las notas en el mapa", () => {
     const antes = armarMapaDelSitio({ novedades: conNotas, hoy: new Date("2026-12-10T12:00:00Z") });
     const nota = antes.find((e) => e.url.endsWith("/novedades/nota/sicoss-48-fal-2026-12"));
     expect(nota.lastModified).toEqual(new Date("2026-12-01T00:00:00Z"));
+  });
+});
+
+describe("la escala que rige, en la página del convenio (21/12/2026)", () => {
+  const desde = new Date(`${ESCALA_VIGENTE_DESDE}T00:00:00Z`);
+  const meses = { "camioneros-cct-40-89": ["2026-10", "2026-11", "2026-12"] };
+  const armar = (hoy, periodosCargados = meses, conv = convenios) => armarMapaDelSitio({ convenios: conv, acuerdos, novedades, hoy: new Date(hoy), periodosCargados });
+  const en = (mapa, ruta) => mapa.find((e) => e.url === `https://liquidar.ar${ruta}`);
+
+  it("la página del convenio y su calculadora llevan por lo menos el día del cambio; la del convenio pesa como la calculadora", () => {
+    const m = armar("2026-12-22T12:00:00Z");
+    expect(en(m, "/acuerdos/camioneros-cct-40-89").lastModified).toEqual(desde);
+    expect(en(m, "/calcular/camioneros-cct-40-89").lastModified).toEqual(desde);
+    expect(en(m, "/acuerdos/camioneros-cct-40-89").priority).toBe(0.8);
+    // Comercio no tiene meses cargados en este mapa: queda como estaba.
+    expect(en(m, "/calcular/comercio-cct-130-75").lastModified).toEqual(new Date("2026-09-01T00:00:00Z"));
+  });
+
+  it("después se mueve sola: el primer día de cada mes que tiene escala", () => {
+    const enero = { "camioneros-cct-40-89": [...meses["camioneros-cct-40-89"], "2027-01"] };
+    expect(en(armar("2027-01-05T12:00:00Z", enero), "/acuerdos/camioneros-cct-40-89").lastModified).toEqual(new Date("2027-01-01T00:00:00Z"));
+    // Sin enero cargado sigue rigiendo diciembre: la página no cambió.
+    expect(en(armar("2027-01-05T12:00:00Z"), "/acuerdos/camioneros-cct-40-89").lastModified).toEqual(desde);
+  });
+
+  it("un mes publicado por adelantado no le saca la fecha del cambio a la calculadora", () => {
+    const adelantado = [{ id: "camioneros-cct-40-89", activo: true, ultimo_periodo: "2027-01" }];
+    const m = armar("2026-12-28T12:00:00Z", { "camioneros-cct-40-89": [...meses["camioneros-cct-40-89"], "2027-01"] }, adelantado);
+    expect(en(m, "/calcular/camioneros-cct-40-89").lastModified).toEqual(desde);
+    expect(en(m, "/acuerdos/camioneros-cct-40-89").lastModified).toEqual(desde);
+  });
+
+  it("ninguna fecha pasa de hoy, tampoco la del cambio", () => {
+    const m = armar("2026-12-10T12:00:00Z");
+    expect(en(m, "/acuerdos/camioneros-cct-40-89").lastModified).toEqual(new Date("2026-12-01T00:00:00Z"));
+    expect(m.every((e) => !e.lastModified || e.lastModified <= new Date("2026-12-10T12:00:00Z"))).toBe(true);
   });
 });

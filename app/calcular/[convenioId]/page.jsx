@@ -22,6 +22,7 @@ import {
   busquedaDesdeSearchParams,
   convenioCacheado,
   acuerdosCacheados,
+  escalasListadas,
   LECTOR_REAL,
 } from "@/lib/datosCalculadora";
 import { acuerdosPublicados } from "@/lib/acuerdosPublicados";
@@ -33,10 +34,11 @@ export const runtime = "edge";
 export default async function PaginaCalculadora({ params, searchParams }) {
   const [{ convenioId }, busqueda] = await Promise.all([params, searchParams]);
   const consulta = busquedaDesdeSearchParams(busqueda);
-  // El documento del convenio ya lo leyó el layout: se reutiliza en vez de pedirlo de nuevo.
+  // El documento del convenio y sus meses ya los leyó el layout: se reutilizan en vez de pedirlos de nuevo.
   const lector = {
     ...LECTOR_REAL,
     leerDocumento: (ruta) => (ruta === `convenios/${convenioId}` ? convenioCacheado(convenioId) : LECTOR_REAL.leerDocumento(ruta)),
+    listarColeccion: (ruta, opciones) => (ruta === `convenios/${convenioId}/escalas` ? escalasListadas(convenioId) : LECTOR_REAL.listarColeccion(ruta, opciones)),
   };
   let inicial;
   let acuerdos;
