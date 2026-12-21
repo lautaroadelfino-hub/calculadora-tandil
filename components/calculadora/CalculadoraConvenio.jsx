@@ -59,8 +59,24 @@
 // plegados salen del convenio (`label`, `ayuda` y `plegada` de cada
 // pregunta): se cargan en /admin. Hasta ese día los km iban al costado de la
 // casilla de larga distancia, bloqueados hasta tildarla (2/12/2026).
+//
+// QUÉ CAMBIÓ Y POR QUÉ (21/12/2026): AL TOCAR "CALCULAR" LA PÁGINA RESPONDE
+// ENSEGUIDA. Google mide cuánto pasa entre un toque y lo que se ve (INP), y lo
+// usa para ordenar los resultados: en los celulares de quienes nos visitan
+// daba 361 ms, con un límite de 200. La cuenta y el dibujo del recibo corrían
+// adentro del toque. Ahora:
+// - Se revisa lo cargado (los errores y el foco salen en el acto, como antes),
+//   se deja que el navegador dibuje y recién ahí se hace la cuenta (`dejarDibujar`).
+// - El recibo se arma en una transición: si en el medio la persona toca o
+//   escribe algo, eso va primero.
+// - Las tablas del recibo no se vuelven a armar con cada tecla del formulario,
+//   sólo cuando llega otro recibo (`Recibo`).
+// Entre el toque y el recibo ahora pasa un instante, y hubo que cuidar dos
+// cosas: que el botón apague la espera de recalcular sola (si no, justo ahí
+// salía el cálculo automático, ganaba por ser el último y en el celular no se
+// saltaba al recibo), y que cada recibo sepa si lo pidió la persona.
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { memo, startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
@@ -80,6 +96,22 @@ import { paramsDesdeEntradas, conMarcaDeLink, llegoPorLinkCompartido } from "@/l
  * que llegan pegados (el mes y el régimen que trae su tabla).
  */
 export const PAUSAS = { alEscribir: 600, alElegir: 120 };
+
+/** El recibo oficial, que se vuelve a dibujar sólo si cambia el recibo. */
+const Recibo = memo(ReciboOficial);
+
+/**
+ * Espera a que el navegador dibuje lo que ya cambió; lo que siga corre en otra
+ * tarea. Con la pestaña oculta no hay dibujo que esperar: sigue a los 100 ms.
+ */
+const dejarDibujar = () =>
+  new Promise((seguir) => {
+    const tope = setTimeout(seguir, 100);
+    requestAnimationFrame(() => {
+      clearTimeout(tope);
+      setTimeout(seguir, 0);
+    });
+  });
 
 const money = (n) =>
   "$" + Number(n || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -202,14 +234,16 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   const tituloReciboRef = useRef(null);
   const reciboRef = useRef(null);
   // Recalcular sola (1/12/2026; el porqué de cada uno está arriba de todo).
-  // - calculoAutomatico: el recibo que acaba de llegar lo pidió la calculadora
-  //   y no la persona: no se mueve el foco ni la página.
+  // - reciboSolo: el último recibo que pidió la calculadora y no la persona.
+  //   Cuando es el que llega a la pantalla, no se mueve el foco ni la página.
+  // - espera: el reloj que falta para recalcular sola.
   // - recalculoFallido: quiso recalcular sola y no pudo (un dato no sirve, o no
   //   se leyó la escala): se avisa, y queda "Recalcular". Cualquier cambio lo apaga.
   // - ultimoCambio: "texto" o "eleccion", para saber cuánto esperar.
   // - turno: sube con cada cálculo pedido; sólo el último pone su recibo.
   // - tablaDe: el mes del que ya llegó la tabla de contribuciones.
-  const calculoAutomatico = useRef(false);
+  const reciboSolo = useRef(null);
+  const espera = useRef(null);
   const [recalculoFallido, setRecalculoFallido] = useState(false);
   const ultimoCambio = useRef("eleccion");
   const turno = useRef(0);
@@ -217,7 +251,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   useEffect(() => {
     if (!resultadoLiquidacion) return;
     // Recalculó sola: el foco y la página quedan donde la persona los tiene.
-    if (calculoAutomatico.current) return;
+    if (reciboSolo.current === resultadoLiquidacion) return;
     // La misma consulta que `lg:` de Tailwind, en rem: en px no coincidía con la grilla si la fuente del navegador no es la de fábrica.
     const unaColumna = typeof window !== "undefined" && Boolean(window.matchMedia?.("not all and (min-width: 64rem)")?.matches);
     if (unaColumna) reciboRef.current?.scrollIntoView?.({ block: "start" });
@@ -429,10 +463,18 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
       setRecalculoFallido(true);
       return;
     }
-    setErrores(revision.errores);
+    // Si no había errores y no hay, no cambia nada: así el toque no vuelve a dibujar el formulario.
+    setErrores((antes) => (revision.hayErrores || Object.keys(antes).length > 0 ? revision.errores : antes));
     if (revision.hayErrores) {
       enfocarCampo(Object.keys(revision.errores)[0]);
       return;
+    }
+
+    if (!automatico) {
+      // Ya la hace el botón: la cuenta que iba a salir sola sobra.
+      clearTimeout(espera.current);
+      await dejarDibujar();
+      if (yaNoEsElUltimo()) return;
     }
 
     try {
@@ -442,7 +484,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
 
       if (!escala) {
         setErrorCalculo(`No están cargados los importes de ${nombreDePeriodo(periodoSeleccionado)} para este convenio. Elegí otro período.`);
-        if (automatico) setRecalculoFallido(true);
+        setRecalculoFallido(true);
         return;
       }
 
@@ -458,7 +500,6 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
         console.warn("No se pudieron cargar parámetros de Ganancias:", err);
       }
       if (yaNoEsElUltimo()) return;
-      if (tablaDeGanancias) setPeriodoGanancias(tablaDeGanancias.periodo);
 
       // Enviamos las reglas, los montos y lo que cargó el usuario a nuestro Motor ciego
       const reciboArmado = procesarRecibo(convenio, escala, revision.valores, paramsGanancias, {
@@ -467,19 +508,21 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
         tablaContribuciones: tablaContribuciones === undefined ? null : tablaContribuciones,
         periodoContribuciones,
       });
-      calculoAutomatico.current = automatico;
+      if (automatico) reciboSolo.current = reciboArmado;
       // ¿Calificó el recibo que estaba? Entonces el nuevo lleva su propia tira.
       const enMedidas = typeof window !== "undefined" && window.location.hash === HASH_DE_MEDIDAS;
-      if (calificadoEste.current || enMedidas) {
-        calificadoEste.current = false;
-        setTira((n) => n + 1);
-      }
-      setCalculosEnLaVisita((n) => n + 1);
-      setOrigenDelRecibo(deUnLink ? "link" : "manual");
-      setResultadoLiquidacion(reciboArmado);
-      setEntradasUsadas({ ...valoresUsuario });
-      setPeriodoUsado(periodoSeleccionado);
-      setRecalculoFallido(false);
+      const otraTira = calificadoEste.current || enMedidas;
+      calificadoEste.current = false;
+      startTransition(() => {
+        if (otraTira) setTira((n) => n + 1);
+        if (tablaDeGanancias) setPeriodoGanancias(tablaDeGanancias.periodo);
+        setCalculosEnLaVisita((n) => n + 1);
+        setOrigenDelRecibo(deUnLink ? "link" : "manual");
+        setResultadoLiquidacion(reciboArmado);
+        setEntradasUsadas({ ...valoresUsuario });
+        setPeriodoUsado(periodoSeleccionado);
+        setRecalculoFallido(false);
+      });
       // La URL guarda la simulación: un F5 la vuelve a calcular, y se puede
       // compartir. Lo que venga después del # se conserva (#medidas, de la
       // calificación): con sólo "?…" se perdía.
@@ -490,7 +533,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     } catch (error) {
       if (yaNoEsElUltimo()) return;
       setErrorCalculo(error.message);
-      if (automatico) setRecalculoFallido(true);
+      setRecalculoFallido(true);
     }
   };
 
@@ -539,6 +582,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
   useEffect(() => {
     if (!resultadoLiquidacion || !desactualizado || recalculoFallido || tablaDe !== periodoSeleccionado) return undefined;
     const reloj = setTimeout(() => recalcularSola(), ultimoCambio.current === "texto" ? pausas.alEscribir : pausas.alElegir);
+    espera.current = reloj;
     return () => clearTimeout(reloj);
   }, [resultadoLiquidacion, desactualizado, recalculoFallido, tablaDe, periodoSeleccionado, valoresUsuario, pausas]);
   // El aviso "Cambiaste datos" queda para cuando no pudo recalcular sola.
@@ -1104,7 +1148,7 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                     costo total empleador, bruto, haberes y aportes, neto,
                     detalle de la composición salarial y torta. Las celdas las
                     arma lib/reciboOficial.js. */}
-                <ReciboOficial resultado={resultadoLiquidacion} convenio={convenio} entradas={entradasUsadas} periodoId={periodoUsado} />
+                <Recibo resultado={resultadoLiquidacion} convenio={convenio} entradas={entradasUsadas} periodoId={periodoUsado} />
 
                 {/* Notas al pie del recibo. Ganancias siempre dice algo: que
                     corresponde (arriba, como línea), que no corresponde y por

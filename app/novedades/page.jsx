@@ -28,7 +28,7 @@ export const runtime = "edge";
 const EN_LA_TAPA = 20;
 
 export const metadata = metadataDePagina({
-  title: "Novedades",
+  title: "Novedades de paritarias y escalas salariales",
   description: "Novedades de liquidar.ar: paritarias, escalas y avisos de cada convenio, y cambios de la calculadora.",
   canonical: "/novedades",
 });

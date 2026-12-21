@@ -19,9 +19,14 @@
 // letra de la tabla sube de 14 a 15 px en la compu (en el celular sigue en 13:
 // es lo que deja entrar tres meses sin deslizar). No cambian la forma de la
 // planilla, los textos ni los números.
+//
+// Desde el 21/12/2026 la usa también la página del convenio, con el mes que
+// rige y el de al lado: ahí lleva un botón junto al título (`accion`). Ese
+// día se midió que tres meses entran a 390 px sólo si los importes no llevan
+// centavos; con centavos, o a 360 px, la tabla se desliza.
 import Link from "@/components/Link";
 import { nombreDeLosMeses } from "@/lib/escalasDeAcuerdo";
-import { FOCO, LINK_DE_TEXTO } from "@/components/piel";
+import { FOCO, LINK_DE_TEXTO, TITULO_DE_SECCION } from "@/components/piel";
 
 const numero = (minimo, maximo = minimo) => (n) =>
   n === null || n === undefined ? "—" : Number(n).toLocaleString("es-AR", { minimumFractionDigits: minimo, maximumFractionDigits: maximo });
@@ -30,8 +35,6 @@ const numero = (minimo, maximo = minimo) => (n) =>
 const sinHuerfana = (texto) => String(texto).replace(/ (\S{1,3})$/, "\u00a0$1");
 
 const LINK = `${LINK_DE_TEXTO} ${FOCO}`;
-/** El título de la sección ("Básicos de noviembre de 2026"). */
-const TITULO_DE_SECCION = "text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-tinta";
 
 /**
  * Una tabla con una fila por concepto y una columna por mes.
@@ -116,8 +119,9 @@ function Planilla({ titulo, descripcion, encabezado, columnas, grupos, formato, 
  * @param enOtraPagina [{ acuerdo, periodos }] los meses de la vigencia que se ven en otro acuerdo
  * @param convenio     { nombre, cct }
  * @param convenioId   el id de la URL
+ * @param accion       un botón al lado del título, si la página lo necesita
  */
-export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, convenioId }) {
+export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, convenioId, accion = null }) {
   if (!vista && !enOtraPagina.length) return null;
   const id = encodeURIComponent(convenioId);
   const deConvenio = convenio && convenio.nombre ? ` de ${convenio.nombre}` : "";
@@ -175,14 +179,21 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
   // En la compu, hasta cuatro meses dejan lugar al costado para los viáticos y
   // el detalle de cada mes; con más, la tabla necesita todo el ancho. En el
   // celular va todo en una columna, en este mismo orden.
+  // `grid-cols-1` es una columna que se puede achicar (`minmax(0, 1fr)`). Sin
+  // eso, en el celular la columna tomaba el ancho de la tabla más ancha y la
+  // tarjeta se salía de la pantalla; como la página recorta lo que se sale, el
+  // último mes quedaba cortado y no había cómo deslizarlo (21/12/2026).
   const alCostado = tabla.periodos.length <= 4 && (mesPorMes || viaticos);
 
   return (
     <section aria-labelledby="escalas-del-acuerdo" className="mt-8">
-      <h2 id="escalas-del-acuerdo" className={TITULO_DE_SECCION}>Básicos de {vista.meses}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 id="escalas-del-acuerdo" className={TITULO_DE_SECCION}>Básicos de {vista.meses}</h2>
+        {accion}
+      </div>
       {unMes && conFrases.length ? <p className="mt-1.5 max-w-prose text-[15px] text-tinta-suave">{conFrases[0].frases.join(" ")}</p> : null}
 
-      <div className={alCostado ? "mt-4 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start" : "mt-4 space-y-6"}>
+      <div className={alCostado ? "mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start" : "mt-4 space-y-6"}>
         <div className={`space-y-6 ${!alCostado && tabla.periodos.length <= 2 ? "max-w-2xl" : ""}`}>
           <div>
             <Planilla

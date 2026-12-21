@@ -17,9 +17,14 @@ import { fechaLarga } from "@/lib/fechas";
 import { etiquetaDeTipo, etiquetaDeFormato } from "@/lib/acuerdosPublicados";
 import { TARJETA, CHIP, BOTON_PRINCIPAL, BOTON_SUAVE, FOCO } from "@/components/piel";
 
-/** @param acuerdos ya con `slug` resuelto (lib/acuerdosPublicados.js) */
-export default function ListaAcuerdos({ acuerdos, convenioId }) {
+/**
+ * @param acuerdos ya con `slug` resuelto (lib/acuerdosPublicados.js)
+ * @param nivel    el del título de cada tarjeta: 2 debajo del h1, 3 si la lista
+ *                 va debajo de un h2 (con la escala arriba, 21/12/2026)
+ */
+export default function ListaAcuerdos({ acuerdos, convenioId, nivel = 2 }) {
   const id = encodeURIComponent(convenioId);
+  const Titulo = `h${nivel}`;
   return (
     // Tantas columnas de 300 px o más como entren: una en el celular, cuatro en
     // una compu de 1440 px. Las tarjetas de una fila miden lo mismo y los
@@ -35,9 +40,9 @@ export default function ListaAcuerdos({ acuerdos, convenioId }) {
                 {fechaLarga(a.fecha)}
               </time>
             </div>
-            <h2 className="mt-3.5 text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
+            <Titulo className="mt-3.5 text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
               <Link href={`/acuerdos/${id}/${a.slug}`} className={`rounded-[4px] underline-offset-4 hover:underline ${FOCO}`}>{a.titulo}</Link>
-            </h2>
+            </Titulo>
             {a.vigencia ? <p className="mt-1.5 text-[15px] leading-normal text-tinta-suave [overflow-wrap:anywhere]">Vigencia: {a.vigencia}</p> : null}
             {a.archivoUrl || a.fuenteUrl ? (
               <div className="mt-auto flex flex-wrap gap-2 pt-4">

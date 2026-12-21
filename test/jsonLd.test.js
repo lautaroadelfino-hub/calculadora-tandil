@@ -9,6 +9,9 @@ describe("datos estructurados", () => {
     expect(s["@graph"].map((n) => n["@type"])).toEqual(["WebSite", "Organization"]);
     expect(s["@graph"][0].publisher["@id"]).toBe(s["@graph"][1]["@id"]);
     expect(s["@graph"][1].logo).toBe("https://liquidar.ar/brand/logo-liquidar.svg");
+    // Arriba de cada resultado Google ponía el dominio y no el nombre (21/12/2026).
+    expect(s["@graph"][0].name).toBe("LiquidAR");
+    expect(s["@graph"][0].alternateName).toEqual(["Liquidar", "liquidar.ar"]);
   });
 
   it("las migas llevan posición y URL absoluta", () => {

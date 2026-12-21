@@ -38,6 +38,25 @@ vi.mock("@/lib/firestoreRest", async () => {
   };
 });
 
+// El motor, el de verdad, con un espía: para saber cuándo se hace la cuenta.
+vi.mock("@/lib/motorLiquidacion", async (importOriginal) => {
+  const motor = await importOriginal();
+  return { ...motor, procesarRecibo: vi.fn(motor.procesarRecibo) };
+});
+
+// El recibo oficial, el de verdad, contando cuántas veces se dibuja.
+const dibujosDelRecibo = vi.hoisted(() => ({ n: 0 }));
+vi.mock("@/components/calculadora/ReciboOficial", async (importOriginal) => {
+  const { createElement } = await import("react");
+  const { default: ReciboOficial } = await importOriginal();
+  return {
+    default: function ReciboContado(props) {
+      dibujosDelRecibo.n += 1;
+      return createElement(ReciboOficial, props);
+    },
+  };
+});
+
 // La calificación del pie del recibo tampoco sale a la red: se mira qué se mandaría.
 vi.mock("@/lib/calificaciones", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -409,7 +428,8 @@ describe("la calculadora de Comercio", () => {
       const inicial = await cargarDatosDeCalculadora(ID, `?${busqueda}`);
       render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
       await screen.findByRole("heading", { name: "Simulación de recibo" });
-      fireEvent.click(screen.getByLabelText(/^4 de 5 estrellas/));
+      // La tira llega un instante después que el recibo (21/12/2026).
+      fireEvent.click(await screen.findByLabelText(/^4 de 5 estrellas/));
       await vi.waitFor(() => expect(enviarCalificacion).toHaveBeenCalledTimes(1));
       const origen = enviarCalificacion.mock.calls[0][0].writes[0].update.fields.origen.stringValue;
       cleanup();
@@ -1260,5 +1280,83 @@ describe("lo que se pregunta al tildar el SAC", () => {
     expect(screen.getByLabelText("Liquidar sólo el SAC").checked).toBe(true);
     expect(filaDelTrabajador("SAC (medio aguinaldo)").cells[3].textContent).toBe("$ 500.000,00");
     expect(filas().some((c) => /^Sueldo Básico/.test(c))).toBe(false);
+  });
+});
+
+describe("al tocar 'Calcular liquidación' la página responde enseguida (21/12/2026)", () => {
+  // Google midió 361 ms entre el toque y lo que se ve (INP) en los celulares
+  // de quienes nos visitan; el límite es 200. La cuenta y el recibo corrían
+  // adentro del toque. Ahora el navegador dibuja primero.
+
+  it("la cuenta no se hace adentro del toque: el navegador dibuja primero y el recibo llega después", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    // El dibujo que sigue al toque queda en espera hasta que el test lo suelte.
+    const cuadros = [];
+    vi.stubGlobal("requestAnimationFrame", (f) => cuadros.push(f));
+    try {
+      procesarRecibo.mockClear();
+      fireEvent.click(botonCalcular());
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      expect(cuadros.length).toBeGreaterThan(0);
+      expect(procesarRecibo).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    cuadros.forEach((f) => f(performance.now()));
+    const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
+    expect(procesarRecibo).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(titulo);
+  });
+
+  it("si un dato está mal, el aviso y el foco salen en el acto, como antes", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    const horas = screen.getByLabelText("Horas Semanales (Jornada)");
+    fireEvent.change(horas, { target: { value: "-5" } });
+    fireEvent.click(botonCalcular());
+    expect(screen.getByText("No puede ser negativo.")).toBeTruthy();
+    expect(document.activeElement).toBe(horas);
+  });
+
+  it("si aprieta el botón justo cuando iba a recalcular sola, el recibo es el que pidió: baja hasta él y le da el foco al título", async () => {
+    const llamadas = [];
+    Element.prototype.scrollIntoView = function () {
+      llamadas.push(this);
+    };
+    // Una sola columna, como en el celular: ahí el botón baja hasta el recibo.
+    window.matchMedia = vi.fn((q) => ({ matches: q === "not all and (min-width: 64rem)", media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      // La pausa de recalcular sola es más corta que el dibujo que espera el botón:
+      // si el botón no la apagara, saldría el cálculo solo, que no mueve nada.
+      const inicial = await cargarDatosDeCalculadora(ID);
+      render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={{ alEscribir: 1, alElegir: 1 }} />);
+      fireEvent.click(botonCalcular());
+      await screen.findByRole("heading", { name: "Simulación de recibo" });
+      await vi.waitFor(() => expect(llamadas).toHaveLength(1));
+      const campo = screen.getByLabelText("Años de Antigüedad");
+      campo.focus();
+      fireEvent.change(campo, { target: { value: "8" } });
+      fireEvent.click(botonCalcular());
+      await reciboAlDia();
+      await vi.waitFor(() => expect(llamadas).toHaveLength(2));
+      expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Simulación de recibo" }));
+      expect(importeDeFranja("Sueldo neto $")).toBe(money(netoEsperado({ ...inicial.valores, antiguedad_años: 8 }, ultimoPeriodo)));
+    } finally {
+      delete Element.prototype.scrollIntoView;
+      delete window.matchMedia;
+    }
+  });
+
+  it("escribir en el formulario no vuelve a dibujar las tablas del recibo: las dibuja el recibo nuevo", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} pausas={{ alEscribir: 300, alElegir: 300 }} />);
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const antes = dibujosDelRecibo.n;
+    for (const valor of ["1", "12"]) fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: valor } });
+    expect(dibujosDelRecibo.n).toBe(antes);
+    await reciboAlDia();
+    expect(dibujosDelRecibo.n).toBeGreaterThan(antes);
   });
 });

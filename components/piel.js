@@ -26,6 +26,9 @@ export const ANCHO_DE_PAGINA = "mx-auto w-full max-w-[1536px] min-h-[calc(100svh
 /** El título (h1) de una página que no lleva el encabezado de un convenio. */
 export const TITULO_DE_PAGINA = "text-balance text-[clamp(34px,4.2vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]";
 
+/** El título (h2) de una parte de la página: "Básicos de noviembre de 2026", "Acuerdos y escalas". */
+export const TITULO_DE_SECCION = "text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-tinta";
+
 /** Una tarjeta: papel, borde fino y la sombra en dos capas (de noche, un filo). El relleno lo pone cada una. */
 export const TARJETA = "rounded-tarjeta-compacta border border-linea bg-papel shadow-tarjeta-compacta";
 

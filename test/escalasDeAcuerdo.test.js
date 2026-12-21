@@ -18,7 +18,9 @@ import {
   frasesDelMes,
   valoresDelMes,
   nombreDeLosMeses,
+  mesesVigentes,
   TOPE_DE_COLUMNAS,
+  MESES_A_LA_VISTA,
 } from "../lib/escalasDeAcuerdo.js";
 import convenioCamioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import escalasCamioneros from "./fixtures/camioneros-cct-40-89.escalas.json";
@@ -383,5 +385,39 @@ describe("nombreDeLosMeses", () => {
     expect(nombreDeLosMeses(["2026-12", "2027-01"])).toBe("diciembre de 2026 a enero de 2027");
     expect(nombreDeLosMeses(["2026-04", "2026-07"])).toBe("abril de 2026, julio de 2026");
     expect(nombreDeLosMeses([])).toBe("");
+  });
+});
+
+describe("mesesVigentes: los meses de la página de un convenio (21/12/2026)", () => {
+  const CARGADOS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+
+  it("el mes que rige y el de antes: dos meses entran en un celular sin deslizar", () => {
+    expect(mesesVigentes(CARGADOS, "2026-12")).toEqual(["2026-11", "2026-12"]);
+    expect(MESES_A_LA_VISTA).toBe(2);
+  });
+
+  it("con el mes que sigue ya publicado, entra él y sale el de antes", () => {
+    expect(mesesVigentes([...CARGADOS, "2027-01"], "2026-12")).toEqual(["2026-12", "2027-01"]);
+    // Dos meses por adelantado: sólo el que sigue.
+    expect(mesesVigentes([...CARGADOS, "2027-01", "2027-02"], "2026-12")).toEqual(["2026-12", "2027-01"]);
+  });
+
+  it("si el mes de hoy no está cargado, rige el último anterior", () => {
+    expect(mesesVigentes(CARGADOS, "2027-02")).toEqual(["2026-11", "2026-12"]);
+    expect(mesesVigentes(["2026-07", "2026-09", "2026-10"], "2026-08")).toEqual(["2026-07", "2026-09"]);
+  });
+
+  it("con uno solo, ése; sin ninguno, nada", () => {
+    expect(mesesVigentes(["2026-12"], "2026-12")).toEqual(["2026-12"]);
+    expect(mesesVigentes([], "2026-12")).toEqual([]);
+    expect(mesesVigentes(undefined, "2026-12")).toEqual([]);
+  });
+
+  it("no le importa el orden, los repetidos ni lo que no es un mes", () => {
+    expect(mesesVigentes(["2026-12", "2026-10", "basura", "2026-11", "2026-12", "2026-09"], "2026-12")).toEqual(["2026-11", "2026-12"]);
+  });
+
+  it("si todos son futuros, arranca por el más cercano", () => {
+    expect(mesesVigentes(["2027-03", "2027-04", "2027-05"], "2026-12")).toEqual(["2027-03", "2027-04"]);
   });
 });

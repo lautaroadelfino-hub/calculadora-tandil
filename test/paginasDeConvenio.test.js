@@ -11,7 +11,7 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import PaginaAcuerdos from "../app/acuerdos/[convenioId]/page.jsx";
+import PaginaAcuerdos, { generateMetadata as metadataDeLaLista } from "../app/acuerdos/[convenioId]/page.jsx";
 import PaginaAcuerdo, { generateMetadata as metadataDelAcuerdo } from "../app/acuerdos/[convenioId]/[slug]/page.jsx";
 import IndiceAcuerdos from "../app/acuerdos/page.jsx";
 import PaginaNovedades from "../app/novedades/[convenioId]/page.jsx";
@@ -224,7 +224,7 @@ describe("/acuerdos/<convenio>/<slug>: la página de un acuerdo", () => {
   it("la metadata lleva el título del acuerdo, el convenio y el canonical con el slug", async () => {
     vi.stubGlobal("fetch", firestoreSimulado());
     const m = await metadataDelAcuerdo(params2("camioneros-cct-40-89", "escala-salarial-agosto-2026"));
-    expect(m.title).toBe("Escala salarial agosto 2026 · Camioneros (CCT 40/89)");
+    expect(m.title).toEqual({ absolute: "Escala salarial Camioneros agosto 2026 (CCT 40/89)" });
     expect(m.alternates.canonical).toBe("/acuerdos/camioneros-cct-40-89/escala-salarial-agosto-2026");
     expect(m.openGraph.url).toBe(m.alternates.canonical);
     expect((await metadataDelAcuerdo(params2("camioneros-cct-40-89", "no-existe"))).title).toBe("Acuerdos y escalas");
@@ -261,11 +261,13 @@ describe("/acuerdos/<convenio>/<slug>: la página de un acuerdo", () => {
     expect(h).toContain("vale el documento");
   });
 
-  it("con la escala a la vista, la descripción para Google dice cuántas categorías y de qué mes", async () => {
+  it("con la escala a la vista, la descripción para Google dice que está entera, de qué mes y cuántas categorías tiene", async () => {
+    // El convenio de prueba no tiene formulario: no hay categoría de referencia
+    // y falta la oración del básico (test/textoConvenio.test.js).
     vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
     const m = await metadataDelAcuerdo(params2("camioneros-cct-40-89", "escala-salarial-agosto-2026"));
-    expect(m.title).toBe("Escala salarial agosto 2026 · Camioneros (CCT 40/89)");
-    expect(m.description).toBe("Básico de las 2 categorías de Camioneros (CCT 40/89) en agosto de 2026. Descargá el documento y calculá el sueldo con la escala vigente.");
+    expect(m.title).toEqual({ absolute: "Escala salarial Camioneros agosto 2026 (CCT 40/89)" });
+    expect(m.description).toBe("La escala completa de Camioneros (CCT 40/89) de agosto de 2026, con sus 2 categorías, y el documento para descargar.");
   });
 
   it("un acuerdo muestra los meses que son suyos y lleva a la escala de los demás", async () => {
@@ -444,5 +446,84 @@ describe("los acuerdos, con la piel del rediseño (1/12/2026)", () => {
     expect(tabla).not.toContain("bg-white");
     expect(tabla).toContain("bg-papel");
     expect(tabla).toContain("text-tinta");
+  });
+});
+
+describe("/acuerdos/<convenio> con la escala que rige (21/12/2026)", () => {
+  // La página no mostraba ni un importe y en Google estaba en segunda. Ahora
+  // empieza por los básicos del mes que rige y los de antes, y los acuerdos
+  // siguen abajo. Las escalas de prueba son julio y agosto de 2026: desde
+  // agosto, rige agosto.
+
+  it("arriba, los básicos del mes que rige y del anterior, con la tabla de la página de un acuerdo", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(h).toMatch(/<h1[^>]*>Escala salarial y acuerdos de Camioneros<\/h1>/);
+    expect(h).toMatch(/<h2[^>]*>Básicos de julio a agosto de 2026<\/h2>/);
+    expect(h).toMatch(/<th scope="row"[^>]*>Conductor de primera categoría<\/th>/);
+    expect(h).toContain("1.000.000,00");
+    expect(h).toContain("1.100.000,00");
+    // La escala va antes que los acuerdos.
+    expect(h.indexOf("<table")).toBeLessThan(h.indexOf("Escala salarial agosto 2026"));
+  });
+
+  it("en el celular, la grilla de la escala no se estira más que la pantalla: la tabla que no entra se desliza", async () => {
+    // Sin una columna que se pueda achicar, la tarjeta tomaba el ancho de la
+    // tabla y la página, que recorta lo que se sale, escondía el último mes.
+    // Es la misma grilla de la página de un acuerdo de varios meses.
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    const grillas = h.match(/class="[^"]*lg:grid-cols-\[minmax\(0,3fr\)_minmax\(0,2fr\)\][^"]*"/g) || [];
+    expect(grillas.length).toBe(1);
+    expect(grillas[0].split(/[\s"]/)).toContain("grid-cols-1");
+  });
+
+  it("al lado del título de la escala, un botón lleva a los acuerdos; ellos siguen con su descarga, con un h3 debajo de su h2", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(h).toMatch(/<a href="#acuerdos" class="[^"]*rounded-full[^"]*">Ver los 2 acuerdos<\/a>/);
+    expect(h).toMatch(/<h2 id="acuerdos" class="[^"]*scroll-mt-\[calc\(var\(--h-header\)\+1rem\)\][^"]*">Acuerdos y escalas<\/h2>/);
+    expect(h).toMatch(/<h3[^>]*><a [^>]*href="\/acuerdos\/camioneros-cct-40-89\/escala-salarial-agosto-2026"[^>]*>Escala salarial agosto 2026<\/a><\/h3>/);
+    expect(h).not.toMatch(/<h2[^>]*><a [^>]*href="\/acuerdos\/camioneros-cct-40-89\//);
+    expect(h).toContain('href="https://storage/a1.pdf"');
+    expect(h).not.toMatch(/[→←]/);
+  });
+
+  it("lleva las migas de pan para Google", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(h).toContain('"@type":"BreadcrumbList"');
+    expect(h).toContain('"item":"https://liquidar.ar/acuerdos/camioneros-cct-40-89"');
+  });
+
+  it("sin escalas cargadas, la página de antes: el convenio arriba y los acuerdos", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado());
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(h).not.toContain("<table");
+    expect(h).not.toContain('href="#acuerdos"');
+    expect(h).not.toContain("Escala salarial y acuerdos de");
+    expect(h).toContain("Escala salarial agosto 2026");
+  });
+
+  it("si las escalas no se pueden leer, los acuerdos salen igual, sin la tabla, y se indexa", async () => {
+    const base = firestoreSimulado({ escalas: ESCALAS });
+    vi.stubGlobal("fetch", vi.fn(async (url) => (String(url).includes("/escalas") ? { ok: false, status: 500, json: async () => ({}) } : base(url))));
+    const silencio = vi.spyOn(console, "error").mockImplementation(() => {});
+    const h = await html(PaginaAcuerdos(params("camioneros-cct-40-89")));
+    expect(h).toContain("Escala salarial agosto 2026");
+    expect(h).toContain("Descargar PDF");
+    expect(h).not.toContain("<table");
+    expect(h).not.toContain("noindex");
+    silencio.mockRestore();
+  });
+
+  it("el título para Google nombra la escala, el convenio y el mes que rige; sin escala, el de antes", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ escalas: ESCALAS }));
+    const m = await metadataDeLaLista(params("camioneros-cct-40-89"));
+    expect(m.title).toEqual({ absolute: "Escala salarial Camioneros agosto 2026 y acuerdos (CCT 40/89)" });
+    expect(m.alternates.canonical).toBe("/acuerdos/camioneros-cct-40-89");
+    vi.stubGlobal("fetch", firestoreSimulado());
+    expect((await metadataDeLaLista(params("camioneros-cct-40-89"))).title).toEqual({ absolute: "Acuerdos y escalas de Camioneros (CCT 40/89)" });
+    expect((await metadataDeLaLista(params("no-existe"))).title).toBe("Acuerdos y escalas");
   });
 });

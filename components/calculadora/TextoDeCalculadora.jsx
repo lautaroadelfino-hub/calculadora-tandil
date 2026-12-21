@@ -9,9 +9,12 @@
 // de 24 px de radio y colores por su función, que de noche cambian solos.
 import Link from "@/components/Link";
 import { fechaCorta } from "@/lib/fechas";
+import { FOCO, LINK_DE_TEXTO } from "@/components/piel";
+
+const LINK = `${LINK_DE_TEXTO} ${FOCO}`;
 
 /**
- * @param parrafo    { texto, ultimoAcuerdo } de parrafoDeConvenio()
+ * @param parrafo    { texto, ultimoAcuerdo, hayEscala } de parrafoDeConvenio()
  * @param preguntas  [{ id, pregunta, respuesta }] de preguntasFrecuentes()
  * @param convenioId para el link al último acuerdo
  */
@@ -22,13 +25,17 @@ export default function TextoDeCalculadora({ convenio, convenioId, parrafo, preg
       <h2 id="que-calcula" className="text-[20px] font-semibold text-tinta">Qué calcula</h2>
       <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-tinta-suave">
         {parrafo.texto}
+        {/* La página de los acuerdos muestra la escala entera (21/12/2026). */}
+        {parrafo.hayEscala ? (
+          <>
+            {" "}El básico de cada categoría está en la{" "}
+            <Link href={`/acuerdos/${encodeURIComponent(convenioId)}`} className={LINK}>escala salarial de {convenio.nombre}</Link>.
+          </>
+        ) : null}
         {ua ? (
           <>
             {" "}Último acuerdo cargado:{" "}
-            <Link
-              href={`/acuerdos/${encodeURIComponent(convenioId)}/${ua.slug}`}
-              className="rounded-[4px] font-semibold text-tinta underline decoration-borde-hover underline-offset-4 hover:decoration-tinta focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal"
-            >
+            <Link href={`/acuerdos/${encodeURIComponent(convenioId)}/${ua.slug}`} className={LINK}>
               {ua.titulo}
             </Link>{" "}
             ({fechaCorta(ua.fecha)}).
