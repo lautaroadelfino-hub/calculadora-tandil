@@ -527,7 +527,12 @@ mandale esa hoja primero.
   publicada tiene su página en el sitemap. **No hace
   falta pedirle nada a Google cada mes**: un acuerdo publicado entra solo al
   sitemap. "Solicitar indexación" (Inspección de URLs) es un atajo para
-  cuando algo tiene que aparecer rápido. Cómo se revisa y qué había el
+  cuando algo tiene que aparecer rápido, y Google deja once por día.
+  Desde el 21/12/2026 las novedades tienen además un feed,
+  `/novedades/feed.xml` (`lib/feedDeNovedades.js`), que `/robots.txt` nombra
+  como un segundo mapa y que está cargado en Search Console (Sitemaps).
+  Cada vez que se escribe una novedad, desde el panel o desde la API de
+  cargas, se le avisa al hub de Google (WebSub) que el feed cambió. Cómo se revisa y qué había el
   27/11/2026 y el 21/12/2026 (qué estaba indexado, qué no y por qué) está en
   `docs/indexacion.md`.
 - **A `/admin` entra cualquier usuario autenticado de Firebase, pero guardar

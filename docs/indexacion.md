@@ -200,6 +200,46 @@ El 21/12/2026, antes de publicar esto, Google aceptó cuatro pedidos: la
 escala de Camioneros de diciembre de 2026, la nota de SICOSS 48, el acuerdo
 de Comercio del 27/10/2026 y `/novedades/comercio-cct-130-75`.
 
+Después de publicarlo (PR #58), siete más: las tres `/acuerdos/<convenio>`,
+las tres calculadoras y la escala de Camioneros de noviembre de 2026. El
+pedido doce, `/novedades/gastronomicos-cct-389-04`, dio "Cuota superada":
+Google deja once por día, como el 27/11. Esa página está como "Rastreada:
+actualmente sin indexar", con el último rastreo del 2/11/2026, cuando
+estaba vacía.
+
+### El feed de las novedades
+
+Pedir páginas a mano, de a once por día, no es la forma de que Google
+encuentre lo nuevo; el dueño lo dijo: "es un embole indexar a mano y con un
+límite de 11 por día". Lo que se miró el 21/12/2026:
+
+- El aviso de que cambió el sitemap (el "ping") Google lo apagó en 2023.
+  Ahora se guía por la fecha de cambio de cada página en el sitemap, que
+  este sitio ya pone bien.
+- La API de indexación de Google es sólo para avisos de empleo y
+  transmisiones en vivo. Usarla para otras páginas va contra sus reglas.
+- IndexNow avisa en el momento, pero Google no lo usa: es para Bing.
+- Lo que Google sí recomienda es tener, además del sitemap, un feed con lo
+  último, y el feed se le puede avisar en el momento (WebSub).
+
+Las estadísticas de rastreo (Ajustes → Estadísticas de rastreo, actualizadas
+al 19/12/2026) dan 840 pedidos de Google en 90 días, unos 9 por día. El 28 %
+fueron páginas HTML (el resto, imágenes y archivos del sitio). El 93 % fue
+para volver a mirar algo que ya conocía y el 7 % para descubrir. La
+respuesta tardó 768 ms en promedio.
+
+Desde el 21/12/2026:
+
+- `/novedades/feed.xml` (`lib/feedDeNovedades.js`) es un feed Atom con las
+  mismas novedades que `/novedades`. Cada una lleva adonde lleva su botón
+  (la escala, el acuerdo, la nota) o, si no tiene, a su tarjeta. El feed
+  declara el hub de Google (`https://pubsubhubbub.appspot.com/`).
+- `/robots.txt` lo nombra como un segundo mapa, después del sitemap, y está
+  cargado en Search Console, en Sitemaps.
+- El panel y la API de cargas le avisan al hub cada vez que escriben una
+  novedad. El aviso nunca frena la escritura.
+- Las páginas de novedades y las notas lo anuncian en el `<head>`.
+
 ## Para la próxima revisión
 
 Mirar primero Rendimiento → Páginas: si los acuerdos sueltos empiezan a
@@ -212,3 +252,7 @@ Desde el 21/12/2026: si `/acuerdos/<convenio>` sale para "escala salarial
 <convenio> <mes>", y si la calculadora de Comercio sale para "cuánto está la
 hora". El INP de Métricas web principales es el de los últimos 28 días: la
 mejora se ve recién a mediados de enero.
+
+Y en Sitemaps, si Google lee el feed y cuántas páginas descubrió por él. En
+Estadísticas de rastreo, si sube la parte de "Detección" (el 7 % del
+21/12/2026). Antes de pedir una página a mano, fijarse si ya la descubrió.

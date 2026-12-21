@@ -16,7 +16,14 @@
 // dejó afuera. El noindex va en el cuerpo, como en SinDatos: React lo sube al
 // <head>, y entre este y el "index" general Google toma el más restrictivo.
 import { listarColeccion } from "@/lib/firestoreRest";
-import { novedadesPublicadas, seccionesDeNovedades, CAMPOS_DE_NOVEDAD } from "@/lib/novedadesPublicadas";
+import {
+  novedadesPublicadas,
+  seccionesDeNovedades,
+  CAMPOS_DE_NOVEDAD,
+  EN_LA_TAPA,
+  TITULO_DE_NOVEDADES,
+  DESCRIPCION_DE_NOVEDADES,
+} from "@/lib/novedadesPublicadas";
 import { metadataDePagina } from "@/lib/metadataConvenio";
 import EncabezadoNovedades, { ANCHO_DE_NOVEDADES } from "@/components/EncabezadoNovedades";
 import ListaNovedades from "@/components/ListaNovedades";
@@ -24,13 +31,13 @@ import SinDatos from "@/components/SinDatos";
 
 export const runtime = "edge";
 
-/** Cuántas entran en la página de todas. Las más viejas siguen en la página de su convenio. */
-const EN_LA_TAPA = 20;
-
+// Cuántas entran (EN_LA_TAPA), el título y la descripción son los mismos que
+// los del feed (lib/feedDeNovedades.js), que la página anuncia en el <head>.
 export const metadata = metadataDePagina({
-  title: "Novedades de paritarias y escalas salariales",
-  description: "Novedades de liquidar.ar: paritarias, escalas y avisos de cada convenio, y cambios de la calculadora.",
+  title: TITULO_DE_NOVEDADES,
+  description: DESCRIPCION_DE_NOVEDADES,
   canonical: "/novedades",
+  feed: true,
 });
 
 export default async function PaginaNovedades() {

@@ -24,8 +24,7 @@
 // veía ninguna novedad. Y el tag se mostraba crudo ("release"), cosa que marcó
 // la auditoría del 5/10/2026.
 import { fechaLarga } from "@/lib/fechas";
-import { idDeNotaEnRuta } from "@/lib/notas";
-import { SECCION_GENERAL } from "@/lib/novedadesPublicadas";
+import { SECCION_GENERAL, textoDelBoton } from "@/lib/novedadesPublicadas";
 import { sinCortes } from "@/lib/texto";
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
@@ -36,27 +35,9 @@ const CHIP_AVISO = "rounded-full bg-amber-50 px-[11px] py-[5px] text-[13px] font
 const BOTON =
   "flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 py-2 text-center text-[15px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
 
-/**
- * Qué dice el botón de una novedad, según adónde lleva; null si no lleva
- * botón. Sin link, o con uno a un índice (todos los acuerdos, todas las
- * novedades, la portada), no hay botón: el dueño marcó que las novedades que
- * llevaban "a ningún lado o al índice de todos los convenios" no servían.
- * La página de una nota no es un índice: lleva botón.
- */
-export function textoDelBoton(url) {
-  const destino = String(url || "").trim();
-  if (!destino) return null;
-  if (/^https?:\/\//i.test(destino)) return "Ver la fuente";
-  if (idDeNotaEnRuta(destino)) return "Leer la nota";
-  const partes = destino.split(/[?#]/)[0].split("/").filter(Boolean);
-  if (partes[0] === "acuerdos") {
-    if (partes.length >= 3) return /^escala/i.test(partes[2]) ? "Ver la escala" : "Ver el acuerdo";
-    return partes.length === 2 ? "Ver los acuerdos" : null;
-  }
-  if (partes[0] === "calcular") return partes.length >= 2 ? "Calcular" : null;
-  if (partes.length === 0 || partes[0] === "novedades") return null;
-  return "Ver más";
-}
+// Qué dice el botón de cada tarjeta está en lib/novedadesPublicadas.js desde
+// el 21/12/2026: el feed lleva cada novedad adonde lleva su botón.
+export { textoDelBoton };
 
 /**
  * @param novedades        ya filtradas y ordenadas (lib/novedadesPublicadas.js), de la más nueva a la más vieja
