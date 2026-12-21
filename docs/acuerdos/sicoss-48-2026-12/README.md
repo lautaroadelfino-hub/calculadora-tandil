@@ -28,6 +28,21 @@ publicaron", las había sacado él de un F.931, y las aportó.
   (`docs/acuerdos/contribuciones-2026-12`), que el sitio usa desde el
   15/12/2026. Van en el orden del anexo: SIPA, asignaciones familiares, Fondo
   Nacional de Empleo, INSSJP y FAL.
+- **El RIFL.** Es el único caso en que el FAL encarece el costo. Por las
+  altas del Régimen de Incentivo a la Formalización Laboral (modalidad 710:
+  2 % para SIPA, Fondo de Empleo y asignaciones familiares y 3 % de INSSJP
+  durante 48 meses,
+  [Ley 27.802](https://biblioteca.arca.gob.ar/dcp/LEY_C_027802_2026_02_27),
+  art. 159) el FAL se paga igual, pero las otras contribuciones no bajan:
+  Ley 27.802, art. 76;
+  [Decreto 315/2026](https://biblioteca.arca.gob.ar/dcp/DEC_C_000315_2026_04_30),
+  art. 8;
+  [Decreto 408/2026](https://biblioteca.afip.gob.ar/dcp/DEC_C_000408_2026_05_29),
+  art. 24, y la
+  [página de ARCA sobre la contribución](https://www.arca.gob.ar/fal/caracteristicas/contribucion.asp).
+  La frase se sumó el 21/12/2026, cuando el dueño preguntó si había "alguno
+  más diferenciado que tengamos que tener en cuenta". La calculadora no
+  tiene ese régimen.
 - **El botón** ("Ver la fuente") lleva al
   [texto actualizado de la Resolución 5907/2026](https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion),
   que trae el anexo.
@@ -62,6 +77,28 @@ publicaron", las había sacado él de un F.931, y las aportó.
   INSSJP, pero eso no se vio en ninguna declaración: no se publica hasta
   verlo.
 - **No lleva botón:** ninguna norma trae esas alícuotas.
+
+## Los otros casos que se miraron (21/12/2026)
+
+Ninguno va en las novedades: o no pagan FAL, o no hay con qué dar un número.
+
+- **Construcción y casas particulares** no pagan FAL: las leyes 22.250 y
+  26.844 son las únicas que excluye el art. 58 de la Ley 27.802. Tampoco el
+  sector público (Decreto 408/2026, art. 2;
+  [página de ARCA](https://www.arca.gob.ar/fal/caracteristicas/exclusiones.asp)).
+- **El agro con convenio de corresponsabilidad gremial** (Ley 26.377): el
+  Decreto 408/2026, art. 2, encarga normas complementarias a la Secretaría
+  de Trabajo y a ARCA. No se encontró ninguna.
+- **Las alícuotas adicionales** de los regímenes diferenciales o especiales
+  (el 2 % del agro) quedan enteras: Decreto 408/2026, art. 24. Así vino en
+  el F.931.
+- **Los regímenes de reducción.** El FAL se calcula entero (Resolución
+  5907/2026, art. 15) y, si es más que las contribuciones que quedan por
+  pagar, el sobrante no pasa a otro mes (art. 9).
+- **Jubilados que siguen trabajando y colegios privados.** Pagan
+  contribuciones con un esquema propio y ninguna norma dice cómo quedan con
+  el FAL. Por la regla del art. 24 saldría, como en el agro, de lo que cada
+  uno paga y en la misma proporción. No se publica sin ver una declaración.
 
 ## Cómo están escritas
 
