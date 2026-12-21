@@ -1,5 +1,5 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas de la primera son las del anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo: salen de un F.931 de diciembre que aportó el dueño. Ver README.md de esta carpeta.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas de la primera son las del anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo; de dónde salen lo cuenta el README.md de esta carpeta, no la novedad.",
   "novedades": {
     "sicoss-48-fal-2026-12": {
       "fecha": "2026-12-21",
@@ -11,7 +11,7 @@
     "sicoss-48-fal-agro-2026-12": {
       "fecha": "2026-12-21",
       "titulo": "Las alícuotas del agro con el FAL",
-      "detalle": "La tabla de ARCA no trae al agro, que no paga Fondo de Empleo: paga 1,50 % de RENATRE. Estas alícuotas salen de un F.931 de diciembre de una MiPyME:\nSIPA 9,1917 %\nAsignaciones familiares 4,0113 %\nINSSJP 1,3570 %\nFAL 2,50 %\nSuman 17,06 %, lo mismo que antes.",
+      "detalle": "Para una MiPyME quedan así:\nSIPA 9,1917 %\nAsignaciones familiares 4,0113 %\nINSSJP 1,3570 %\nFAL 2,50 %\nSuman 17,06 %, lo mismo que antes. El agro no paga Fondo de Empleo: sigue con el 1,50 % de RENATRE.",
       "general": true
     }
   }

@@ -93,6 +93,12 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   escala", "Ver el acuerdo"); el título no es un link. A un índice no se
   enlaza: no hay botón.
 - Sólo se marcan los avisos, en ámbar.
+- El texto da el dato y nada más. No cuenta de dónde salió ni cómo se sacó
+  la cuenta: eso va en el README de la carga. Lo marcó el dueño el
+  21/12/2026, sobre una novedad que decía que unas alícuotas "salen de un
+  F.931" ("eso te lo pasé yo para sacar el dato, no para que lo chusmees en
+  la noticia"; "hay que informarlo sí, porque sirve, pero no como lo
+  redactás").
 
 ## Acuerdos
 La piel de la Fase 4 (1/12/2026): `app/acuerdos/`, `components/ListaAcuerdos.jsx`

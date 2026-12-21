@@ -47,8 +47,13 @@ publicaron", las había sacado él de un F.931, y las aportó.
   [texto actualizado de la Resolución 5907/2026](https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion),
   que trae el anexo.
 
-## La del agro: qué dice y de dónde sale
+## La del agro: de dónde sale
 
+- **La novedad da las alícuotas y nada más.** El primer borrador contaba que
+  salían de un F.931. El dueño lo hizo sacar el 21/12/2026: "eso te lo pasé
+  yo para sacar el dato, no para que lo chusmees en la noticia"; "hay que
+  informarlo sí, porque sirve, pero no como lo redactás". De dónde salen
+  queda sólo en este archivo.
 - **Por qué no está en el anexo.** El anexo es para el empleador que paga
   los cuatro subsistemas. El del agro no paga el Fondo Nacional de Empleo:
   en su lugar va el 1,5 % del RENATRE (Ley 25.191, art. 14), que el FAL no
