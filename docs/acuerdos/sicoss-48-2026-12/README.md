@@ -1,16 +1,20 @@
 # Novedades: la versión 48 de SICOSS y las alícuotas del agro (21/12/2026)
 
-El `carga.json` de esta carpeta publica dos novedades generales. No toca
-ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026: "hoy salió
+El `carga.json` de esta carpeta publica dos novedades generales, y la primera
+lleva su nota: el artículo completo, que se lee en
+`/novedades/nota/sicoss-48-fal-2026-12`. No toca ninguna escala ni ninguna
+tabla. Las pidió el dueño el 21/12/2026: "hoy salió
 la versión v48 de SICOSS donde se presenta el F.931 con la implementación del
 FAL […] estaría bueno hacer una novedad explicando eso e informando las
 alícuotas nuevas para el cálculo". Vio el borrador de la primera y preguntó
 por el agro ("¿calculaste para agropecuario?"): esas alícuotas "no las
 publicaron", las había sacado él de un F.931, y las aportó.
 
-**Están publicadas en el sitio desde el 21/12/2026**, por la API de cargas
-(huella `ba8cabac…`, respaldo `cargas/20261221T180831Z-ba8cabac`). El dueño
-aprobó el texto reescrito ese día (ver "Cómo están escritas").
+**Las dos tarjetas están publicadas en el sitio desde el 21/12/2026**, por la
+API de cargas (huella `ba8cabac…`, respaldo
+`cargas/20261221T180831Z-ba8cabac`). El dueño aprobó el texto reescrito ese
+día (ver "Cómo están escritas"). **La nota todavía no:** sale con la carga
+siguiente, cuando el sitio tenga la página de notas (ver "La nota").
 
 ## La de SICOSS: qué dice y de dónde sale
 
@@ -47,9 +51,10 @@ aprobó el texto reescrito ese día (ver "Cómo están escritas").
   Se miró el 21/12/2026, cuando el dueño preguntó si había "alguno más
   diferenciado que tengamos que tener en cuenta". Va en la nota; en la
   tarjeta no entra. La calculadora no tiene ese régimen.
-- **El botón** ("Ver la fuente") lleva al
+- **El botón.** Con la nota dice "Leer la nota" y lleva a su página. Hasta
+  entonces la tarjeta dice "Ver la fuente" y lleva al
   [texto actualizado de la Resolución 5907/2026](https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion),
-  que trae el anexo.
+  que trae el anexo; ese link pasa a "Normativa", al pie de la nota.
 
 ## La del agro: de dónde sale
 
@@ -129,16 +134,29 @@ completa necesita una página.
 El agro va en una tarjeta aparte, con la misma fecha; queda primero la de
 SICOSS porque, con la fecha igual, las novedades salen en el orden de su id.
 
-## La nota (`nota.md`)
+## La nota
 
 El 21/12/2026 el dueño pidió además "algo piola tipo portal de noticias como
 Errepar, Ignacio Online", para que el sitio aparezca en Google cuando la
-gente busca el tema. `nota.md` es el texto de la primera nota: lo de las dos
-tarjetas, más la tabla de los cuatro regímenes, el RIFL y quiénes no pagan
-FAL. El dueño lo vio en un boceto, dibujado sobre la página de novedades.
+gente busca el tema. Vio la nota en un boceto, dibujado sobre la página de
+novedades, y lo aprobó ese día ("Tarjetas y portal").
 
-**Esta carga no la publica.** Falta la página de notas, que al 21/12/2026 el
-dueño no aprobó.
+La nota es el campo `nota` de la novedad de SICOSS, en el `carga.json`: lo
+de las dos tarjetas, más la tabla de los cuatro regímenes, el RIFL y quiénes
+no pagan FAL. Cómo se escribe una nota, en `lib/notas.js`; cómo se ve, en
+`docs/diseno.md` ("La nota de una novedad").
+
+- **El título de la nota** no es el de la tarjeta: "SICOSS versión 48: cómo
+  quedan las contribuciones patronales con el FAL". La tarjeta conserva el
+  suyo y su texto, que son los que aprobó el dueño.
+- **Normativa.** La Ley 27.802 (Título II), el Decreto 408/2026 y la
+  Resolución General ARCA 5907/2026, cada una con su link. Los tres
+  respondían el 21/12/2026.
+- **"Calculá con estas alícuotas"** lleva a las tres calculadoras
+  publicadas, con Comercio primero. Si un convenio dejara de tener
+  calculadora, la carga no pasa hasta sacarlo de la lista.
+- **La tarjeta del agro no cambia:** no tiene nota propia. Sus alícuotas van
+  también adentro de la nota, en "Empleadores agrarios".
 
 ## Cómo se carga
 
@@ -146,7 +164,13 @@ dueño no aprobó.
 node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api
 ```
 
-muestra qué haría (crear `novedades/sicoss-48-fal-2026-12` y
-`novedades/sicoss-48-fal-agro-2026-12`) y la huella del plan. Con
-`--aplicar --huella=<la del ensayo>` las publica. Repetirla no las duplica:
-la clave es el id del documento.
+muestra qué haría y la huella del plan. Sobre las dos tarjetas ya
+publicadas: reemplaza `novedades/sicoss-48-fal-2026-12` (la misma tarjeta,
+ahora con su nota y con el botón a su página) y deja la del agro sin
+cambios. Con `--aplicar --huella=<la del ensayo>` la publica. Repetirla no
+escribe nada.
+
+La nota necesita que el sitio ya tenga la página de notas. La API de antes
+pasaba el campo `nota` por alto y habría dejado la tarjeta sin nota y sin
+botón: el script lo nota (la respuesta no nombra la nota) y no sigue. Se
+probó el 21/12/2026 contra el sitio de ese día.

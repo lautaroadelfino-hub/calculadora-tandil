@@ -8,6 +8,9 @@
 // grande, los recuadros sin huecos). El dueño aprobó tarjetas iguales a todo
 // el ancho, con un botón a lo que cuenta cada novedad, y pidió poder volver a
 // "Todas" desde la página de un convenio.
+//
+// Desde el 21/12/2026 una novedad puede tener su nota (lib/notas.js): el
+// botón de su tarjeta dice "Leer la nota".
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -28,11 +31,14 @@ describe("el botón de cada novedad dice adónde lleva", () => {
     ["/calcular/comercio-cct-130-75", "Calcular"],
     ["https://sindicato.org/planilla", "Ver la fuente"],
     ["/empleador", "Ver más"],
+    // La nota de una novedad (21/12/2026): está debajo de /novedades, pero no es un índice.
+    ["/novedades/nota/sicoss-48-fal-2026-12", "Leer la nota"],
+    ["/novedades/nota/sicoss-48-fal-2026-12#empleadores-agrarios", "Leer la nota"],
   ])("%s: «%s»", (url, texto) => {
     expect(textoDelBoton(url)).toBe(texto);
   });
 
-  it.each([[""], [null], ["/"], ["/acuerdos"], ["/acuerdos/"], ["/novedades"], ["/novedades/camioneros-cct-40-89"], ["/calcular"]])(
+  it.each([[""], [null], ["/"], ["/acuerdos"], ["/acuerdos/"], ["/novedades"], ["/novedades/camioneros-cct-40-89"], ["/novedades/nota"], ["/novedades/nota/"], ["/calcular"]])(
     "%s: sin botón (no lleva a ningún lado, o lleva a un índice)",
     (url) => {
       expect(textoDelBoton(url)).toBeNull();
@@ -97,6 +103,16 @@ describe("las tarjetas", () => {
     const h = html(ListaNovedades, { novedades, nombresDeConvenio: nombres });
     expect(h).toMatch(/<a href="https:\/\/sindicato\.org\/planilla" aria-describedby="novedad-n3" target="_blank" rel="noopener noreferrer"[^>]*>Ver la fuente<\/a>/);
     expect(h).not.toMatch(/href="\/acuerdos\/[^"]*"[^>]*target="_blank"/);
+  });
+
+  it("al llegar a una tarjeta por su dirección (#novedad-…), queda entera a la vista, debajo de la barra", () => {
+    // Así llega "Más novedades", desde la página de una nota. La barra de
+    // arriba va pegada y mide --h-header: sin este margen tapaba el título
+    // (medido el 21/12/2026: el título quedaba en 0 px y la barra llega a 61).
+    const h = html(ListaNovedades, { novedades, nombresDeConvenio: nombres });
+    const titulos = [...h.matchAll(/<h2 id="novedad-[^"]*" class="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
+    expect(titulos).toHaveLength(4);
+    for (const clases of titulos) expect(clases).toContain("scroll-mt-[calc(var(--h-header)+5rem)]");
   });
 
   it("el botón se toca en 44 px y su foco se ve", () => {

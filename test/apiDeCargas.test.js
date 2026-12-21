@@ -553,6 +553,120 @@ describe("API de cargas: acuerdos y novedades", () => {
   });
 });
 
+// La nota de una novedad (lib/notas.js, 21/12/2026). La carga de prueba es la
+// primera de verdad que trajo una: docs/acuerdos/sicoss-48-2026-12, sobre las
+// dos tarjetas como estaban en producción ese día.
+describe("API de cargas: la nota de una novedad", () => {
+  const sicoss = JSON.parse(readFileSync(new URL("../docs/acuerdos/sicoss-48-2026-12/carga.json", import.meta.url), "utf8"));
+  const ID = "sicoss-48-fal-2026-12";
+  const AGRO = "sicoss-48-fal-agro-2026-12";
+  const tarjeta = (id, url) => {
+    const e = sicoss.novedades[id];
+    return { id, date: e.fecha, title: e.titulo, detalle: e.detalle, url, tag: "release", published: true, convenioId: null };
+  };
+  const enProduccion = (cambios = {}) => ({
+    convenio: null,
+    escalasVivas: {},
+    contribucionesVivas: {},
+    acuerdosVivos: [],
+    // La de SICOSS llevaba a la resolución; la del agro, a ningún lado.
+    novedadesVivas: [tarjeta(ID, "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion"), tarjeta(AGRO, null)],
+    conveniosVivos: [{ id: "camioneros-cct-40-89", activo: true }, { id: "comercio-cct-130-75", activo: true }, { id: "gastronomicos-cct-389-04", activo: true }],
+    ...cambios,
+  });
+
+  it("el ensayo: la tarjeta de SICOSS se reemplaza por la que lleva a su nota, y la del agro queda como está", async () => {
+    const { pedir, escrituras } = armar({ estado: enProduccion() });
+    const r = await pedir({ manifiesto: sicoss });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("ensayo");
+    expect(r.cuerpo.escritos).toEqual([
+      { ruta: `novedades/${ID}`, reemplaza: true, titulo: 'novedad "Salió la versión 48 de SICOSS, que calcula el FAL" (2026-12-21, general, con nota)' },
+    ]);
+    expect(r.cuerpo.sin_cambios).toEqual(['novedad "Las contribuciones del agro con el FAL" (2026-12-21, general)']);
+    expect(r.cuerpo.avisos).toEqual([]);
+    expect(r.cuerpo.sube).toEqual([]);
+    expect(r.cuerpo.borra).toEqual([]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("dice de qué novedades leyó la nota: quien manda la carga sabe así que esta API las conoce", async () => {
+    // La API de antes del 21/12/2026 pasaba el campo `nota` por alto: habría
+    // dejado la tarjeta sin nota y sin botón. scripts/cargarMes.mjs no aplica
+    // una carga con nota si la respuesta no la nombra acá.
+    const { pedir } = armar({ estado: enProduccion() });
+    expect((await pedir({ manifiesto: sicoss })).cuerpo.notas).toEqual([ID]);
+    // Sin notas, la respuesta es la de siempre: no lleva la lista.
+    const { nota: _nota, ...sinNota } = sicoss.novedades[ID];
+    const r = await pedir({ manifiesto: { novedades: { [ID]: { ...sinNota, url: "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion" } } } });
+    expect(r.status).toBe(200);
+    expect("notas" in r.cuerpo).toBe(false);
+  });
+
+  it("al aplicar escribe la novedad entera, con la nota como está en el carga.json, y el respaldo guarda la tarjeta de antes", async () => {
+    const { pedir, escrituras, subidas } = armar({ estado: enProduccion() });
+    const { huella } = (await pedir({ manifiesto: sicoss })).cuerpo;
+    const r = await pedir({ manifiesto: sicoss, aplicar: true, huella });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("aplicado");
+    expect(subidas).toEqual([]);
+    const [{ escritos, respaldo }] = escrituras;
+    expect(escritos).toHaveLength(1);
+    const [novedad] = escritos;
+    expect(novedad.ruta).toBe(`novedades/${ID}`);
+    // Sin máscara: la novedad se guarda entera.
+    expect(novedad.mascara).toBeUndefined();
+    const entrada = sicoss.novedades[ID];
+    expect(novedad.campos).toEqual({
+      date: "2026-12-21",
+      title: entrada.titulo,
+      detalle: entrada.detalle,
+      url: `/novedades/nota/${ID}`,
+      tag: "release",
+      published: true,
+      convenioId: null,
+      nota: entrada.nota,
+    });
+    const { id: _id, ...comoEra } = tarjeta(ID, "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion");
+    expect(JSON.parse(respaldo.campos.antes)).toEqual({ [`novedades/${ID}`]: comoEra });
+    expect(respaldo.campos.convenio).toBeNull();
+  });
+
+  it("repetida sobre lo que dejó, no escribe nada", async () => {
+    const primera = armar({ estado: enProduccion() });
+    const { huella } = (await primera.pedir({ manifiesto: sicoss })).cuerpo;
+    await primera.pedir({ manifiesto: sicoss, aplicar: true, huella });
+    const [novedad] = primera.escrituras[0].escritos;
+    const despues = enProduccion({ novedadesVivas: [{ id: ID, ...structuredClone(novedad.campos) }, tarjeta(AGRO, null)] });
+    const { pedir, escrituras } = armar({ estado: despues });
+    const ensayo = await pedir({ manifiesto: sicoss });
+    expect(ensayo.cuerpo.escritos).toEqual([]);
+    expect(ensayo.cuerpo.sin_cambios).toHaveLength(2);
+    expect((await pedir({ manifiesto: sicoss, aplicar: true, huella: ensayo.cuerpo.huella })).cuerpo.modo).toBe("sin_cambios");
+    expect(escrituras).toEqual([]);
+  });
+
+  it("la nota se revisa contra los convenios de la base: no lleva a una calculadora que no está publicada", async () => {
+    const sinGastronomicos = enProduccion({ conveniosVivos: [{ id: "camioneros-cct-40-89", activo: true }, { id: "comercio-cct-130-75", activo: true }, { id: "gastronomicos-cct-389-04", activo: false }] });
+    const { pedir, escrituras } = armar({ estado: sinGastronomicos });
+    const r = await pedir({ manifiesto: sicoss, aplicar: true, huella: "x" });
+    expect(r.status).toBe(422);
+    expect(r.cuerpo.errores).toEqual([`Novedad ${ID}: "calcular" nombra gastronomicos-cct-389-04, y ese convenio no tiene la calculadora publicada.`]);
+    expect(escrituras).toEqual([]);
+  });
+
+  it("una nota mal escrita frena la carga entera: tampoco sale la otra novedad", async () => {
+    const rota = structuredClone(sicoss);
+    rota.novedades[ID].nota.cuerpo.push({ foto: "una.png" });
+    rota.novedades[AGRO].detalle = "Otro texto.";
+    const { pedir, escrituras } = armar({ estado: enProduccion() });
+    const r = await pedir({ manifiesto: rota });
+    expect(r.status).toBe(422);
+    expect(r.cuerpo.errores).toEqual([`Novedad ${ID}: el bloque ${rota.novedades[ID].nota.cuerpo.length} de la nota tiene que llevar una sola de estas claves: parrafo, subtitulo, lista, tabla.`]);
+    expect(escrituras).toEqual([]);
+  });
+});
+
 describe("API de cargas: comprobar", () => {
   it("con la clave, dice el UID de la cuenta de cargas y si puede subir archivos, sin leer ni escribir", async () => {
     const { pedir, lecturas, escrituras } = armar();

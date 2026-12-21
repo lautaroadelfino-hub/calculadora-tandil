@@ -16,14 +16,17 @@
 // - Sin link, o con uno a un índice, no hay botón (textoDelBoton).
 // - Sólo se marcan los avisos (ámbar, el color de los avisos del sitio).
 //
+// Desde el 21/12/2026 una novedad puede tener su nota (lib/notas.js): el
+// botón dice "Leer la nota" y lleva a su página.
+//
 // POR QUÉ EXISTE: /novedades se armaba en el navegador con el SDK de Firebase
 // (150 KB) y el HTML del servidor traía sólo tres bloques grises: Google no
 // veía ninguna novedad. Y el tag se mostraba crudo ("release"), cosa que marcó
 // la auditoría del 5/10/2026.
 import { fechaLarga } from "@/lib/fechas";
-
-/** La sección de lo que no es de ningún convenio: los cambios del sitio y de la calculadora. */
-const SECCION_GENERAL = "El sitio";
+import { idDeNotaEnRuta } from "@/lib/notas";
+import { SECCION_GENERAL } from "@/lib/novedadesPublicadas";
+import { sinCortes } from "@/lib/texto";
 
 // Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
@@ -34,22 +37,17 @@ const BOTON =
   "flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-borde-pildora bg-papel px-4 py-2 text-center text-[15px] font-semibold text-tinta transition-[background-color,border-color] duration-[180ms] hover:border-borde-hover hover:bg-hoja-hover motion-reduce:transition-none";
 
 /**
- * "$ 50.000" y "1,7 %" como los escriba el dueño, pero sin que el signo quede
- * en un renglón y el número en el siguiente: el espacio pasa a ser uno que no
- * se corta.
- */
-const sinCortes = (texto) => String(texto || "").replace(/\$ (?=\d)/g, "$\u00a0").replace(/(\d) %/g, "$1\u00a0%");
-
-/**
  * Qué dice el botón de una novedad, según adónde lleva; null si no lleva
  * botón. Sin link, o con uno a un índice (todos los acuerdos, todas las
  * novedades, la portada), no hay botón: el dueño marcó que las novedades que
  * llevaban "a ningún lado o al índice de todos los convenios" no servían.
+ * La página de una nota no es un índice: lleva botón.
  */
 export function textoDelBoton(url) {
   const destino = String(url || "").trim();
   if (!destino) return null;
   if (/^https?:\/\//i.test(destino)) return "Ver la fuente";
+  if (idDeNotaEnRuta(destino)) return "Leer la nota";
   const partes = destino.split(/[?#]/)[0].split("/").filter(Boolean);
   if (partes[0] === "acuerdos") {
     if (partes.length >= 3) return /^escala/i.test(partes[2]) ? "Ver la escala" : "Ver el acuerdo";
@@ -96,7 +94,11 @@ export default function ListaNovedades({ novedades, nombresDeConvenio = {} }) {
                 {fechaLarga(n.date)}
               </time>
             </div>
-            <h2 id={idDelTitulo} className="mt-3.5 text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
+            {/* A este id llega "Más novedades", desde la página de una nota
+                (/novedades#novedad-<id>). El margen deja la tarjeta entera a
+                la vista: sin él, el título quedaba tapado por la barra de
+                arriba, que va pegada (medido el 21/12/2026). */}
+            <h2 id={idDelTitulo} className="mt-3.5 scroll-mt-[calc(var(--h-header)+5rem)] text-[19px] font-bold leading-[1.25] tracking-[-0.01em] [overflow-wrap:anywhere]">
               {titulo}
             </h2>
             {detalle ? (

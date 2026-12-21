@@ -411,6 +411,8 @@ describe("las pantallas con la piel nueva nombran los colores por su función", 
     "app/login/page.jsx",
     "components/AuthNavFloating.jsx",
     "components/ReportModal.jsx",
+    "app/novedades/nota/[slug]/page.jsx",
+    "components/Nota.jsx",
   ];
   const DE_MARCA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|decoration|placeholder|divide)-(?:white|black|bosque|bosque-hover|bosque-suave|menta|menta-luz|musgo)(?![\w-])/g;
   // El velo de los modales: negro con transparencia, igual de día y de noche

@@ -48,6 +48,25 @@ describe("sitemap", () => {
     expect(entradas.find((e) => e.url.endsWith("/calcular/comercio-cct-130-75")).lastModified).toEqual(new Date("2026-09-01T00:00:00Z"));
   });
 
+  it("una novedad con nota suma su página: de la nota se pide sólo el copete y el día de la corrección", async () => {
+    // La nota es un mapa adentro del documento; la máscara trae sólo esos dos campos.
+    // Fechas viejas: una fecha de cambio futura se recorta al primer día del mes (test/mapaDelSitio.test.js).
+    const conNota = doc("novedades", "una-nota-2026-11", { date: "2026-11-03", published: true });
+    conNota.fields.nota = { mapValue: { fields: { copete: { stringValue: "El copete de la nota." }, actualizada: { stringValue: "2026-11-20" } } } };
+    const base = firestoreSimulado({ novedades: [conNota, doc("novedades", "sin-nota-2026-11", { date: "2026-11-15", published: true })] });
+    vi.stubGlobal("fetch", base);
+    const entradas = await sitemap();
+    expect(entradas.map((e) => e.url)).toEqual([
+      "https://liquidar.ar",
+      "https://liquidar.ar/novedades",
+      "https://liquidar.ar/novedades/nota/una-nota-2026-11",
+      "https://liquidar.ar/acuerdos",
+    ]);
+    expect(entradas[2].lastModified).toEqual(new Date("2026-11-20T00:00:00Z"));
+    const pedido = new URL(base.mock.calls.map(([url]) => String(url)).find((url) => url.includes("/documents/novedades?")));
+    expect(pedido.searchParams.getAll("mask.fieldPaths")).toEqual(["date", "convenioId", "published", "nota.copete", "nota.actualizada"]);
+  });
+
   it("sin novedades publicadas, ninguna página de novedades va al mapa", async () => {
     vi.stubGlobal("fetch", firestoreSimulado({ convenios: [doc("convenios", "comercio-cct-130-75", { activo: true })] }));
     const urls = (await sitemap()).map((e) => e.url);

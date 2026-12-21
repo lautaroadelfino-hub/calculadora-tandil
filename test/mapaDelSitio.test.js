@@ -4,6 +4,9 @@
 // publicada, una fecha futura se cambia por el primer día del mes (no por
 // "ahora", que se movía en cada pedido) y la página de un acuerdo que pasó a
 // mostrar su escala lleva la fecha de ese cambio.
+// Desde el 21/12/2026: cada nota publicada (lib/notas.js) tiene su página en
+// el mapa. El dueño pidió las notas "para que aparezca en Google cuando la
+// gente lo busque", y el mapa es por donde Google se entera de que existen.
 
 import { describe, it, expect } from "vitest";
 import { armarMapaDelSitio, ESCALAS_EN_LA_PAGINA_DESDE } from "../lib/mapaDelSitio.js";
@@ -138,5 +141,58 @@ describe("armarMapaDelSitio", () => {
   it("sin datos salen las fijas igual", () => {
     expect(armarMapaDelSitio({}).map((e) => e.url)).toEqual(["https://liquidar.ar", "https://liquidar.ar/acuerdos"]);
     expect(armarMapaDelSitio({}).every((e) => !("lastModified" in e))).toBe(true);
+  });
+});
+
+describe("las notas en el mapa", () => {
+  const conNotas = [
+    { id: "sicoss-48-fal-2026-12", date: "2026-12-21", published: true, nota: { copete: "Un copete." } },
+    { id: "corregida-2026-11", date: "2026-11-03", convenioId: "comercio-cct-130-75", published: true, nota: { copete: "Otro copete.", actualizada: "2026-11-20" } },
+    { id: "sin-nota-2026-12", date: "2026-12-15", published: true },
+    { id: "borrador-2026-12", date: "2026-12-22", published: false, nota: { copete: "Todavía no salió." } },
+    // Cargada a mano en el panel: su id no sirve de dirección, así que no tiene página.
+    { id: "e8LPsYuWS9mfZolTDTGj", date: "2026-12-01", published: true, nota: { copete: "Un copete." } },
+    { id: "sin-fecha-2026-12", date: "diciembre", published: true, nota: { copete: "Un copete." } },
+    { id: "copete-vacio-2026-12", date: "2026-12-02", published: true, nota: { copete: " " } },
+  ];
+  const hoy = new Date("2026-12-23T12:00:00Z");
+  const mapa = armarMapaDelSitio({ convenios, acuerdos, novedades: conNotas, hoy });
+  const deNotas = mapa.filter((e) => e.url.includes("/novedades/nota/"));
+
+  it("cada nota publicada tiene su página, detrás de /novedades y de la más nueva a la más vieja", () => {
+    expect(deNotas.map((e) => e.url)).toEqual([
+      "https://liquidar.ar/novedades/nota/sicoss-48-fal-2026-12",
+      "https://liquidar.ar/novedades/nota/corregida-2026-11",
+    ]);
+    const urls = mapa.map((e) => e.url);
+    expect(urls.slice(0, 4)).toEqual(["https://liquidar.ar", "https://liquidar.ar/novedades", deNotas[0].url, deNotas[1].url]);
+    expect(urls[4]).toBe("https://liquidar.ar/acuerdos");
+  });
+
+  it("lleva el día en que salió o, si se corrigió, el de la corrección", () => {
+    expect(deNotas[0].lastModified).toEqual(new Date("2026-12-21T00:00:00Z"));
+    expect(deNotas[1].lastModified).toEqual(new Date("2026-11-20T00:00:00Z"));
+    // Una corrección mal escrita no cuenta: queda el día en que salió.
+    const mal = armarMapaDelSitio({ novedades: [{ ...conNotas[0], nota: { copete: "Un copete.", actualizada: "ayer" } }], hoy });
+    expect(mal.find((e) => e.url.includes("/novedades/nota/")).lastModified).toEqual(new Date("2026-12-21T00:00:00Z"));
+  });
+
+  it("una nota no cambia todas las semanas, y pesa más que la lista de novedades", () => {
+    for (const e of deNotas) {
+      expect(e.changeFrequency).toBe("yearly");
+      expect(e.priority).toBe(0.7);
+    }
+    expect(mapa.find((e) => e.url === "https://liquidar.ar/novedades").priority).toBeLessThan(0.7);
+  });
+
+  it("no suma página lo que no la tiene: una novedad sin nota, un borrador, un id que no es una dirección, una sin fecha", () => {
+    const urls = mapa.map((e) => e.url).join("\n");
+    for (const id of ["sin-nota-2026-12", "borrador-2026-12", "e8LPsYuWS9mfZolTDTGj", "sin-fecha-2026-12", "copete-vacio-2026-12"]) expect(urls).not.toContain(id);
+  });
+
+  it("una nota fechada por adelantado no lleva una fecha de cambio futura", () => {
+    const antes = armarMapaDelSitio({ novedades: conNotas, hoy: new Date("2026-12-10T12:00:00Z") });
+    const nota = antes.find((e) => e.url.endsWith("/novedades/nota/sicoss-48-fal-2026-12"));
+    expect(nota.lastModified).toEqual(new Date("2026-12-01T00:00:00Z"));
   });
 });

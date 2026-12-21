@@ -1,12 +1,69 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas de la primera son las de una MiPyME según el anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo; de dónde salen lo cuenta el README.md de esta carpeta, no la novedad. La nota completa, con los cuatro regímenes, está en nota.md: espera la página de notas.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: dos novedades generales, sin tocar ninguna escala ni ninguna tabla. Las pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. La primera lleva su nota: el artículo completo, que se lee en /novedades/nota/sicoss-48-fal-2026-12 (cómo se escribe una nota, en lib/notas.js). Las alícuotas son las del anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Las del agro no están en ese anexo; de dónde salen lo cuenta el README.md de esta carpeta, no la novedad.",
   "novedades": {
     "sicoss-48-fal-2026-12": {
       "fecha": "2026-12-21",
       "titulo": "Salió la versión 48 de SICOSS, que calcula el FAL",
       "detalle": "ARCA la habilitó el 21 de diciembre. Con ella se presenta el F.931 de diciembre, que vence entre el 11 y el 13 de enero.\nEl FAL es del 2,5 % para las MiPyME y las entidades sin fines de lucro, y del 1 % para los demás empleadores. Su importe se descuenta de las otras contribuciones, así que en total se paga lo mismo que antes.\nPara una MiPyME, el 18 % queda repartido en 9,27 % de SIPA, 4,05 % de asignaciones familiares, 0,81 % de Fondo Nacional de Empleo, 1,37 % de INSSJP y 2,50 % de FAL.",
-      "url": "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion",
-      "general": true
+      "general": true,
+      "nota": {
+        "titulo": "SICOSS versión 48: cómo quedan las contribuciones patronales con el FAL",
+        "copete": "ARCA habilitó la versión con la que se presenta el F.931 de diciembre de 2026, la primera que calcula el Fondo de Asistencia Laboral. Cuáles son las alícuotas de cada contribución según el tipo de empleador.",
+        "cuerpo": [
+          { "parrafo": "La versión 48 de SICOSS está disponible desde el lunes 21 de diciembre en el Libro de Sueldos Digital de ARCA. Es la que se usa para presentar el F.931 de diciembre de 2026, que vence el 11, el 12 o el 13 de enero de 2027 según la terminación de la CUIT." },
+          { "parrafo": "La novedad es que el sistema ahora calcula el Fondo de Asistencia Laboral (FAL), la contribución que creó la Ley 27.802 y que se paga a partir de este período." },
+
+          { "subtitulo": "Cuánto se paga de FAL" },
+          { "parrafo": "El FAL está a cargo del empleador. Las MiPyME y las entidades sin fines de lucro pagan el 2,5 % y los demás empleadores del sector privado, el 1 %. Se calcula sobre la misma base que las contribuciones patronales al SIPA." },
+
+          { "subtitulo": "Qué pasa con las demás contribuciones" },
+          { "parrafo": "Lo que se paga de FAL se descuenta de las contribuciones al SIPA, al INSSJP, a las asignaciones familiares y al Fondo Nacional de Empleo, en la proporción que tiene cada una. La cuenta la hace SICOSS. Por eso el empleador sigue pagando en total el 18 % o el 20,40 % de siempre, que ahora se reparte en cinco conceptos en lugar de cuatro." },
+
+          { "subtitulo": "Las alícuotas desde diciembre de 2026" },
+          { "parrafo": "Estas son las alícuotas de cada contribución según el tipo de empleador, en porcentaje de la remuneración." },
+          { "tabla": {
+            "columnas": ["Tipo de empleador", "SIPA", "Asignaciones familiares", "Fondo Nacional de Empleo", "INSSJP", "FAL", "Total"],
+            "filas": [
+              { "nombre": "MiPyME y entidades sin fines de lucro", "valores": ["9,27 %", "4,05 %", "0,81 %", "1,37 %", "2,50 %", "18,00 %"] },
+              { "nombre": "Resto de actividades, empresas grandes", "valores": ["10,17 %", "4,44 %", "0,89 %", "1,50 %", "1,00 %", "18,00 %"] },
+              { "nombre": "Servicios y comercio, empresas grandes", "valores": ["11,74 %", "5,14 %", "1,03 %", "1,49 %", "1,00 %", "20,40 %"] },
+              { "nombre": "Servicios y comercio, entidades sin fines de lucro", "valores": ["10,83 %", "4,74 %", "0,95 %", "1,38 %", "2,50 %", "20,40 %"] }
+            ],
+            "destacada": "FAL",
+            "total": "columna",
+            "pie": "Fuente: anexo de la Resolución General ARCA 5907/2026."
+          } },
+
+          { "subtitulo": "Empleadores agrarios" },
+          { "parrafo": "Los empleadores del Régimen de Trabajo Agrario no pagan la contribución al Fondo Nacional de Empleo, porque en su lugar aportan el 1,5 % al RENATRE. En su caso el FAL se descuenta de tres contribuciones y no de cuatro, y por eso sus alícuotas son distintas de las de la tabla. Para una MiPyME agraria son las siguientes." },
+          { "tabla": {
+            "filas": [
+              { "nombre": "SIPA", "valores": ["9,1917 %"] },
+              { "nombre": "Asignaciones familiares", "valores": ["4,0113 %"] },
+              { "nombre": "INSSJP", "valores": ["1,3570 %"] },
+              { "nombre": "FAL", "valores": ["2,50 %"] },
+              { "nombre": "Total", "valores": ["17,06 %"] }
+            ],
+            "total": "fila"
+          } },
+          { "parrafo": "El total es el mismo 17,06 % que se pagaba antes del FAL. El 1,5 % del RENATRE se sigue pagando aparte." },
+
+          { "subtitulo": "Trabajadores contratados con el RIFL" },
+          { "parrafo": "El descuento no rige para los trabajadores dados de alta con el Régimen de Incentivo a la Formalización Laboral (RIFL), que ya tiene contribuciones reducidas. Por ellos el empleador paga el FAL además de esas contribuciones, así que en estos casos el fondo sí es un costo adicional." },
+
+          { "subtitulo": "Quiénes no pagan FAL" },
+          { "parrafo": "No se paga FAL por los trabajadores de la construcción comprendidos en la Ley 22.250 ni por el personal de casas particulares. Tampoco lo paga el sector público." }
+        ],
+        "normativa": [
+          { "texto": "Ley 27.802, Título II", "url": "https://biblioteca.arca.gob.ar/dcp/LEY_C_027802_2026_02_27" },
+          { "texto": "Decreto 408/2026", "url": "https://biblioteca.arca.gob.ar/dcp/DEC_C_000408_2026_05_29" },
+          { "texto": "Resolución General ARCA 5907/2026", "url": "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion" }
+        ],
+        "calcular": {
+          "titulo": "Calculá con estas alícuotas",
+          "convenios": ["comercio-cct-130-75", "camioneros-cct-40-89", "gastronomicos-cct-389-04"]
+        }
+      }
     },
     "sicoss-48-fal-agro-2026-12": {
       "fecha": "2026-12-21",

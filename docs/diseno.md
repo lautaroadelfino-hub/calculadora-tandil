@@ -90,8 +90,8 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   también en la página de cada convenio, con la suya marcada: desde ahí se
   vuelve a todas con un toque.
 - El enlace de cada novedad es un botón que dice adónde lleva ("Ver la
-  escala", "Ver el acuerdo"); el título no es un link. A un índice no se
-  enlaza: no hay botón.
+  escala", "Ver el acuerdo", "Leer la nota"); el título no es un link. A un
+  índice no se enlaza: no hay botón.
 - Sólo se marcan los avisos, en ámbar.
 - El texto da el dato y nada más. No cuenta de dónde salió ni cómo se sacó
   la cuenta: eso va en el README de la carga. Lo marcó el dueño el
@@ -104,6 +104,31 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   de frases cortadas con dos puntos ("no se descuenta: se suma"). Lo marcó
   el dueño el 21/12/2026, sobre la primera versión de la novedad de SICOSS
   48: "muy mal redactado, no se entiende nada", "se nota la IA".
+
+## La nota de una novedad
+`/novedades/nota/<id>` (`app/novedades/nota/[slug]/page.jsx`,
+`components/Nota.jsx`). La pidió el dueño el 21/12/2026: "algo piola tipo
+portal de noticias como Errepar, Ignacio Online", para que el sitio aparezca
+en Google cuando la gente busca el tema. Aprobó la forma ese día, sobre un
+boceto con la nota de SICOSS 48.
+- Arriba, el chip de la sección (el convenio, o "El sitio") y la fecha con el
+  mes entero. Después el título, el copete, el texto con sus subtítulos y,
+  al pie, "Normativa".
+- El texto va en una columna de 760 px. Lo demás del ancho es de dos
+  recuadros: el paso a las calculadoras (el primer botón, lleno) y "Más
+  novedades". Van al costado desde los 1280 px y abajo si no (a 1024 el
+  costado quedaba de 128 px).
+- Una tabla con títulos de columna es una tabla desde los 768 px (a 640 la de
+  siete columnas se salía de su recuadro). En el celular cada fila es un
+  bloque: el nombre en negrita y cada valor al lado del título de su columna.
+  La columna destacada va sobre `hoja` y el total, en negrita.
+- Lo que se llega a buscar con una dirección con `#` (una parte de la nota, o
+  una tarjeta desde "Más novedades") queda a la vista, debajo de la barra.
+- El texto se escribe en el `carga.json` de la novedad y sale por la API de
+  cargas (`lib/notas.js`); se redacta como dice "Novedades". Los únicos
+  rótulos que pone la página son "Normativa" y "Más novedades".
+- El día de una corrección lo leen los buscadores; en la página no se
+  muestra.
 
 ## Acuerdos
 La piel de la Fase 4 (1/12/2026): `app/acuerdos/`, `components/ListaAcuerdos.jsx`

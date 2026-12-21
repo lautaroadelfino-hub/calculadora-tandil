@@ -108,8 +108,26 @@ cada carga: es un empujón para las páginas que cambiaron de golpe.
   pero no en ninguna página de acuerdos, porque salen del acta de julio y no
   de un documento propio.
 
+## Las notas (21/12/2026)
+
+Una novedad puede tener su nota, en `/novedades/nota/<id>`: una página con
+título, copete, texto, tablas y normativa (`lib/notas.js`). La pidió el dueño
+para que el sitio aparezca cuando alguien busca el tema: "algo piola tipo
+portal de noticias como Errepar, Ignacio Online […] sobre todo para que
+aparezca en Google cuando la gente lo busque". Una tarjeta de tres renglones
+no alcanza para eso.
+
+- Cada nota va al sitemap, con el día en que salió o el de su última
+  corrección.
+- Lleva su `canonical`, su título y, de descripción, el copete; y los datos
+  de `NewsArticle`, con la fecha en hora de Argentina.
+- La primera que se escribió es la de la versión 48 de SICOSS
+  (`docs/acuerdos/sicoss-48-2026-12`; su README dice cuándo se publicó).
+
 ## Para la próxima revisión
 
 Mirar primero Rendimiento → Páginas: si los acuerdos sueltos empiezan a
 sumar impresiones y clics, el cambio sirvió. El número de "sin indexar"
 importa menos: va a bajar solo, y despacio.
+
+Y si las notas (`/novedades/nota/…`) suman impresiones, y con qué consultas.

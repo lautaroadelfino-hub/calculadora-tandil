@@ -155,6 +155,9 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     "components/AuthNavFloating.jsx",
     // El cartel de "Reportar error / sugerencia" (3/12/2026): el último de la Fase 4.
     "components/ReportModal.jsx",
+    // La nota de una novedad, en su página (21/12/2026).
+    "app/novedades/nota/[slug]/page.jsx",
+    "components/Nota.jsx",
   ];
   const PALETA_VIEJA = /(?:^|[\s"'`:])(?:text|bg|border|ring|outline|from|via|to|fill|stroke|shadow|divide|placeholder|decoration|accent|caret)-(?:slate|emerald|gray)-\d{2,3}/;
 
@@ -211,6 +214,18 @@ describe("las pantallas que ya tienen la piel nueva", () => {
     // Ni `bg-white/80` ni `bg-hoja/70`: el color entero, que de noche tiene su par.
     expect(fuente).not.toMatch(/\bbg-[a-z-]+\/\d/);
     expect(fuente).not.toMatch(/\btruncate\b|line-clamp/);
+  });
+
+  // La nota (21/12/2026): texto y tablas, sin adornos.
+  it.each(["app/novedades/nota/[slug]/page.jsx", "components/Nota.jsx"])("%s no tiene emojis, flechas escritas, vidrio esmerilado, fondos semitransparentes ni texto recortado", (ruta) => {
+    const fuente = sinComentarios(leer(ruta));
+    expect(fuente).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    expect(fuente).not.toMatch(/[→←↗»›]/);
+    expect(fuente).not.toMatch(/backdrop-blur/);
+    expect(fuente).not.toMatch(/\bbg-[a-z-]+\/\d/);
+    expect(fuente).not.toMatch(/\btruncate\b|line-clamp/);
+    // Ni rótulos en mayúsculas chiquitas ni degradés.
+    expect(fuente).not.toMatch(/\buppercase\b|bg-gradient|bg-linear|bg-radial/);
   });
 
   it("las piezas que se repiten (components/piel.js) son cadenas enteras, con el movimiento apagable", () => {

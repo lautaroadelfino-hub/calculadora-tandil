@@ -3,7 +3,8 @@
 // Google. Acá se revisa qué les pide, con una red de mentira: que la subida
 // vaya a donde la lee el panel, que la dirección de descarga tenga la forma
 // de las que ya están guardadas, y que todo lo de una carga viaje en una sola
-// escritura.
+// escritura. Y qué lee de la base para armar el plan: desde el 21/12/2026,
+// con una nota (lib/notas.js), también qué convenios tienen calculadora.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
@@ -11,6 +12,7 @@ const BALDE = "liquidar-f01ab.firebasestorage.app";
 const RUTA = "acuerdos/camioneros-cct-40-89/2026-12-01-escala_salarial_diciembre_2026.pdf";
 let cuentaDeCargas;
 let urlDeDescarga;
+let leerEstadoDeCarga;
 let pedidos;
 
 const contestar = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), { status, headers: { "Content-Type": "application/json" } });
@@ -18,7 +20,7 @@ const contestar = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo),
 beforeEach(async () => {
   vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "liquidar-f01ab");
   vi.resetModules();
-  ({ cuentaDeCargas, urlDeDescarga } = await import("../lib/cargasEnFirestore.js"));
+  ({ cuentaDeCargas, urlDeDescarga, leerEstadoDeCarga } = await import("../lib/cargasEnFirestore.js"));
   pedidos = [];
   vi.stubGlobal("fetch", vi.fn(async (url, opciones) => {
     pedidos.push({ url: String(url), ...opciones });
@@ -106,5 +108,47 @@ describe("la cuenta de cargas", () => {
     // Un solo pedido: el de la sesión. A Storage no llegó nada.
     expect(fetch).toHaveBeenCalledTimes(1);
     callar.mockRestore();
+  });
+});
+
+describe("lo que lee de la base para armar el plan", () => {
+  const DOCUMENTOS = "projects/liquidar-f01ab/databases/(default)/documents";
+  const CONVENIOS = [
+    { name: `${DOCUMENTOS}/convenios/camioneros-cct-40-89`, fields: { activo: { booleanValue: true } } },
+    { name: `${DOCUMENTOS}/convenios/uocra-cct-76-75`, fields: { activo: { booleanValue: false } } },
+  ];
+  // Lo que se pidió, sin la dirección de Firestore ni los parámetros: "novedades", "convenios/x/escalas"…
+  const leido = () => pedidos.map((p) => decodeURIComponent(new URL(p.url).pathname.split("/documents/")[1] || ""));
+  const conNota = { novedades: { "una-nota-2026-12": { fecha: "2026-12-21", titulo: "Un título", general: true, nota: { copete: "Un copete.", cuerpo: [{ parrafo: "Un párrafo." }] } } } };
+
+  beforeEach(() => {
+    fetch.mockImplementation(async (url, opciones) => {
+      pedidos.push({ url: String(url), ...opciones });
+      return contestar(new URL(String(url)).pathname.endsWith("/documents/convenios") ? { documents: CONVENIOS } : {});
+    });
+  });
+
+  it("con una nota, pide también qué convenios tienen la calculadora publicada: sólo ese campo, y sin caché", async () => {
+    const estado = await leerEstadoDeCarga(conNota);
+    expect(estado.conveniosVivos).toEqual([{ id: "camioneros-cct-40-89", activo: true }, { id: "uocra-cct-76-75", activo: false }]);
+    expect(leido().sort()).toEqual(["acuerdos", "convenios", "novedades", "parametros_contribuciones"]);
+    const pedido = pedidos.find((p) => new URL(p.url).pathname.endsWith("/documents/convenios"));
+    expect(new URL(pedido.url).searchParams.getAll("mask.fieldPaths")).toEqual(["activo"]);
+    // El plan se arma sobre lo que hay en ese instante, no sobre la copia de un minuto.
+    expect(pedidos.every((p) => p.next.revalidate === 0)).toBe(true);
+  });
+
+  it("sin notas no la pide: una carga de acuerdos o de novedades comunes no depende de esa lectura", async () => {
+    const estado = await leerEstadoDeCarga({ convenio: "camioneros-cct-40-89", novedades: { "camioneros-escala-2026-12": { fecha: "2026-12-15", titulo: "Escala de diciembre" } } });
+    expect(estado.conveniosVivos).toBeNull();
+    expect(leido().sort()).toEqual(["acuerdos", "convenios/camioneros-cct-40-89", "convenios/camioneros-cct-40-89/escalas", "novedades", "parametros_contribuciones"]);
+  });
+
+  it("una carga del mes sola no lee acuerdos, novedades ni la lista de convenios", async () => {
+    const estado = await leerEstadoDeCarga({ convenio: "camioneros-cct-40-89", escalas: { "2026-12": { csv: "2026-12.csv" } } });
+    expect(estado.conveniosVivos).toBeNull();
+    expect(estado.acuerdosVivos).toEqual([]);
+    expect(estado.novedadesVivas).toEqual([]);
+    expect(leido().sort()).toEqual(["convenios/camioneros-cct-40-89", "convenios/camioneros-cct-40-89/escalas", "parametros_contribuciones"]);
   });
 });

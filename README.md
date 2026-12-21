@@ -116,6 +116,13 @@ escalas publicadas (`lib/cargaDeReglas.js`). Escribe sólo las reglas y las
 preguntas que nacen de ellas; el ensayo dice qué concepto es nuevo, cuál
 cambia y cuál se va.
 
+Desde el 21/12/2026 una novedad puede traer su **nota**: el artículo
+completo, con título, copete, texto, tablas y normativa, que se lee en
+`/novedades/nota/<clave de la novedad>`. Va en el `carga.json`, adentro de
+la novedad (el formato está en `lib/notas.js`); el botón de la tarjeta pasa
+a decir "Leer la nota". El panel no la edita: se corrige en el `carga.json`
+y se vuelve a cargar. Si se borra la novedad en `/admin`, se va con ella.
+
 Quien llama tiene que tener la **clave de cargas** (variable `CARGAS_CLAVE`,
 sólo para esa corrida; nunca en `.env.local` ni en el repo). La API escribe
 con una cuenta de Firebase aparte de la de admin, que sólo puede crear y
@@ -500,7 +507,8 @@ mandale esa hoja primero.
   cada convenio: desde ahí se vuelve a todas con un toque (desde el
   30/11/2026; antes era una tapa de diario). El **enlace** se vuelve un
   botón que dice adónde lleva: "Ver la escala" si va a una escala, "Ver el
-  acuerdo" si va a otra página de un acuerdo. Si lleva a un índice (todos
+  acuerdo" si va a otra página de un acuerdo, "Leer la nota" si la novedad
+  tiene la suya (desde el 21/12/2026). Si lleva a un índice (todos
   los acuerdos, todas las novedades) no hay botón: conviene enlazar la
   página del acuerdo del que se habla. Un título corto y un detalle de una
   o dos líneas es lo que mejor entra en una tarjeta.
@@ -509,7 +517,8 @@ mandale esa hoja primero.
   título, descripción, canonical e imagen para compartir; `/sitemap.xml`
   lista todas las páginas con su fecha real de cambio y `/robots.txt`
   permite todo (el panel y el login llevan `noindex`). Una página de
-  novedades sin ninguna publicada no se indexa ni va al sitemap. **No hace
+  novedades sin ninguna publicada no se indexa ni va al sitemap; cada nota
+  publicada tiene su página en el sitemap. **No hace
   falta pedirle nada a Google cada mes**: un acuerdo publicado entra solo al
   sitemap. "Solicitar indexación" (Inspección de URLs) es un atajo para
   cuando algo tiene que aparecer rápido. Cómo se revisa y qué había el
