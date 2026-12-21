@@ -13,8 +13,10 @@ publicaron", las había sacado él de un F.931, y las aportó.
 **Las dos tarjetas están publicadas en el sitio desde el 21/12/2026**, por la
 API de cargas (huella `ba8cabac…`, respaldo
 `cargas/20261221T180831Z-ba8cabac`). El dueño aprobó el texto reescrito ese
-día (ver "Cómo están escritas"). **La nota todavía no:** sale con la carga
-siguiente, cuando el sitio tenga la página de notas (ver "La nota").
+día (ver "Cómo están escritas"). **La nota se publicó ese mismo día**, con la
+página de notas ya en el sitio y con el visto bueno del dueño ("Publicar la
+nota"): huella `8a01d7b4…`, respaldo `cargas/20261221T192051Z-8a01d7b4` (ver
+"La nota").
 
 ## La de SICOSS: qué dice y de dónde sale
 
@@ -164,13 +166,18 @@ no pagan FAL. Cómo se escribe una nota, en `lib/notas.js`; cómo se ve, en
 node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api
 ```
 
-muestra qué haría y la huella del plan. Sobre las dos tarjetas ya
-publicadas: reemplaza `novedades/sicoss-48-fal-2026-12` (la misma tarjeta,
-ahora con su nota y con el botón a su página) y deja la del agro sin
-cambios. Con `--aplicar --huella=<la del ensayo>` la publica. Repetirla no
-escribe nada.
+muestra qué haría y la huella del plan; con `--aplicar --huella=<la del
+ensayo>` lo publica. La carga de la nota, el 21/12/2026, reemplazó
+`novedades/sicoss-48-fal-2026-12` (la misma tarjeta, ahora con su nota y con
+el botón a su página) y dejó la del agro sin cambios. Repetirla no escribe
+nada: se ensayó de nuevo después de publicar y las dos figuran como "ya
+está".
 
 La nota necesita que el sitio ya tenga la página de notas. La API de antes
 pasaba el campo `nota` por alto y habría dejado la tarjeta sin nota y sin
 botón: el script lo nota (la respuesta no nombra la nota) y no sigue. Se
-probó el 21/12/2026 contra el sitio de ese día.
+probó el 21/12/2026 contra el sitio de antes del despliegue.
+
+Publicada, se revisó en liquidar.ar: la página de la nota trae todo el texto
+de la carga, la tarjeta lleva "Leer la nota" y la nota está en el mapa del
+sitio.
