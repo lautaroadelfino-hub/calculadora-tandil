@@ -8,6 +8,10 @@ alícuotas nuevas para el cálculo". Vio el borrador de la primera y preguntó
 por el agro ("¿calculaste para agropecuario?"): esas alícuotas "no las
 publicaron", las había sacado él de un F.931, y las aportó.
 
+**Están publicadas en el sitio desde el 21/12/2026**, por la API de cargas
+(huella `ba8cabac…`, respaldo `cargas/20261221T180831Z-ba8cabac`). El dueño
+aprobó el texto reescrito ese día (ver "Cómo están escritas").
+
 ## La de SICOSS: qué dice y de dónde sale
 
 - **La versión 48.** ARCA la habilitó el lunes 21/12/2026 en el Libro de
