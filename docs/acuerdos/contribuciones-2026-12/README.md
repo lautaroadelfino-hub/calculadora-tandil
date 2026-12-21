@@ -119,7 +119,15 @@ la carga arma la tabla de nuevo desde la de noviembre y pisaría ese cambio.
   noviembre, que es lo que el sitio ya usaba para diciembre.
 - **Confirmar con el primer F.931 de diciembre** (vence del 11 al 13/1/2027)
   que el FAL se calcula con la detracción restada. Si no, es destildar
-  "aplica detracción" en el concepto FAL de cada régimen.
+  "aplica detracción" en el concepto FAL de cada régimen. Al 21/12/2026,
+  con la versión 48 de SICOSS ya habilitada, lo publicado apunta a que sí:
+  el [instructivo de ARCA](https://www.arca.gob.ar/genericos/organismosSegSocial/organismos/archivos/FAL_DDJJ_Determ_Instruct.pdf)
+  para las entidades del FAL (noviembre de 2026) informa, junto a la
+  contribución determinada, la "base imponible 10", que define como "base de
+  cálculo de contribuciones con detracción"; y el
+  [CPCE de Córdoba](https://web.cpcecba.org.ar/rige-el-fal-como-se-debe-declarar-en-el-sistema-de-arca/)
+  (4/12/2026) dice que el FAL va en la base 2 o en la 10, la que tenga cada
+  trabajador. Ninguno trae la cuenta hecha: falta verla en una declaración.
 - **Construcción y casas particulares** no pagan FAL. El sitio no tiene
   convenios de esas actividades; si se suma uno, necesita su régimen.
 - **Enero 2027** se copia de diciembre: los regímenes ya quedan con el FAL.

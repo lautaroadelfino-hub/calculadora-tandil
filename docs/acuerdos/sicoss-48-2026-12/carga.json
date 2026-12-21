@@ -1,0 +1,12 @@
+{
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/sicoss-48-2026-12 --por-api`: una novedad general, sin tocar ninguna escala ni ninguna tabla. La pidió el dueño el 21/12/2026, el día en que ARCA habilitó la versión 48 de SICOSS. Las alícuotas son las del anexo de la Resolución General ARCA 5907/2026, las mismas que la tabla de contribuciones de diciembre (docs/acuerdos/contribuciones-2026-12). Ver README.md de esta carpeta.",
+  "novedades": {
+    "sicoss-48-fal-2026-12": {
+      "fecha": "2026-12-21",
+      "titulo": "Ya está la versión 48 de SICOSS, con el FAL",
+      "detalle": "ARCA la habilitó para el F.931 de diciembre, que vence del 11 al 13 de enero. El Fondo de Asistencia Laboral sale de las otras contribuciones: el total no cambia.\nLas alícuotas quedan así, en este orden: SIPA, asignaciones familiares, Fondo Nacional de Empleo, INSSJP y FAL.\nMiPyME y sin fines de lucro (18 %)\n9,27 · 4,05 · 0,81 · 1,37 · 2,50\nResto, empresas grandes (18 %)\n10,17 · 4,44 · 0,89 · 1,50 · 1,00\nServicios y comercio, grandes (20,40 %)\n11,74 · 5,14 · 1,03 · 1,49 · 1,00\nServicios y comercio, sin fines de lucro (20,40 %)\n10,83 · 4,74 · 0,95 · 1,38 · 2,50\nLa calculadora las usa desde diciembre.",
+      "url": "https://www.argentina.gob.ar/normativa/nacional/norma-430768/actualizacion",
+      "general": true
+    }
+  }
+}
