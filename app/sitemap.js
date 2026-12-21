@@ -8,6 +8,10 @@
 // página de un acuerdo que muestra una escala cambió cuando empezó a
 // mostrarla, y el mapa lo tiene que decir. Si esa lectura falla, el acuerdo
 // sale igual, con su fecha de siempre.
+//
+// De cada novedad se pide también el copete de su nota y el día de su última
+// corrección (lib/notas.js): con eso el mapa sabe cuáles tienen página
+// propia, sin traer el texto entero.
 import { listarColeccion, listarIds } from "@/lib/firestoreRest";
 import { armarMapaDelSitio } from "@/lib/mapaDelSitio";
 
@@ -22,7 +26,7 @@ export default async function sitemap() {
     [convenios, acuerdos, novedades] = await Promise.all([
       listarColeccion("convenios", { campos: ["activo", "ultimo_periodo"] }),
       listarColeccion("acuerdos", { campos: ["convenioId", "fecha", "titulo", "tipo", "vigencia", "slug", "published", "creadoEl", "actualizadoEl"] }).catch(() => []),
-      listarColeccion("novedades", { campos: ["date", "convenioId", "published"] }).catch(() => []),
+      listarColeccion("novedades", { campos: ["date", "convenioId", "published", "nota.copete", "nota.actualizada"] }).catch(() => []),
     ]);
     const meses = await Promise.all(convenios.map((c) => listarIds(`convenios/${c.id}/escalas`).catch(() => [])));
     periodosCargados = Object.fromEntries(convenios.map((c, i) => [c.id, meses[i]]));

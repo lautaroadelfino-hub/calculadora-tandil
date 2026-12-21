@@ -1,6 +1,6 @@
 // test/fechasYPermalink.test.js
 import { describe, it, expect } from "vitest";
-import { fechaLocal, fechaCorta, fechaLarga } from "../lib/fechas.js";
+import { fechaLocal, fechaCorta, fechaLarga, fechaCompleta } from "../lib/fechas.js";
 import { paramsDesdeEntradas, entradasDesdeParams } from "../lib/permalink.js";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 
@@ -17,6 +17,13 @@ describe("las fechas de las novedades", () => {
     expect(fechaLarga("2026-09-13")).toMatch(/13 sept?\.? 2026/);
     expect(fechaCorta("cualquier cosa")).toBe("");
     expect(fechaLarga(null)).toBe("");
+  });
+
+  it("la de una nota lleva el mes entero", () => {
+    expect(fechaCompleta("2026-12-21")).toBe("21 de diciembre de 2026");
+    expect(fechaCompleta("2026-09-01")).toBe("1 de septiembre de 2026");
+    expect(fechaCompleta("diciembre")).toBe("");
+    expect(fechaCompleta(null)).toBe("");
   });
 });
 

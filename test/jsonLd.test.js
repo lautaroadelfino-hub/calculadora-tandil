@@ -1,6 +1,6 @@
 // test/jsonLd.test.js
 import { describe, it, expect } from "vitest";
-import { jsonLdSitio, jsonLdMigas, jsonLdAcuerdo, jsonLdFaq, serializarJsonLd } from "../lib/jsonLd.js";
+import { jsonLdSitio, jsonLdMigas, jsonLdAcuerdo, jsonLdNota, jsonLdFaq, serializarJsonLd } from "../lib/jsonLd.js";
 
 describe("datos estructurados", () => {
   it("el sitio: WebSite y Organization enlazados", () => {
@@ -45,6 +45,33 @@ describe("datos estructurados", () => {
     expect("about" in sin).toBe(false);
     expect("isBasedOn" in sin).toBe(false);
     expect("description" in sin).toBe(false);
+  });
+
+  it("una nota es un NewsArticle: título, copete, dirección, quién la publica y el día en hora de Argentina", () => {
+    // Sin la zona, Google toma la medianoche en la suya y la nota puede figurar un día antes.
+    const nota = { titulo: "SICOSS versión 48", copete: "ARCA habilitó la versión.", fecha: "2026-12-21", actualizada: null };
+    const quien = { "@type": "Organization", name: "LiquidAR", url: "https://liquidar.ar/" };
+    expect(jsonLdNota({ nota, url: "/novedades/nota/sicoss-48-fal-2026-12" })).toEqual({
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: "SICOSS versión 48",
+      description: "ARCA habilitó la versión.",
+      url: "https://liquidar.ar/novedades/nota/sicoss-48-fal-2026-12",
+      mainEntityOfPage: "https://liquidar.ar/novedades/nota/sicoss-48-fal-2026-12",
+      datePublished: "2026-12-21T00:00:00-03:00",
+      dateModified: "2026-12-21T00:00:00-03:00",
+      inLanguage: "es-AR",
+      author: quien,
+      publisher: { ...quien, logo: { "@type": "ImageObject", url: "https://liquidar.ar/brand/logo-liquidar.svg" } },
+    });
+  });
+
+  it("una nota corregida dice cuándo: la fecha de publicación no se mueve", () => {
+    const d = jsonLdNota({ nota: { titulo: "t", copete: "c", fecha: "2026-12-21", actualizada: "2026-12-28" }, url: "/novedades/nota/x" });
+    expect(d.datePublished).toBe("2026-12-21T00:00:00-03:00");
+    expect(d.dateModified).toBe("2026-12-28T00:00:00-03:00");
+    // La página no tiene ninguna imagen de la nota: no se declara la del sitio como suya.
+    expect("image" in d).toBe(false);
   });
 
   it("las preguntas frecuentes", () => {

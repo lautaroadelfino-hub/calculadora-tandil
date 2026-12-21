@@ -7,6 +7,7 @@ import {
   metadataDeConvenio,
   metadataDeAcuerdos,
   metadataDeAcuerdo,
+  metadataDeNota,
   metadataDeNovedadesDeConvenio,
 } from "../lib/metadataConvenio.js";
 
@@ -90,5 +91,24 @@ describe("las páginas de acuerdos y de novedades de un convenio", () => {
     expect(m.title).toBe("Novedades · Camioneros (CCT 40/89)");
     expect(m.alternates.canonical).toBe("/novedades/camioneros-cct-40-89");
     expect(metadataDeNovedadesDeConvenio(null, "x").title).toBe("Novedades");
+  });
+});
+
+describe("la nota de una novedad (21/12/2026)", () => {
+  const nota = { id: "sicoss-48-fal-2026-12", titulo: "SICOSS versión 48: cómo quedan las contribuciones", copete: "ARCA habilitó la versión.", fecha: "2026-12-21", actualizada: null };
+
+  it("el título y el copete de la nota, su dirección propia y tipo article con el día en que salió", () => {
+    const m = metadataDeNota(nota);
+    expect(m.title).toBe("SICOSS versión 48: cómo quedan las contribuciones");
+    expect(m.description).toBe("ARCA habilitó la versión.");
+    expect(m.alternates.canonical).toBe("/novedades/nota/sicoss-48-fal-2026-12");
+    expect(m.openGraph).toMatchObject({ type: "article", url: "/novedades/nota/sicoss-48-fal-2026-12", siteName: "LiquidAR", publishedTime: "2026-12-21T00:00:00-03:00" });
+    expect("modifiedTime" in m.openGraph).toBe(false);
+    // Como en las demás páginas: Next completa el título de openGraph desde el de la página.
+    expect(m.openGraph.title).toBeUndefined();
+  });
+
+  it("si se corrigió, dice cuándo", () => {
+    expect(metadataDeNota({ ...nota, actualizada: "2026-12-28" }).openGraph.modifiedTime).toBe("2026-12-28T00:00:00-03:00");
   });
 });

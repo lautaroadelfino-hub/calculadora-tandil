@@ -120,6 +120,10 @@ de 350 km por día, el recargo del adicional de rama sobre la comida y el
 viático especial, las cámaras de frío de logística (22 %), los siete
 jornales mensuales de combustibles (5.5.1 c) y los premios de rama.
 
+Tampoco el mes en que un chofer hace días de corta distancia y viajes de
+larga: la casilla es una cosa o la otra. El dueño lo sabe y lo dejó así
+(18/12/2026; está en `docs/criterio.md`).
+
 Fuentes: el CCT 40/89 (texto ordenado de la Federación), las planillas
 [244 a 249](https://www.camioneros-ba.org.ar/index.php/gremiales/salarios/escalas-salariales)
 y la cartilla ampliatoria N° 249 del sindicato.

@@ -46,6 +46,9 @@
 // (el formato está en lib/cargaDePublicaciones.js), con el archivo de cada
 // acuerdo, que se lee de la carpeta. Sin --por-api no se publican: este
 // script, con la contraseña de admin, sólo escribe escalas y contribuciones.
+// Una novedad puede traer su nota (desde el 21/12/2026; el formato está en
+// lib/notas.js). Si el sitio al que se manda no publica notas todavía, el
+// script lo dice y no sigue.
 //
 //   node scripts/cargarMes.mjs --por-api --comprobar
 //
@@ -240,6 +243,15 @@ async function cargarPorApi() {
   }
   console.log(`${aplicar ? "Se va a escribir" : "Ensayo: se escribiría"} desde ${carpetaArg}, por ${ensayo.url}:`);
   mostrar(ensayo.cuerpo, aplicar ? "BORRA" : "BORRARÍA");
+  // Una novedad puede traer su nota (lib/notas.js). La API de antes del
+  // 21/12/2026 no la conoce: pasa el campo por alto y dejaría la tarjeta sin
+  // nota y sin botón. La de ahora nombra en `notas` las que leyó.
+  const conNota = Object.entries(carga.manifiesto.novedades || {}).filter(([clave, n]) => !clave.startsWith("_") && n && n.nota !== undefined).map(([clave]) => clave);
+  const sinLeer = conNota.filter((clave) => !(ensayo.cuerpo.notas || []).includes(clave));
+  if (sinLeer.length) {
+    console.error(`\nEste sitio todavía no publica notas: su API pasó por alto la de ${sinLeer.join(", ")}, y la novedad saldría sin ella. No se escribió nada. Primero hay que desplegar la versión que trae la página de notas.`);
+    process.exit(1);
+  }
   console.log(`\nHuella del plan: ${ensayo.cuerpo.huella}`);
   if (!aplicar) {
     console.log("\nNada se escribió. Para hacerlo de verdad, agregá --aplicar --huella=" + ensayo.cuerpo.huella);
