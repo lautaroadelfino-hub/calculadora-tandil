@@ -16,6 +16,7 @@
 //   CARGAS_PASSWORD  su contraseña
 import { atenderCarga, TOPE_DEL_CUERPO, TOPE_CON_ARCHIVOS } from "@/lib/apiDeCargas";
 import { leerEstadoDeCarga, cuentaDeCargas } from "@/lib/cargasEnFirestore";
+import { avisarQueCambioElFeed } from "@/lib/feedDeNovedades";
 
 // Como el resto del sitio: es lo que pide el adaptador de Cloudflare.
 export const runtime = "edge";
@@ -63,6 +64,8 @@ export async function POST(request) {
       escribir: cuenta && cuenta.escribir,
       subir: cuenta && cuenta.subir,
       comprobar: cuenta && cuenta.comprobar,
+      // Si la carga trae novedades, el feed cambió: se le avisa a Google (lib/feedDeNovedades.js).
+      avisarFeed: () => avisarQueCambioElFeed({ enElNavegador: false }),
     },
   });
   return Response.json(cuerpo, { status, headers: CABECERAS });

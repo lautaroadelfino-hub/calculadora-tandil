@@ -37,7 +37,7 @@ const estadoVivo = () => ({
   contribucionesVivas: { "2026-11": { id: "2026-11", ...structuredClone(semilla), vigencia: "Noviembre 2026" } },
 });
 
-function armar({ estado = estadoVivo(), conEscritura = true, falla = null, conStorage = true, fallaAlSubir = null } = {}) {
+function armar({ estado = estadoVivo(), conEscritura = true, falla = null, conStorage = true, fallaAlSubir = null, conAviso = false, fallaAlAvisar = null } = {}) {
   const escrituras = [];
   const lecturas = [];
   const subidas = [];
@@ -52,6 +52,8 @@ function armar({ estado = estadoVivo(), conEscritura = true, falla = null, conSt
       return { url: `https://firebasestorage.googleapis.com/v0/b/balde/o/${encodeURIComponent(archivo.ruta)}?alt=media&token=ficha` };
     } : null,
     comprobar: conEscritura ? async () => { if (falla) throw new Error(falla); return { uid: "uid-de-la-cuenta-de-cargas" }; } : null,
+    // El aviso al hub de Google de que cambió el feed de las novedades (lib/feedDeNovedades.js).
+    avisarFeed: conAviso ? async () => { orden.push("avisar"); if (fallaAlAvisar) throw new Error(fallaAlAvisar); } : undefined,
   };
   // Con `archivos` el cuerpo llega como lo arma la ruta de un formulario: el texto y los bytes de cada archivo.
   const pedir = (cuerpo, { clave = CLAVE, entorno = { clave: CLAVE }, crudo, archivos } = {}) => {
@@ -445,6 +447,34 @@ describe("API de cargas: acuerdos y novedades", () => {
 
     expect(JSON.parse(respaldo.campos.antes)).toEqual({ [RUTA_DEL_ACUERDO]: null, [RUTA_DE_LA_NOVEDAD]: null });
     expect(respaldo.campos.sube).toEqual(r.cuerpo.sube);
+  });
+
+  it("con una novedad en la carga, después de escribir le avisa al hub de Google que cambió el feed; el ensayo no avisa (21/12/2026)", async () => {
+    const { pedir, orden } = armar({ estado: conPublicaciones(), conAviso: true });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    expect(orden).toEqual([]);
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(orden).toEqual(["subir", "escribir", "avisar"]);
+  });
+
+  it("si el hub no toma el aviso, la carga queda aplicada igual y la respuesta no cambia", async () => {
+    const { pedir, orden } = armar({ estado: conPublicaciones(), conAviso: true, fallaAlAvisar: "el hub no contesta" });
+    const { huella } = (await pedir({ manifiesto: soloPublicaciones }, { archivos: adjuntos() })).cuerpo;
+    const r = await pedir({ manifiesto: soloPublicaciones, aplicar: true, huella }, { archivos: adjuntos() });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("aplicado");
+    expect(r.cuerpo.error).toBeUndefined();
+    expect(orden).toEqual(["subir", "escribir", "avisar"]);
+  });
+
+  it("una carga sin novedades no avisa: el feed no cambió", async () => {
+    const { pedir, orden } = armar({ conAviso: true });
+    const { huella } = (await pedir({ manifiesto, csv })).cuerpo;
+    const r = await pedir({ manifiesto, csv, aplicar: true, huella });
+    expect(r.status).toBe(200);
+    expect(r.cuerpo.modo).toBe("aplicado");
+    expect(orden).toEqual(["escribir"]);
   });
 
   it("un acuerdo que ya estaba se cambia con máscara: lo demás del documento queda, y el respaldo guarda cómo era", async () => {

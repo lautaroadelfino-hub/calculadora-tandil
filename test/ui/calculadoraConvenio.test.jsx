@@ -106,6 +106,19 @@ const reciboAlDia = () =>
 /** Para los tests que no miran la pausa: que recalcule enseguida. */
 const SIN_PAUSA = { alEscribir: 20, alElegir: 10 };
 
+/**
+ * El título del recibo, cuando ya tiene el foco. El foco lo pone un efecto que
+ * corre después de que el recibo aparece, y desde que el recibo se dibuja en una
+ * transición (21/12/2026) React puede repartir ese trabajo en varias tareas:
+ * con la máquina cargada, el título estuvo un momento sin el foco y el test que
+ * lo miraba en el acto falló (21/12/2026, con todos los tests a la vez).
+ */
+const tituloConFoco = async () => {
+  const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
+  await vi.waitFor(() => expect(document.activeElement).toBe(titulo), { timeout: 4000 });
+  return titulo;
+};
+
 /** El neto que el motor da para estas entradas en este mes, calculado acá para no clavar números a mano. */
 function netoEsperado(entradas, periodo) {
   return procesarRecibo(comercio, escalas[periodo], entradas, null, {
@@ -134,7 +147,7 @@ describe("la calculadora de Comercio", () => {
     fireEvent.change(screen.getByLabelText("Años de Antigüedad"), { target: { value: "5" } });
     fireEvent.click(botonCalcular());
 
-    const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const titulo = await tituloConFoco();
     expect(document.activeElement).toBe(titulo);
     expect(importeDeFranja("Sueldo neto $")).toBe("$ 1.251.844,95");
     expect(screen.getByRole("table", { name: "Datos del puesto" }).textContent).toContain("Vendedor B");
@@ -367,7 +380,7 @@ describe("la calculadora de Comercio", () => {
       let inicial = await cargarDatosDeCalculadora(ID);
       render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
       fireEvent.click(botonCalcular());
-      const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
+      const titulo = await tituloConFoco();
       expect(llamadas).toHaveLength(1);
       expect(llamadas[0].el).toBe(document.querySelector("[data-recibo]"));
       expect(llamadas[0].opciones).toEqual({ block: "start" });
@@ -379,7 +392,7 @@ describe("la calculadora de Comercio", () => {
       inicial = await cargarDatosDeCalculadora(ID);
       render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
       fireEvent.click(botonCalcular());
-      const tituloEnDosColumnas = await screen.findByRole("heading", { name: "Simulación de recibo" });
+      const tituloEnDosColumnas = await tituloConFoco();
       expect(document.activeElement).toBe(tituloEnDosColumnas);
       expect(llamadas).toHaveLength(0);
     } finally {
@@ -1304,7 +1317,7 @@ describe("al tocar 'Calcular liquidación' la página responde enseguida (21/12/
       vi.unstubAllGlobals();
     }
     cuadros.forEach((f) => f(performance.now()));
-    const titulo = await screen.findByRole("heading", { name: "Simulación de recibo" });
+    const titulo = await tituloConFoco();
     expect(procesarRecibo).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(titulo);
   });
