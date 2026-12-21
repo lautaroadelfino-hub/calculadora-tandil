@@ -75,6 +75,7 @@ texto de la Resolución de ANSES ese mismo día.
 - El FAL se calcula sobre la misma base que SIPA, **con la detracción
   restada**. La Resolución dice "sobre la base imponible de las
   contribuciones patronales con destino al SIPA", sin nombrar la detracción.
+  Lo confirmó un F.931 de diciembre el 21/12/2026 (ver más abajo).
 
 ## Cómo se carga
 
@@ -111,23 +112,39 @@ publicar.
 **No la vuelvas a correr si después cambiaste algo de diciembre a mano**:
 la carga arma la tabla de nuevo desde la de noviembre y pisaría ese cambio.
 
+## Lo que confirmó el primer F.931 (21/12/2026)
+
+El dueño aportó un F.931 de diciembre hecho con la versión 48 de SICOSS, y
+su nómina. No están en el repositorio: tienen los datos del empleador y del
+trabajador.
+
+- **El FAL va con la detracción restada.** El "FAL total a pagar" es justo
+  el 2,5 % de la remuneración 10, la base que ya tiene restada la
+  detracción. Era lo que faltaba confirmar de la decisión del 15/12/2026: el
+  concepto FAL queda como está, con "aplica detracción" tildado. Antes
+  apuntaban a lo mismo el
+  [instructivo de ARCA](https://www.arca.gob.ar/genericos/organismosSegSocial/organismos/archivos/FAL_DDJJ_Determ_Instruct.pdf)
+  para las entidades del FAL (noviembre de 2026), que define la "base
+  imponible 10" como "base de cálculo de contribuciones con detracción", y
+  el [CPCE de Córdoba](https://web.cpcecba.org.ar/rige-el-fal-como-se-debe-declarar-en-el-sistema-de-arca/)
+  (4/12/2026), que dice que el FAL va en la base 2 o en la 10, la que tenga
+  cada trabajador.
+- **La detracción de diciembre es $7.003,68**, la que lleva la tabla.
+
 ## Pendiente
 
 - **El FFEP de diciembre.** Al 15/12/2026 la SRT no publicó la disposición
   (las últimas salieron el 26/10 y el 25/11). Cuando salga: cambiar `ffep`
   en el `carga.json` y volver a cargar. Hasta entonces la tabla lleva el de
   noviembre, que es lo que el sitio ya usaba para diciembre.
-- **Confirmar con el primer F.931 de diciembre** (vence del 11 al 13/1/2027)
-  que el FAL se calcula con la detracción restada. Si no, es destildar
-  "aplica detracción" en el concepto FAL de cada régimen. Al 21/12/2026,
-  con la versión 48 de SICOSS ya habilitada, lo publicado apunta a que sí:
-  el [instructivo de ARCA](https://www.arca.gob.ar/genericos/organismosSegSocial/organismos/archivos/FAL_DDJJ_Determ_Instruct.pdf)
-  para las entidades del FAL (noviembre de 2026) informa, junto a la
-  contribución determinada, la "base imponible 10", que define como "base de
-  cálculo de contribuciones con detracción"; y el
-  [CPCE de Córdoba](https://web.cpcecba.org.ar/rige-el-fal-como-se-debe-declarar-en-el-sistema-de-arca/)
-  (4/12/2026) dice que el FAL va en la base 2 o en la 10, la que tenga cada
-  trabajador. Ninguno trae la cuenta hecha: falta verla en una declaración.
+- **El reparto entre subsistemas, con más decimales que el anexo.** En el
+  F.931 que aportó el dueño (ver arriba), que es del agro, ARCA repartió el FAL
+  con la proporción sin redondear. El anexo trae dos decimales "a título
+  expositivo", y son los que usa la tabla del sitio: el total de
+  contribuciones es el mismo, pero SIPA, INSSJP, asignaciones familiares y
+  Fondo de Empleo pueden diferir en algunas decenas de pesos por trabajador
+  de los de la declaración. Falta verlo en un F.931 del régimen general
+  antes de tocar la tabla.
 - **Construcción y casas particulares** no pagan FAL. El sitio no tiene
   convenios de esas actividades; si se suma uno, necesita su régimen.
 - **Enero 2027** se copia de diciembre: los regímenes ya quedan con el FAL.
