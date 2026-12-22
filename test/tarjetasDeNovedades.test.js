@@ -120,7 +120,7 @@ describe("las tarjetas", () => {
     }
   });
 
-  it("la fecha va siempre a la derecha, también cuando no tiene un chip al lado", () => {
+  it("la fecha va a la derecha también cuando no tiene un chip al lado", () => {
     // En la página de un convenio las generales llevan chip y las suyas no.
     // Sola, la fecha quedaba a la izquierda, y en una misma fila saltaba de
     // lado entre una tarjeta y la de al lado (visto el 22/12/2026).

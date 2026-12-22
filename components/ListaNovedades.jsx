@@ -23,7 +23,7 @@
 // (lo pidió el dueño). Llevan su chip, "Todos los convenios"; las del
 // convenio siguen sin chip, que es lo que las distingue. Como en una misma
 // fila hay tarjetas con chip y sin chip, el renglón de arriba mide lo mismo
-// en las dos y la fecha va siempre a la derecha.
+// en las dos y la fecha va a la derecha también cuando va sola.
 //
 // POR QUÉ EXISTE: /novedades se armaba en el navegador con el SDK de Firebase
 // (150 KB) y el HTML del servidor traía sólo tres bloques grises: Google no
