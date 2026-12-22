@@ -95,6 +95,13 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
   gusta, le pondría otro nombre"). El nombre está una sola vez, en
   `lib/novedadesPublicadas.js`, y lo toman la tarjeta, la nota, el feed y el
   formulario del panel.
+- La página de un convenio muestra sus novedades y las de "Todos los
+  convenios", mezcladas por fecha; con la misma fecha va primero la del
+  convenio. Lo pidió el dueño el 22/12/2026: hasta ese día mostraba sólo las
+  del convenio, y en "Novedades de Camioneros" no estaban ni el FAL ni la
+  versión de SICOSS. Las de todos llevan su chip; las del convenio, ninguno.
+  Mientras el renglón de arriba entre en una línea, la fecha va a la derecha
+  y los títulos de una fila quedan a la misma altura, con chip o sin chip.
 - El enlace de cada novedad es un botón que dice adónde lleva ("Ver la
   escala", "Ver el acuerdo", "Leer la nota"); el título no es un link. A un
   índice no se enlaza: no hay botón.

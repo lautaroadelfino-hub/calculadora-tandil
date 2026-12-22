@@ -240,6 +240,25 @@ Desde el 21/12/2026:
   novedad. El aviso nunca frena la escritura.
 - Las páginas de novedades y las notas lo anuncian en el `<head>`.
 
+### Las novedades de todos, en la página de cada convenio
+
+Desde el 22/12/2026 `/novedades/<convenio>` muestra las novedades del
+convenio y las de "Todos los convenios" (el FAL, la versión de SICOSS, las
+contribuciones). Lo pidió el dueño. Para Google cambia esto:
+
+- En el sitemap, la fecha de cambio de esas páginas es la de la novedad más
+  nueva que muestran, sea del convenio o de todos. Con cada novedad general
+  las tres páginas avisan que cambiaron.
+- Llevan por lo menos el 22/12/2026, el día del cambio
+  (`GENERALES_EN_CADA_CONVENIO_DESDE`, en `lib/mapaDelSitio.js`): la novedad
+  más nueva era del 21, y a la de Comercio Google la había leído ese día.
+- Una página entra al sitemap sólo si el convenio tiene alguna novedad
+  propia, como antes. Con las de todos solas es un recorte de `/novedades` y
+  lleva `noindex`.
+- Una novedad fechada por adelantado ya no hace retroceder la fecha de
+  cambio de `/novedades`, de la portada ni de estas páginas: se toma la más
+  nueva de las que ya llegaron.
+
 ## Para la próxima revisión
 
 Mirar primero Rendimiento → Páginas: si los acuerdos sueltos empiezan a

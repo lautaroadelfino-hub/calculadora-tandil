@@ -11,6 +11,9 @@
 //
 // Desde el 21/12/2026 una novedad puede tener su nota (lib/notas.js): el
 // botón de su tarjeta dice "Leer la nota".
+//
+// Desde el 22/12/2026 la página de un convenio muestra también las generales
+// (lo pidió el dueño): llevan su chip y las del convenio, ninguno.
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -77,13 +80,73 @@ describe("las tarjetas", () => {
     expect(h).not.toContain('href="/novedades/');
   });
 
-  it("en la página de un convenio, el convenio no se repite en cada tarjeta", () => {
+  it("en la página de un convenio, las suyas van sin chip y las generales dicen que son de todos", () => {
+    // El dueño (22/12/2026) pidió sumar las generales a la página de cada
+    // convenio. El chip es lo que las distingue de las del convenio.
+    const deCamioneros = novedades.filter((n) => !n.convenioId || n.convenioId === "camioneros-cct-40-89");
+    const h = html(ListaNovedades, { novedades: deCamioneros, deUnConvenio: true });
+    const tarjetas = h.split("<li ").slice(1);
+    expect(tarjetas).toHaveLength(3);
+    // La general es la primera (n1); las otras dos son de Camioneros.
+    expect(tarjetas.map((t) => t.includes(">Todos los convenios</span>"))).toEqual([true, false, false]);
+    // Las del convenio no llevan ningún chip: ni el nombre ni el id del
+    // convenio. Ya lo dicen el título y la píldora.
+    const chips = (t) => (t.match(/<span class="[^"]*rounded-full[^"]*"/g) || []).length;
+    expect(tarjetas.map(chips)).toEqual([1, 0, 0]);
+    expect(h).toMatch(/<time datetime="2026-11-26"/i);
+  });
+
+  it("el renglón de arriba mide lo mismo con chip y sin chip: mientras entre en una línea, los títulos de una fila quedan a la misma altura", () => {
+    // En la página de un convenio hay tarjetas de las dos clases. Con la fecha
+    // sola el renglón medía 21 px y con chip, 29,5: los títulos de una misma
+    // fila quedaban 8,5 px desparejos (medido el 22/12/2026).
+    const h = html(ListaNovedades, { novedades, deUnConvenio: true });
+    const renglones = [...h.matchAll(/<li class="[^"]*"><div class="([^"]*)"/g)].map((m) => m[1].split(" "));
+    expect(renglones).toHaveLength(4);
+    const minimos = renglones.map((clases) => {
+      expect(clases).toContain("items-center");
+      return Number((clases.find((c) => c.startsWith("min-h-[")) || "").replace(/^min-h-\[|px\]$/g, ""));
+    });
+    expect(new Set(minimos).size).toBe(1);
+    // El mínimo es lo que mide un chip: la letra por el interlineado de la
+    // página (1,5; ningún chip trae el suyo) más el relleno de arriba y el de
+    // abajo. Se mira en los dos chips que hay: el de todos y el de aviso.
+    const chips = [...h.matchAll(/<span class="([^"]*rounded-full[^"]*)">/g)].map((m) => m[1].split(" "));
+    expect(chips).toHaveLength(2);
+    const px = (clases, prefijo) => Number(clases.find((c) => c.startsWith(`${prefijo}-[`)).slice(prefijo.length + 2, -3));
+    for (const clases of chips) {
+      expect(clases.some((c) => c.startsWith("leading-"))).toBe(false);
+      expect(px(clases, "text") * 1.5 + 2 * px(clases, "py")).toBe(minimos[0]);
+    }
+  });
+
+  it("la fecha va siempre a la derecha, también cuando no tiene un chip al lado", () => {
+    // En la página de un convenio las generales llevan chip y las suyas no.
+    // Sola, la fecha quedaba a la izquierda, y en una misma fila saltaba de
+    // lado entre una tarjeta y la de al lado (visto el 22/12/2026).
+    const h = html(ListaNovedades, { novedades, deUnConvenio: true });
+    const fechas = h.split("<li ").slice(1).map((t) => ({
+      conChip: /<span class="[^"]*rounded-full/.test(t),
+      clases: t.match(/<time [^>]*class="([^"]*)"/)[1].split(" "),
+    }));
+    // n1 lleva el chip de todos y n2 el de aviso; n3 y n4, la fecha sola.
+    expect(fechas.map((f) => f.conChip)).toEqual([true, true, false, false]);
+    for (const f of fechas) {
+      // Con un chip al lado la empuja el renglón (justify-between); sola, su margen.
+      expect(f.clases.includes("ml-auto")).toBe(!f.conChip);
+      expect(f.clases).toContain("whitespace-nowrap");
+    }
+    expect(h).toMatch(/<div class="[^"]*justify-between[^"]*"><span class="flex/);
+  });
+
+  it("si no se pudieron leer los nombres de los convenios, la página de todas va sin chips", () => {
     // Sin los nombres no hay chip en ninguna tarjeta, tampoco en una general
     // (la primera de la lista): por eso va la lista entera.
     const h = html(ListaNovedades, { novedades });
     expect(h).not.toContain("Todos los convenios");
-    expect(h).not.toContain(">Camioneros<");
-    expect(h).not.toContain(">Gastronómicos (UTHGRA)<");
+    // Ningún chip de sección (son los que van sobre `hoja`); el de aviso sigue.
+    expect(h).not.toMatch(/<span class="[^"]*bg-hoja/);
+    expect(h.match(/>Aviso<\/span>/g)).toHaveLength(1);
     expect(h).toMatch(/<time datetime="2026-11-26"/i);
   });
 

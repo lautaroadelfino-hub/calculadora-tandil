@@ -140,13 +140,33 @@ describe("/acuerdos", () => {
 });
 
 describe("/novedades/<convenio>", () => {
-  it("muestra sólo las novedades de ese convenio, con el tag en castellano", async () => {
-    vi.stubGlobal("fetch", firestoreSimulado());
+  it("muestra las novedades de ese convenio y las generales, de la más nueva a la más vieja, con el tag en castellano", async () => {
+    // El dueño (22/12/2026) pidió sumar las generales: en "Novedades de
+    // Camioneros" no estaban ni el FAL ni la versión de SICOSS. Hasta ese día
+    // la página mostraba sólo las del convenio.
+    const conOtroConvenio = [
+      ...NOVEDADES,
+      docRest("novedades", "n5", { date: "2026-09-20", title: "UOCRA: novedad de otro convenio", tag: "release", convenioId: "uocra-cct-76-75", published: true }),
+      docRest("novedades", "n6", { date: "2026-09-25", title: "Borrador general que no se ve", tag: "release", published: false }),
+      docRest("novedades", "n7", { date: "2026-10-01", title: "Camioneros: la más nueva", tag: "release", convenioId: "camioneros-cct-40-89", published: true }),
+      docRest("novedades", "n8", { date: "2026-10-02", title: "Camioneros: borrador que no se ve", tag: "release", convenioId: "camioneros-cct-40-89", published: false }),
+    ];
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: conOtroConvenio }));
     const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
-    expect(h).toContain("Camioneros: nueva escala cargada");
-    expect(h).not.toContain("Novedad general del sitio");
+    // Mezcladas por fecha, no las generales arriba: la de Camioneros del
+    // 1/10, la general del 13/9 y la de Camioneros del 3/8.
+    const lugares = ["Camioneros: la más nueva", "Novedad general del sitio", "Camioneros: nueva escala cargada"].map((t) => h.indexOf(`>${t}</h2>`));
+    expect(lugares.every((i) => i > 0)).toBe(true);
+    expect(lugares).toEqual([...lugares].sort((a, b) => a - b));
+    expect(h.split("<li ").length - 1).toBe(3);
+    expect(h).not.toContain("UOCRA: novedad de otro convenio");
+    expect(h).not.toContain("Borrador general que no se ve");
+    expect(h).not.toContain("Camioneros: borrador que no se ve");
     expect(h).toContain("Aviso");
     expect(h).toMatch(/<h1[^>]*>Novedades de Camioneros<\/h1>/);
+    // Con alguna propia, la página se indexa y no dice que no hay.
+    expect(h).not.toContain("noindex");
+    expect(h).not.toContain("Todavía no hay novedades");
   });
 
   it("un convenio que no existe es un 404 de verdad", async () => {
@@ -188,20 +208,68 @@ describe("/novedades/<convenio>", () => {
     expect(pildoras).toMatch(/<a [^>]*href="\/novedades"[^>]*>Todas<\/a>/);
     expect(pildoras).toMatch(/<a [^>]*aria-current="page"[^>]*>Camioneros<\/a>/);
     expect(pildoras).not.toContain("UOCRA");
-    // Las tarjetas van sin chip: ni el del convenio ni el de las generales.
+    // Las del convenio van sin chip; la general lleva el suyo, que es lo que la distingue.
     expect(h).not.toContain(">Camioneros</span>");
-    expect(h).not.toContain("Todos los convenios");
+    expect(h.match(/>Todos los convenios<\/span>/g)).toHaveLength(1);
     // Ya no lleva el encabezado del convenio ni el link chico al pie.
     expect(h).not.toContain("Las novedades de todos los convenios");
     expect(h).not.toContain('aria-label="Páginas del convenio"');
     expect(h).toContain("max-w-[1536px]");
   });
 
-  it("sin novedades del convenio lo dice y no se indexa", async () => {
-    vi.stubGlobal("fetch", firestoreSimulado({ novedades: [NOVEDADES[0]] }));
+  it("sin novedades propias muestra las generales y no se indexa", async () => {
+    // Con las generales solas la página es un recorte de /novedades: no se
+    // indexa ni va al mapa del sitio (test/mapaDelSitio.test.js). Un borrador
+    // del convenio no cuenta como propia. Y no dice que no hay novedades:
+    // esa frase queda para la página sin ninguna tarjeta.
+    const borrador = docRest("novedades", "n8", { date: "2026-10-02", title: "Camioneros: borrador que no se ve", tag: "release", convenioId: "camioneros-cct-40-89", published: false });
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: [NOVEDADES[0], borrador] }));
+    const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
+    expect(h).toContain('<meta name="robots" content="noindex, follow"/>');
+    expect(h).toContain("Novedad general del sitio");
+    expect(h).toMatch(/>Todos los convenios<\/span>/);
+    expect(h.split("<li ").length - 1).toBe(1);
+    expect(h).not.toContain("Camioneros: borrador que no se ve");
+    expect(h).not.toContain("Todavía no hay novedades");
+  });
+
+  it("con la misma fecha, la del convenio va antes que la general", async () => {
+    // La base las devuelve por id, y acá la general llega primero.
+    const delMismoDia = [
+      docRest("novedades", "a-general", { date: "2026-08-03", title: "General del mismo día", tag: "release", published: true }),
+      NOVEDADES[1],
+    ];
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: delMismoDia }));
+    const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
+    expect(h.indexOf(">Camioneros: nueva escala cargada</h2>")).toBeGreaterThan(0);
+    expect(h.indexOf(">Camioneros: nueva escala cargada</h2>")).toBeLessThan(h.indexOf(">General del mismo día</h2>"));
+  });
+
+  it("entran las 50 más nuevas del convenio y las 20 más nuevas de las generales, cada clase con su tope", async () => {
+    // Si compartieran el tope, las generales le sacarían lugar a las del
+    // convenio, que cuando salen de /novedades no se ven en ningún otro lado.
+    const dia = (i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const muchas = [
+      ...Array.from({ length: 51 }, (_, i) => docRest("novedades", `p${i}`, { date: dia(i), title: `Propia número ${i}.`, convenioId: "camioneros-cct-40-89", published: true })),
+      ...Array.from({ length: 21 }, (_, i) => docRest("novedades", `g${i}`, { date: dia(60 + i), title: `General número ${i}.`, published: true })),
+    ];
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: muchas }));
+    const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
+    expect(h.split("<li ").length - 1).toBe(70);
+    expect(h.match(/>Todos los convenios<\/span>/g)).toHaveLength(20);
+    // La más vieja de cada clase quedó afuera; la que le sigue, adentro.
+    expect(h).not.toContain(">Propia número 0.</h2>");
+    expect(h).toContain(">Propia número 1.</h2>");
+    expect(h).not.toContain(">General número 0.</h2>");
+    expect(h).toContain(">General número 1.</h2>");
+  });
+
+  it("sin ninguna novedad publicada lo dice, no se indexa y no arma la grilla", async () => {
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: [] }));
     const h = await html(PaginaNovedades(params("camioneros-cct-40-89")));
     expect(h).toContain("Todavía no hay novedades de este convenio.");
     expect(h).toContain('<meta name="robots" content="noindex, follow"/>');
+    expect(h).not.toContain("<ul");
   });
 });
 

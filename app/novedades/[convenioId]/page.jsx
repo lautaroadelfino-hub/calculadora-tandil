@@ -1,8 +1,16 @@
 // app/novedades/[convenioId]/page.jsx
-// Las novedades de un convenio (las que el dueño cargó con ese convenio desde
-// /admin). Se arma en el servidor por la API REST de Firestore. Misma
-// estructura que /acuerdos/<convenio>: ver los comentarios de esa página sobre
-// el 404 y el runtime.
+// Las novedades de un convenio: las que se cargaron con ese convenio y las
+// generales, que son para todos. Se arma en el servidor por la API REST de
+// Firestore. Misma estructura que /acuerdos/<convenio>: ver los comentarios
+// de esa página sobre el 404 y el runtime.
+//
+// QUÉ CAMBIÓ Y POR QUÉ (22/12/2026): hasta ese día mostraba sólo las del
+// convenio. El dueño pidió sumar las generales ("Sumarlas"): su chip acababa
+// de pasar a decir "Todos los convenios", y en "Novedades de Camioneros" no
+// estaban ni el FAL ni la versión de SICOSS. Van mezcladas por fecha, con su
+// chip; las del convenio siguen sin chip (novedadesDeUnConvenio, en
+// lib/novedadesPublicadas.js). La página se indexa sólo si el convenio tiene
+// alguna propia: con las generales solas es un recorte de /novedades.
 //
 // QUÉ CAMBIÓ Y POR QUÉ (30/11/2026): es la misma página que la de todas, con
 // la píldora de este convenio marcada (components/EncabezadoNovedades.jsx):
@@ -14,7 +22,7 @@ import { notFound } from "next/navigation";
 import { convenioCacheado, esIdDeConvenio } from "@/lib/datosCalculadora";
 import { listarColeccion } from "@/lib/firestoreRest";
 import { metadataDeNovedadesDeConvenio } from "@/lib/metadataConvenio";
-import { novedadesPublicadas, seccionesDeNovedades, CAMPOS_DE_NOVEDAD } from "@/lib/novedadesPublicadas";
+import { novedadesPublicadas, novedadesDeUnConvenio, seccionesDeNovedades, CAMPOS_DE_NOVEDAD } from "@/lib/novedadesPublicadas";
 import EncabezadoNovedades, { ANCHO_DE_NOVEDADES } from "@/components/EncabezadoNovedades";
 import ListaNovedades from "@/components/ListaNovedades";
 import SinDatos from "@/components/SinDatos";
@@ -52,7 +60,10 @@ export default async function PaginaNovedadesDeConvenio({ params }) {
   if (!convenio) notFound();
 
   const publicadas = novedadesPublicadas(novedades, Infinity);
-  const lista = novedadesPublicadas(novedades, 50, { convenioId });
+  const lista = novedadesDeUnConvenio(novedades, convenioId);
+  // Es lo que mira el mapa del sitio para listar la página (lib/mapaDelSitio.js),
+  // que además pide que el convenio esté activo.
+  const tienePropias = lista.some((n) => n.convenioId === convenioId);
   const conEste = convenios.some((c) => c.id === convenioId) ? convenios : [...convenios, { id: convenioId, nombre: convenio.nombre }];
   return (
     <div className={ANCHO_DE_NOVEDADES}>
@@ -61,14 +72,13 @@ export default async function PaginaNovedadesDeConvenio({ params }) {
         secciones={seccionesDeNovedades(conEste, publicadas, convenioId)}
         activa={convenioId}
       />
+      {/* Sin ninguna propia no se indexa ni va al mapa del sitio (ver
+          app/novedades/page.jsx), aunque muestre las generales. */}
+      {tienePropias ? null : <meta name="robots" content="noindex, follow" />}
       {lista.length === 0 ? (
-        <>
-          {/* Vacía no se indexa ni va al mapa del sitio: ver app/novedades/page.jsx. */}
-          <meta name="robots" content="noindex, follow" />
-          <p className="text-[15px] text-tinta-suave">Todavía no hay novedades de este convenio.</p>
-        </>
+        <p className="text-[15px] text-tinta-suave">Todavía no hay novedades de este convenio.</p>
       ) : (
-        <ListaNovedades novedades={lista} />
+        <ListaNovedades novedades={lista} deUnConvenio />
       )}
     </div>
   );
