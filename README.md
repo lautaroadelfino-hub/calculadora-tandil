@@ -508,9 +508,10 @@ mandale esa hoja primero.
   general. Para corregir una hay que eliminarla y volver a publicarla.
   Se ven en **tarjetas iguales, de la más nueva a la más vieja**, a todo el
   ancho de la pantalla (cuatro por fila en una compu), cada una con su
-  convenio (las que no tienen convenio dicen "El sitio"). Arriba van las
-  píldoras de los convenios, con "Todas" primero, también en la página de
-  cada convenio: desde ahí se vuelve a todas con un toque (desde el
+  convenio (las que no tienen convenio dicen "Todos los convenios"; hasta
+  el 22/12/2026 decían "El sitio"). Arriba van las píldoras de los
+  convenios, con "Todas" primero, también en la página de cada convenio:
+  desde ahí se vuelve a todas con un toque (desde el
   30/11/2026; antes era una tapa de diario). El **enlace** se vuelve un
   botón que dice adónde lleva: "Ver la escala" si va a una escala, "Ver el
   acuerdo" si va a otra página de un acuerdo, "Leer la nota" si la novedad

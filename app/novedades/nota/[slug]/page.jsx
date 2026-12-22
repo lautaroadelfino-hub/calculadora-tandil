@@ -76,8 +76,9 @@ export default async function PaginaDeNota({ params }) {
 
   const url = rutaDeNota(nota.id);
   const convenio = (id) => convenios.find((c) => c.id === id && c.nombre);
-  // De un convenio, su nombre; general, "El sitio". Si la nota es de un
-  // convenio y no se pudo leer su nombre, va sin sección antes que con otra.
+  // De un convenio, su nombre; general, "Todos los convenios". Si la nota es
+  // de un convenio y no se pudo leer su nombre, va sin sección antes que con
+  // otra.
   const seccion = nota.convenioId ? convenio(nota.convenioId)?.nombre || null : SECCION_GENERAL;
   const calculadoras = (nota.calcular ? nota.calcular.convenios : [])
     .map(convenio)

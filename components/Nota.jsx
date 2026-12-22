@@ -174,7 +174,7 @@ function Cuerpo({ bloques }) {
 
 /**
  * @param nota        lo que arma notaDeNovedad() (lib/notas.js)
- * @param seccion     el nombre del convenio de la nota o "El sitio"; null si no se sabe
+ * @param seccion     el nombre del convenio de la nota o "Todos los convenios"; null si no se sabe
  * @param calculadoras [{ id, nombre }] las del recuadro "Calculá…", en orden: la primera es el botón lleno
  * @param otras       [{ id, date, title, href }] las novedades de "Más novedades"
  */

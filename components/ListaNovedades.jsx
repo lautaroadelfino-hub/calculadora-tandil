@@ -42,7 +42,7 @@ export { textoDelBoton };
 /**
  * @param novedades        ya filtradas y ordenadas (lib/novedadesPublicadas.js), de la más nueva a la más vieja
  * @param nombresDeConvenio { convenioId: nombre }, en la página general: cada tarjeta dice
- *                          de qué convenio es (o "El sitio"). En la página de un convenio
+ *                          de qué convenio es (o "Todos los convenios"). En la página de un convenio
  *                          no se pasa, y el convenio no se repite en cada tarjeta.
  */
 export default function ListaNovedades({ novedades, nombresDeConvenio = {} }) {
