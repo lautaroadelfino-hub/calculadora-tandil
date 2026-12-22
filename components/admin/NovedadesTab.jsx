@@ -165,8 +165,10 @@ export default function NovedadesTab({ convenios = [] }) {
             ))}
           </select>
           {/* Con convenio, la novedad se ve en /novedades/<convenio> (y en la
-              lista general). Sin convenio es para todos: la opción dice lo
-              mismo que el chip de su tarjeta ("Todos los convenios"). */}
+              lista general). Sin convenio es para todos: se ve en la lista
+              general y, desde el 22/12/2026, en la página de cada convenio.
+              La opción dice lo mismo que el chip de su tarjeta ("Todos los
+              convenios"). */}
           <select name="convenioId" value={form.convenioId} onChange={handleChange} className="border border-sky-200 p-2.5 rounded-lg outline-none bg-white text-sm" aria-label="Convenio">
             <option value="">{SECCION_GENERAL}</option>
             {convenios.map((c) => (

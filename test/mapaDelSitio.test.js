@@ -9,9 +9,14 @@
 // gente lo busque", y el mapa es por donde Google se entera de que existen.
 // Desde el 21/12/2026 la página de cada convenio muestra la escala que rige:
 // lleva la fecha de ese cambio y, después, el primer día de cada mes nuevo.
+// Desde el 22/12/2026 la página de novedades de un convenio muestra también
+// las generales (lo pidió el dueño): su fecha es la de la más nueva que
+// muestra, y por lo menos la de ese día; sigue entrando sólo si el convenio
+// tiene alguna propia. Y la fecha de una lista de novedades ya no retrocede
+// ni se pierde por una fechada por adelantado o mal escrita.
 
 import { describe, it, expect } from "vitest";
-import { armarMapaDelSitio, ESCALAS_EN_LA_PAGINA_DESDE, ESCALA_VIGENTE_DESDE } from "../lib/mapaDelSitio.js";
+import { armarMapaDelSitio, ESCALAS_EN_LA_PAGINA_DESDE, ESCALA_VIGENTE_DESDE, GENERALES_EN_CADA_CONVENIO_DESDE } from "../lib/mapaDelSitio.js";
 
 const convenios = [
   { id: "comercio-cct-130-75", activo: true, ultimo_periodo: "2026-09" },
@@ -69,13 +74,18 @@ describe("armarMapaDelSitio", () => {
     expect(de("/acuerdos/camioneros-cct-40-89").lastModified).toEqual(new Date("2026-10-11T09:00:00.000Z"));
     expect(de("/acuerdos").lastModified).toEqual(new Date("2026-10-11T09:00:00.000Z"));
     expect(de("").lastModified).toEqual(new Date("2026-10-11T09:00:00.000Z"));
-    // Novedades: la más nueva del convenio, y la más nueva de todas en la general.
-    expect(de("/novedades/comercio-cct-130-75").lastModified).toEqual(new Date("2026-09-20T00:00:00Z"));
+    // Novedades: en la general, la más nueva de todas. La de un convenio
+    // llevaba la más nueva de las suyas (20/9) hasta el 22/12/2026: desde ese
+    // día muestra también las generales (acá n1) y lleva por lo menos esa
+    // fecha, que es cuando cambió.
+    expect(de("/novedades/comercio-cct-130-75").lastModified).toEqual(new Date(`${GENERALES_EN_CADA_CONVENIO_DESDE}T00:00:00Z`));
     expect(de("/novedades").lastModified).toEqual(new Date("2026-09-20T00:00:00Z"));
   });
 
-  it("una página de novedades entra sólo si tiene alguna publicada", () => {
-    // Camioneros no tiene ninguna: su página dice "Todavía no hay novedades" y no va al mapa.
+  it("una página de novedades entra sólo si tiene alguna publicada; la de un convenio, sólo si tiene alguna propia", () => {
+    // Camioneros no tiene ninguna propia: su página muestra sólo las
+    // generales (acá, n1), lleva noindex y no va al mapa. Sería un recorte
+    // de /novedades.
     expect(de("/novedades/camioneros-cct-40-89")).toBeUndefined();
     const sinPublicar = armarMapaDelSitio({ convenios, acuerdos, novedades: novedades.map((n) => ({ ...n, published: false })) });
     expect(sinPublicar.some((e) => e.url.includes("/novedades"))).toBe(false);
@@ -85,6 +95,59 @@ describe("armarMapaDelSitio", () => {
       "https://liquidar.ar/novedades",
       "https://liquidar.ar/novedades/camioneros-cct-40-89",
     ]);
+  });
+
+  it("la página de novedades de un convenio lleva la fecha de la más nueva que muestra, sea suya o general", () => {
+    // Fechas de 2027, posteriores al día en que las generales entraron a la página.
+    const hoy = new Date("2027-03-01T12:00:00Z");
+    const propia = { id: "p1", date: "2027-01-10", convenioId: "comercio-cct-130-75", published: true };
+    const pagina = (lista) => armarMapaDelSitio({ convenios, acuerdos, novedades: lista, hoy }).find((e) => e.url === "https://liquidar.ar/novedades/comercio-cct-130-75");
+    // Una general más nueva que la del convenio mueve la fecha de su página.
+    expect(pagina([propia, { id: "g1", date: "2027-01-15", published: true }]).lastModified).toEqual(new Date("2027-01-15T00:00:00Z"));
+    // Una general más vieja, un borrador y una de otro convenio no la mueven.
+    const queNoMueven = [
+      { id: "g2", date: "2027-01-05", published: true },
+      { id: "g3", date: "2027-02-01", published: false },
+      { id: "c1", date: "2027-02-02", convenioId: "camioneros-cct-40-89", published: true },
+    ];
+    expect(pagina([propia, ...queNoMueven]).lastModified).toEqual(new Date("2027-01-10T00:00:00Z"));
+  });
+
+  it("la página de novedades de un convenio que muestra generales lleva por lo menos el día en que empezó a mostrarlas", () => {
+    // La fecha de las novedades no se movió ese día: sin esto Google no
+    // tendría por qué volver a leer una página que ya había leído.
+    const desde = new Date(`${GENERALES_EN_CADA_CONVENIO_DESDE}T00:00:00Z`);
+    const hoy = new Date("2026-12-23T12:00:00Z");
+    const pagina = (lista) => armarMapaDelSitio({ convenios, acuerdos, novedades: lista, hoy }).find((e) => e.url === "https://liquidar.ar/novedades/comercio-cct-130-75");
+    // n2 (Comercio) es del 20/9 y n1 (general), del 13/9: las dos, de antes.
+    expect(pagina(novedades).lastModified).toEqual(desde);
+    // Sin ninguna general publicada la página no cambió: lleva la fecha de la suya.
+    expect(pagina([novedades[1]]).lastModified).toEqual(new Date("2026-09-20T00:00:00Z"));
+    expect(pagina([novedades[1], { ...novedades[0], published: false }]).lastModified).toEqual(new Date("2026-09-20T00:00:00Z"));
+    // /novedades ya las mostraba: no lleva esa fecha.
+    expect(de("/novedades").lastModified).toEqual(new Date("2026-09-20T00:00:00Z"));
+  });
+
+  it("una novedad fechada por adelantado o con la fecha mal escrita no hace retroceder ni deja sin fecha a las páginas de novedades", () => {
+    // Antes se miraba sólo la primera de la lista. Una de febrero cargada en
+    // enero valía el primer día de enero, más vieja que la del 21; y una con
+    // la fecha mal escrita, que queda primera en el orden de texto, no valía nada.
+    const hoy = new Date("2027-01-28T12:00:00Z");
+    const lista = [
+      { id: "p1", date: "2027-01-10", convenioId: "comercio-cct-130-75", published: true },
+      { id: "g1", date: "2027-01-21", published: true },
+    ];
+    const fechas = (extra) => {
+      const m = armarMapaDelSitio({ convenios, acuerdos: [], novedades: [...lista, ...extra], hoy });
+      return ["", "/novedades", "/novedades/comercio-cct-130-75"].map((ruta) => m.find((e) => e.url === `https://liquidar.ar${ruta}`).lastModified);
+    };
+    const del21 = new Date("2027-01-21T00:00:00Z");
+    expect(fechas([])).toEqual([del21, del21, del21]);
+    expect(fechas([{ id: "g2", date: "2027-02-10", published: true }])).toEqual([del21, del21, del21]);
+    expect(fechas([{ id: "g3", date: "22/12/2026", published: true }])).toEqual([del21, del21, del21]);
+    // Y si la adelantada es la única del mes, vale el primer día del mes, como una escala.
+    const sola = armarMapaDelSitio({ convenios, acuerdos: [], novedades: [{ id: "g4", date: "2027-02-10", published: true }], hoy });
+    expect(sola.find((e) => e.url === "https://liquidar.ar/novedades").lastModified).toEqual(new Date("2027-01-01T00:00:00Z"));
   });
 
   it("ninguna fecha de cambio pasa de hoy ni se mueve de un pedido al otro: una escala publicada por adelantado lleva el primer día del mes", () => {

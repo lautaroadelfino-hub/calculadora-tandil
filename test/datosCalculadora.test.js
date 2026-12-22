@@ -8,7 +8,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { cargarDatosDeCalculadora, valoresDeArranque, busquedaDesdeSearchParams, esIdDeConvenio } from "../lib/datosCalculadora.js";
 import { periodoDeTabla, tituloDePeriodo } from "../lib/periodos.js";
-import { novedadesPublicadas } from "../lib/novedadesPublicadas.js";
+import { novedadesPublicadas, novedadesDeUnConvenio, EN_LA_TAPA, PROPIAS_DE_UN_CONVENIO } from "../lib/novedadesPublicadas.js";
 
 const convenio = {
   nombre: "Convenio de prueba",
@@ -245,6 +245,72 @@ describe("novedadesPublicadas", () => {
     expect(novedadesPublicadas(items, 20, { convenioId: "camioneros" }).map((n) => n.id)).toEqual(["cam1"]);
     expect(novedadesPublicadas(items, 20, { convenioId: "camioneros", incluirNoPublicadas: true }).map((n) => n.id)).toEqual(["cam2", "cam1"]);
     expect(novedadesPublicadas(items, 20).map((n) => n.id)).toEqual(["general", "cam1", "com"]);
+  });
+
+});
+
+// Lo que muestra la página de un convenio desde el 22/12/2026: sus novedades
+// y las generales. Lo pidió el dueño: en "Novedades de Camioneros" no estaban
+// ni el FAL ni la versión de SICOSS.
+describe("novedadesDeUnConvenio", () => {
+  const ids = (lista) => lista.map((n) => n.id);
+
+  it("a las del convenio se suman las generales, de la más nueva a la más vieja; las de otro convenio y los borradores, no", () => {
+    const items = [
+      { id: "general", date: "2026-09-13" },
+      { id: "cam1", date: "2026-08-03", convenioId: "camioneros" },
+      { id: "cam2", date: "2026-10-01", convenioId: "camioneros" },
+      { id: "com", date: "2026-07-15", convenioId: "comercio" },
+      { id: "borrador-general", date: "2026-10-02", published: false },
+      { id: "borrador-propio", date: "2026-10-03", convenioId: "camioneros", published: false },
+      // El panel guarda null; un "" de una carga vieja también es general.
+      { id: "vacio", date: "2026-06-01", convenioId: "" },
+      { id: "nulo", date: "2026-05-01", convenioId: null },
+    ];
+    expect(ids(novedadesDeUnConvenio(items, "camioneros"))).toEqual(["cam2", "general", "cam1", "vacio", "nulo"]);
+    expect(ids(novedadesDeUnConvenio(items, "comercio"))).toEqual(["general", "com", "vacio", "nulo"]);
+    // Un convenio sin ninguna propia: las generales solas.
+    expect(ids(novedadesDeUnConvenio(items, "uocra"))).toEqual(["general", "vacio", "nulo"]);
+    expect(novedadesDeUnConvenio(undefined, "camioneros")).toEqual([]);
+    // Sin convenio no hay propias, y ninguna sale dos veces.
+    expect(ids(novedadesDeUnConvenio(items, null))).toEqual(["general", "vacio", "nulo"]);
+    // La regla de siempre no cambió: con convenio, sólo las suyas. Es lo que cuenta el mapa del sitio.
+    expect(ids(novedadesPublicadas(items, 20, { convenioId: "camioneros" }))).toEqual(["cam2", "cam1"]);
+  });
+
+  it("con la misma fecha va primero la del convenio, llegue en el orden que llegue", () => {
+    // La carga de cada mes publica el mismo día la escala y una novedad
+    // general. Firestore las devuelve por id: sin esta regla, el mismo par
+    // salía al derecho en un convenio y al revés en otro.
+    const escala = { id: "camioneros-escala-2027-01", date: "2027-01-15", convenioId: "camioneros" };
+    const contribuciones = { id: "contribuciones-2027-01", date: "2027-01-15" };
+    const vieja = { id: "a-general-vieja", date: "2027-01-02" };
+    for (const items of [[escala, contribuciones, vieja], [contribuciones, vieja, escala], [vieja, contribuciones, escala]]) {
+      expect(ids(novedadesDeUnConvenio(items, "camioneros"))).toEqual(["camioneros-escala-2027-01", "contribuciones-2027-01", "a-general-vieja"]);
+    }
+  });
+
+  it("cada clase tiene su tope: las generales no le sacan lugar a las del convenio", () => {
+    // Una novedad de un convenio que sale de la tapa (EN_LA_TAPA) sólo se ve
+    // en la página de su convenio: ahí tienen que seguir entrando las 50.
+    const dia = (i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    // 52 propias en enero y febrero, y 23 generales más nuevas, de marzo en adelante.
+    const propias = Array.from({ length: 52 }, (_, i) => ({ id: `p${i}`, date: dia(i), convenioId: "camioneros" }));
+    const generales = Array.from({ length: 23 }, (_, i) => ({ id: `g${i}`, date: dia(60 + i) }));
+    const lista = novedadesDeUnConvenio([...propias, ...generales], "camioneros");
+    expect(PROPIAS_DE_UN_CONVENIO).toBe(50);
+    expect(EN_LA_TAPA).toBe(20);
+    expect(lista.filter((n) => n.convenioId)).toHaveLength(50);
+    expect(lista.filter((n) => !n.convenioId)).toHaveLength(20);
+    // De cada clase quedan las más nuevas.
+    expect(ids(lista)).toContain("p2");
+    expect(ids(lista)).not.toContain("p1");
+    expect(ids(lista)).toContain("g3");
+    expect(ids(lista)).not.toContain("g2");
+    // Una sola propia, vieja, y muchas generales más nuevas: la propia sigue en la lista.
+    const unaSola = novedadesDeUnConvenio([propias[0], ...generales], "camioneros");
+    expect(ids(unaSola)).toContain("p0");
+    expect(unaSola).toHaveLength(21);
   });
 });
 

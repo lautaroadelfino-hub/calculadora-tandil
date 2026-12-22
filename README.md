@@ -504,8 +504,10 @@ mandale esa hoja primero.
   debajo del título; el enlace y el convenio son opcionales. Conviene
   publicar una con cada carga: la escala del mes, un acuerdo, su
   homologación, las contribuciones. Con convenio se ve en
-  `/novedades/<convenio>` y en la lista general; sin convenio, sólo en la
-  general. Para corregir una hay que eliminarla y volver a publicarla.
+  `/novedades/<convenio>` y en la lista general; sin convenio, en la general
+  y, desde el 22/12/2026, también en la página de cada convenio, con el chip
+  "Todos los convenios" (hasta ese día, sólo en la general). Para corregir
+  una hay que eliminarla y volver a publicarla.
   Se ven en **tarjetas iguales, de la más nueva a la más vieja**, a todo el
   ancho de la pantalla (cuatro por fila en una compu), cada una con su
   convenio (las que no tienen convenio dicen "Todos los convenios"; hasta
@@ -524,8 +526,9 @@ mandale esa hoja primero.
   título, descripción, canonical e imagen para compartir; `/sitemap.xml`
   lista todas las páginas con su fecha real de cambio y `/robots.txt`
   permite todo (el panel y el login llevan `noindex`). Una página de
-  novedades sin ninguna publicada no se indexa ni va al sitemap; cada nota
-  publicada tiene su página en el sitemap. **No hace
+  novedades sin ninguna publicada, o la de un convenio sin ninguna propia,
+  no se indexa ni va al sitemap; cada nota publicada tiene su página en el
+  sitemap. **No hace
   falta pedirle nada a Google cada mes**: un acuerdo publicado entra solo al
   sitemap. "Solicitar indexación" (Inspección de URLs) es un atajo para
   cuando algo tiene que aparecer rápido, y Google deja once por día.
