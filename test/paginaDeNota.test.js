@@ -62,7 +62,8 @@ describe("/novedades/nota/<id>", () => {
   it("trae la nota entera en el HTML: sección, fecha, título, copete, texto y normativa", async () => {
     vi.stubGlobal("fetch", firestoreSimulado());
     const h = await html(PaginaDeNota(params(ID)));
-    expect(h).toContain("El sitio");
+    expect(h).toMatch(/<span class="[^"]*rounded-full[^"]*">Todos los convenios<\/span>/);
+    expect(h).not.toContain("El sitio");
     expect(h).toContain('<time dateTime="2026-12-21"');
     expect(h).toContain("21 de diciembre de 2026");
     expect(h.match(/<h1[^>]*>([^<]*)<\/h1>/)[1]).toBe("SICOSS versión 48: cómo quedan las contribuciones patronales con el FAL");
@@ -219,12 +220,24 @@ describe("/novedades/nota/<id>", () => {
     silencio.mockRestore();
   });
 
-  it("la nota de un convenio lleva su nombre en vez de \"El sitio\"", async () => {
+  it("la nota de un convenio lleva su nombre en vez de \"Todos los convenios\"", async () => {
     const deCamioneros = { ...DE_LA_CARGA[ID], convenioId: "camioneros-cct-40-89" };
     vi.stubGlobal("fetch", firestoreSimulado({ novedades: { [ID]: deCamioneros } }));
     const h = await html(PaginaDeNota(params(ID)));
     expect(h).toMatch(/<span class="[^"]*rounded-full[^"]*">Camioneros<\/span>/);
-    expect(h).not.toContain("El sitio");
+    expect(h).not.toContain("Todos los convenios");
+  });
+
+  it("si la nota es de un convenio y no se pudo leer su nombre, va sin chip: no con el de todos", async () => {
+    const deCamioneros = { ...DE_LA_CARGA[ID], convenioId: "camioneros-cct-40-89" };
+    vi.stubGlobal("fetch", firestoreSimulado({ novedades: { [ID]: deCamioneros }, falla: ["convenios?"] }));
+    const silencio = callar();
+    const h = await html(PaginaDeNota(params(ID)));
+    expect(h).toContain("Quiénes no pagan FAL");
+    expect(h).toContain('<time dateTime="2026-12-21"');
+    expect(h).not.toContain("Todos los convenios");
+    expect(h).not.toContain(">Camioneros</span>");
+    silencio.mockRestore();
   });
 });
 

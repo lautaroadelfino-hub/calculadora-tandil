@@ -23,6 +23,7 @@ vi.mock("../../lib/novedades.js", () => ({
 
 import NovedadesTab from "../../components/admin/NovedadesTab.jsx";
 import { crearNovedad } from "../../lib/novedades.js";
+import { SECCION_GENERAL } from "../../lib/novedadesPublicadas.js";
 
 afterEach(() => {
   cleanup();
@@ -56,6 +57,18 @@ describe("la pestaña Novedades", () => {
     });
     // Después de publicar, el formulario queda limpio para la siguiente.
     await waitFor(() => expect(screen.getByLabelText("Detalle").value).toBe(""));
+  });
+
+  it("la opción de las que no son de un convenio dice lo mismo que el chip de su tarjeta", async () => {
+    // Hasta el 22/12/2026 decía "General (todo el sitio)" y el chip, "El
+    // sitio". El dueño le cambió el nombre al chip; el panel lo sigue.
+    render(<NovedadesTab convenios={convenios} />);
+    await screen.findByText("Una novedad vieja, sin detalle");
+    const opciones = [...screen.getByLabelText("Convenio").options].map((o) => [o.value, o.textContent]);
+    expect(SECCION_GENERAL).toBe("Todos los convenios");
+    expect(opciones).toEqual([["", "Todos los convenios"], ["camioneros-cct-40-89", "Camioneros"]]);
+    // Es la que viene elegida: una novedad nueva es para todos hasta que se elige un convenio.
+    expect(screen.getByLabelText("Convenio").value).toBe("");
   });
 
   it("sin detalle se guarda null, no un texto vacío", async () => {

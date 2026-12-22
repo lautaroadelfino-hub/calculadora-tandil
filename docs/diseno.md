@@ -89,6 +89,12 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
 - Arriba, el título y una píldora por convenio, con "Todas" primero. Van
   también en la página de cada convenio, con la suya marcada: desde ahí se
   vuelve a todas con un toque.
+- En la página de todas, el chip de cada tarjeta dice de qué convenio es. Las
+  que no son de uno solo dicen "Todos los convenios". Lo eligió el dueño el
+  22/12/2026; hasta ese día decían "El sitio" ("eso de «el sitio» no me
+  gusta, le pondría otro nombre"). El nombre está una sola vez, en
+  `lib/novedadesPublicadas.js`, y lo toman la tarjeta, la nota, el feed y el
+  formulario del panel.
 - El enlace de cada novedad es un botón que dice adónde lleva ("Ver la
   escala", "Ver el acuerdo", "Leer la nota"); el título no es un link. A un
   índice no se enlaza: no hay botón.
@@ -111,9 +117,9 @@ Lo aprobó el dueño el 30/11/2026 (`components/ListaNovedades.jsx`,
 portal de noticias como Errepar, Ignacio Online", para que el sitio aparezca
 en Google cuando la gente busca el tema. Aprobó la forma ese día, sobre un
 boceto con la nota de SICOSS 48.
-- Arriba, el chip de la sección (el convenio, o "El sitio") y la fecha con el
-  mes entero. Después el título, el copete, el texto con sus subtítulos y,
-  al pie, "Normativa".
+- Arriba, el chip de la sección (el convenio, o "Todos los convenios") y la
+  fecha con el mes entero. Después el título, el copete, el texto con sus
+  subtítulos y, al pie, "Normativa".
 - El texto va en una columna de 760 px. Lo demás del ancho es de dos
   recuadros: el paso a las calculadoras (el primer botón, lleno) y "Más
   novedades". Van al costado desde los 1280 px y abajo si no (a 1024 el

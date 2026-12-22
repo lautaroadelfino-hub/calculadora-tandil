@@ -149,17 +149,17 @@ describe("el feed (armarFeed)", () => {
     expect(hijos(sinNada, "summary")).toHaveLength(0);
   });
 
-  it("la categoría es la del chip de la tarjeta: el convenio, o \"El sitio\"", () => {
+  it("la categoría es la del chip de la tarjeta: el convenio, o \"Todos los convenios\"", () => {
     const categorias = hijos(leer(armarFeed({ novedades: NOVEDADES, nombresDeConvenio: NOMBRES })).documentElement, "entry")
       .map((e) => hijos(e, "category")[0])
       .map((c) => [c.getAttribute("term"), c.getAttribute("label")]);
     expect(categorias).toEqual([
-      ["sitio", "El sitio"],
+      ["general", "Todos los convenios"],
       ["camioneros-cct-40-89", "Camioneros"],
-      ["sitio", "El sitio"],
-      ["sitio", "El sitio"],
+      ["general", "Todos los convenios"],
+      ["general", "Todos los convenios"],
       ["gastronomicos-cct-389-04", "Gastronómicos (UTHGRA)"],
-      ["sitio", "El sitio"],
+      ["general", "Todos los convenios"],
     ]);
     // Sin el nombre del convenio, su id.
     const [sinNombre] = hijos(leer(armarFeed({ novedades: [NOVEDADES[0]] })).documentElement, "entry");

@@ -10,6 +10,7 @@ import {
   importarHistorialD1,
   HISTORIAL_D1,
 } from "@/lib/novedades";
+import { SECCION_GENERAL } from "@/lib/novedadesPublicadas";
 
 // "acuerdo" ya no se ofrece: los acuerdos tienen su propia pestaña, con el
 // archivo. Las novedades viejas con ese tag se siguen pintando (TAG_BADGE).
@@ -164,9 +165,10 @@ export default function NovedadesTab({ convenios = [] }) {
             ))}
           </select>
           {/* Con convenio, la novedad se ve en /novedades/<convenio> (y en la
-              lista general). Sin convenio es general del sitio. */}
+              lista general). Sin convenio es para todos: la opción dice lo
+              mismo que el chip de su tarjeta ("Todos los convenios"). */}
           <select name="convenioId" value={form.convenioId} onChange={handleChange} className="border border-sky-200 p-2.5 rounded-lg outline-none bg-white text-sm" aria-label="Convenio">
-            <option value="">General (todo el sitio)</option>
+            <option value="">{SECCION_GENERAL}</option>
             {convenios.map((c) => (
               <option key={c.id} value={c.id}>{c.nombre}{c.activo === false ? " · inactivo" : ""}</option>
             ))}

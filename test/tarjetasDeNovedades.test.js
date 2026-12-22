@@ -65,9 +65,12 @@ describe("las tarjetas", () => {
     expect(h).not.toMatch(/col-span|lg:text-5xl/);
   });
 
-  it("en la página de todas, cada tarjeta dice de qué convenio es, o que es del sitio", () => {
+  it("en la página de todas, cada tarjeta dice de qué convenio es, o que es para todos", () => {
     const h = html(ListaNovedades, { novedades, nombresDeConvenio: nombres });
-    expect(h).toMatch(/>El sitio<\/span>/);
+    // El dueño (22/12/2026): "eso de «el sitio» no me gusta, le pondría otro
+    // nombre". Eligió "Todos los convenios".
+    expect(h).toMatch(/>Todos los convenios<\/span>/);
+    expect(h).not.toContain("El sitio");
     expect(h).toMatch(/>Gastronómicos \(UTHGRA\)<\/span>/);
     expect(h.match(/>Camioneros<\/span>/g)).toHaveLength(2);
     // El convenio no es un link: para eso están las píldoras de arriba.
@@ -75,9 +78,12 @@ describe("las tarjetas", () => {
   });
 
   it("en la página de un convenio, el convenio no se repite en cada tarjeta", () => {
-    const h = html(ListaNovedades, { novedades: novedades.slice(1) });
-    expect(h).not.toContain("El sitio");
+    // Sin los nombres no hay chip en ninguna tarjeta, tampoco en una general
+    // (la primera de la lista): por eso va la lista entera.
+    const h = html(ListaNovedades, { novedades });
+    expect(h).not.toContain("Todos los convenios");
     expect(h).not.toContain(">Camioneros<");
+    expect(h).not.toContain(">Gastronómicos (UTHGRA)<");
     expect(h).toMatch(/<time datetime="2026-11-26"/i);
   });
 

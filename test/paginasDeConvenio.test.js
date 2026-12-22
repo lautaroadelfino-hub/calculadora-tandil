@@ -188,7 +188,9 @@ describe("/novedades/<convenio>", () => {
     expect(pildoras).toMatch(/<a [^>]*href="\/novedades"[^>]*>Todas<\/a>/);
     expect(pildoras).toMatch(/<a [^>]*aria-current="page"[^>]*>Camioneros<\/a>/);
     expect(pildoras).not.toContain("UOCRA");
-    expect(h).not.toContain("El sitio");
+    // Las tarjetas van sin chip: ni el del convenio ni el de las generales.
+    expect(h).not.toContain(">Camioneros</span>");
+    expect(h).not.toContain("Todos los convenios");
     // Ya no lleva el encabezado del convenio ni el link chico al pie.
     expect(h).not.toContain("Las novedades de todos los convenios");
     expect(h).not.toContain('aria-label="Páginas del convenio"');
@@ -348,9 +350,9 @@ describe("/novedades (todas)", () => {
     expect(pildoras).toMatch(/<a [^>]*aria-current="page"[^>]*>Todas<\/a>/);
     expect(pildoras).toMatch(/<a [^>]*href="\/novedades\/camioneros-cct-40-89"[^>]*>Camioneros<\/a>/);
     expect(pildoras).not.toContain("UOCRA");
-    // La más nueva (la general, del 13/9) va primera, con la sección del sitio.
+    // La más nueva (la general, del 13/9) va primera, con el chip de las que son para todos.
     expect(h.indexOf("Novedad general del sitio")).toBeLessThan(h.indexOf("Camioneros: nueva escala cargada"));
-    expect(h).toContain(">El sitio</span>");
+    expect(h).toContain(">Todos los convenios</span>");
     // El dueño (30/11/2026): la de antes "no aprovecha todo el espacio de la pantalla, queda todo en el medio".
     expect(h).toContain("max-w-[1536px]");
     expect(h).not.toContain("max-w-5xl");
