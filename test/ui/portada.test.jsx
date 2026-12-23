@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 // test/ui/portada.test.jsx
-// La portada (components/Portada.jsx), dibujada en un DOM con datos de prueba.
-// Desde el 22/12/2026 muestra en una pantalla lo que tiene el sitio: simular
-// el recibo, las novedades, los valores del mes para liquidar y la escala de
-// cada convenio. Lo que no cambió: los convenios van todos siempre, en orden
-// alfabético, sin buscador y sin grupos por sector (el dueño, 27 al
-// 29/11/2026). Qué datos arma está en test/portada.test.js.
+// La portada (components/Portada.jsx), dibujada en un DOM con convenios de
+// prueba. Es el directorio del sitio: una sola grilla en orden alfabético que
+// muestra todos los convenios siempre, sin buscador y sin grupos por sector
+// (rediseño "Portada D", decidido por el dueño el 27 y 28/11/2026; el
+// buscador lo sacó el 29/11/2026).
 //
 // jsdom no tiene layout ni hojas de estilo: acá se prueba qué hay en la
 // página y qué pasa al apretar. Cómo se ve (el escenario verde, las
@@ -57,24 +56,6 @@ const ACUERDOS_DE_HOY = {
   "comercio-cct-130-75": "2026-11-03",
   "camioneros-cct-40-89": "2026-11-01",
 };
-const ESCALAS_DE_HOY = {
-  "camioneros-cct-40-89": { mes: "diciembre", basicos: "$ 1.042.379,54 a $ 2.120.983,35", cambio: "1,6 % más que en noviembre", noRemunerativo: null },
-  "comercio-cct-130-75": { mes: "diciembre", basicos: "$ 1.278.222 a $ 1.351.804", cambio: null, noRemunerativo: "$ 100.000" },
-};
-/** Novedades de la más nueva a la más vieja, como las arma lib/portada.js. */
-const novedades = (n) =>
-  Array.from({ length: n }, (_, i) => ({
-    id: `nov-${i}`,
-    fecha: `2026-12-${String(22 - i).padStart(2, "0")}`,
-    seccion: i % 2 ? "Todos los convenios" : "Camioneros",
-    titulo: `Novedad número ${i}`,
-    detalle: `Lo que cambió con la novedad número ${i}.`,
-    boton: "Ver la escala",
-    destino: `/acuerdos/camioneros/escala-${i}`,
-  }));
-const VALORES = { mes: "diciembre", filas: [{ nombre: "Base imponible máxima", valor: "$ 4.967.183,95" }, { nombre: "FAL para los demás", valor: "1 %" }] };
-/** La portada con todo, como sale de app/page.js. */
-const TODO = { convenios: HOY, ultimosAcuerdos: ACUERDOS_DE_HOY, escalas: ESCALAS_DE_HOY, novedades: novedades(8), valores: VALORES };
 
 // Catorce convenios de varios rubros, como en la maqueta "con 14 convenios".
 const NOMBRES = [
@@ -107,18 +88,30 @@ function convenios(n) {
     .reverse();
 }
 
-/** Una parte de la portada, por su título. */
-const parte = (nombre) => screen.queryByRole("region", { name: nombre });
-/** Las tarjetas de los convenios, en "Escalas y acuerdos". */
-const tarjetas = () => (parte("Escalas y acuerdos") ? within(parte("Escalas y acuerdos")).queryAllByRole("article") : []);
-const tarjetaDe = (nombre) => within(parte("Escalas y acuerdos")).getByRole("heading", { level: 3, name: nombre }).closest("article");
-const nombresEnPantalla = () => tarjetas().map((t) => within(t).getByRole("heading", { level: 3 }).textContent);
-/** Los renglones de "Simulá tu recibo": cada uno es un link a su calculadora. */
-const calculadoras = () => within(parte("Simulá tu recibo")).queryAllByRole("link");
-const nombreDelRenglon = (link) => link.querySelector("span > span").textContent;
+const tarjetas = () => screen.queryAllByRole("article");
+const nombresEnPantalla = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
 
+// jsdom no aplica estilos, así que el tamaño de las tarjetas se mira en lo que
+// de verdad lo decide: las clases de cada tarjeta, las columnas de la grilla y
+// cuánto pisan las tarjetas el escenario (212 px las grandes, 150 las
+// compactas). Si una de las tres no acompaña a las otras, la portada se ve mal.
 const clases = (elemento) => elemento.className.split(/\s+/);
+const grilla = () => screen.getByRole("region", { name: "Elegí tu convenio" });
 const marco = () => screen.getByRole("main").parentElement;
+function tamaño() {
+  const deTarjetas = tarjetas().map((t) => (clases(t).includes("rounded-tarjeta-compacta") ? "compacta" : clases(t).includes("rounded-tarjeta") ? "grande" : "?"));
+  const deGrilla = clases(grilla()).includes("grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]")
+    ? "compacta"
+    : clases(grilla()).includes("grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]")
+    ? "grande"
+    : "?";
+  const deMarco = clases(marco()).includes("grid-rows-[auto_auto_150px_auto]")
+    ? "compacta"
+    : clases(marco()).includes("grid-rows-[auto_auto_212px_auto]")
+    ? "grande"
+    : "?";
+  return [...new Set([...deTarjetas, deGrilla, deMarco])].join("+");
+}
 // Los dibujos de la página. El único que hay es el del interruptor del modo
 // noche (el sol y la luna, en la barra): es su rótulo, no un adorno, y lo
 // prueba test/ui/modoNoche.test.jsx.
@@ -126,155 +119,65 @@ const dibujos = (contenedor) =>
   [...contenedor.querySelectorAll("img, svg, picture, canvas")].filter((d) => !d.closest('[role="switch"]'));
 /** Cualquier cosa en la que se pueda escribir: la portada no tiene ninguna. */
 const camposParaEscribir = () => [...screen.queryAllByRole("searchbox"), ...screen.queryAllByRole("textbox"), ...screen.queryAllByRole("combobox")];
+const estado = () => document.querySelector("[aria-live='polite']").textContent;
 
-describe("lo que se ve al entrar", () => {
-  it("el título dice qué hay y, abajo, para quién es", () => {
-    render(<Portada {...TODO} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Sueldos, escalas y novedades por convenio");
-    expect(screen.getByText("Para quien cobra el sueldo y para quien lo liquida.")).toBeTruthy();
-  });
-
-  it("las partes van en este orden: simular, las novedades, los valores del mes y las escalas", () => {
-    render(<Portada {...TODO} />);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Simulá tu recibo",
-      "Novedades",
-      "Para liquidar diciembre",
-      "Escalas y acuerdos",
-    ]);
-  });
-
-  it("no hay buscador ni dibujos (salvo el sol y la luna del interruptor del modo noche)", () => {
-    const { container } = render(<Portada {...TODO} />);
+describe("con los tres convenios de hoy", () => {
+  it("no hay buscador y hay tres tarjetas en orden alfabético", () => {
+    render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
     expect(camposParaEscribir()).toHaveLength(0);
-    expect(dibujos(container)).toHaveLength(0);
-    expect(screen.getByRole("main").querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
+    expect(tarjetas()).toHaveLength(3);
+    expect(nombresEnPantalla()).toEqual(["Camioneros", "Empleados de Comercio", "Gastronómicos (UTHGRA)"]);
   });
 
-  it("conserva el reporte y el pie", () => {
-    render(<Portada {...TODO} />);
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Reportar error / sugerencia"]);
+  it("los títulos son los de siempre: no se agregó ni se quitó texto", () => {
+    render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Simulá tu recibo de sueldo");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Elegí tu convenio");
+    expect(screen.getByRole("button", { name: "Reportar error / sugerencia" })).toBeTruthy();
     expect(screen.getByText(/© \d{4} LiquidAR\.ar\./)).toBeTruthy();
     expect(screen.getByText(/^Versión v\d+\.\d+\.\d+$/)).toBeTruthy();
+    // Sin búsqueda no se anuncia nada.
+    expect(estado()).toBe("");
   });
 
-  it("ningún link va adentro de otro", () => {
-    const { container } = render(<Portada {...TODO} />);
-    for (const link of container.querySelectorAll("a")) expect(link.querySelector("a")).toBeNull();
-  });
-});
-
-describe("Simulá tu recibo", () => {
-  it("tiene un renglón por convenio, en orden alfabético, y el renglón entero lleva a la calculadora", () => {
-    render(<Portada {...TODO} />);
-    expect(calculadoras().map(nombreDelRenglon)).toEqual(["Camioneros", "Empleados de Comercio", "Gastronómicos (UTHGRA)"]);
-    expect(calculadoras().map((a) => a.getAttribute("href"))).toEqual(["/calcular/camioneros-cct-40-89", "/calcular/comercio-cct-130-75", "/calcular/gastronomicos-cct-389-04"]);
-    for (const link of calculadoras()) expect(link.textContent).toMatch(/CCT \d+\/\d+Calcular$/);
-  });
-
-  it(`desde ${UMBRAL_COMPACTA} convenios va a todo el ancho y en columnas`, () => {
-    const { unmount } = render(<Portada {...TODO} convenios={convenios(UMBRAL_COMPACTA - 1)} />);
-    expect(clases(parte("Simulá tu recibo"))).not.toContain("lg:col-span-2");
-    unmount();
-    render(<Portada {...TODO} convenios={convenios(UMBRAL_COMPACTA)} />);
-    expect(clases(parte("Simulá tu recibo"))).toContain("lg:col-span-2");
-    expect(clases(within(parte("Simulá tu recibo")).getByRole("list"))).toContain("lg:grid-cols-3");
-  });
-});
-
-describe("Novedades", () => {
-  it("la más nueva va entera: de qué convenio es, la fecha, el título, lo que cambió y su botón", () => {
-    render(<Portada {...TODO} />);
-    const principal = within(parte("Novedades")).getByRole("article");
-    expect(within(principal).getByRole("heading", { level: 3 }).textContent).toBe("Novedad número 0");
-    expect(principal.textContent).toContain("Camioneros");
-    expect(principal.textContent).toContain("22 dic 2026");
-    expect(principal.textContent).toContain("Lo que cambió con la novedad número 0.");
-    expect(within(principal).getByRole("link", { name: "Ver la escala" }).getAttribute("href")).toBe("/acuerdos/camioneros/escala-0");
+  it("cada tarjeta tiene sus tres links, y los del pie dicen de qué convenio son", () => {
+    render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
+    for (const convenio of HOY) {
+      const tarjeta = screen.getByRole("heading", { level: 3, name: convenio.nombre }).closest("article");
+      const links = within(tarjeta).getAllByRole("link");
+      expect(links).toHaveLength(3);
+      // El cuerpo de la tarjeta lleva a la calculadora.
+      expect(links[0].getAttribute("href")).toBe(`/calcular/${convenio.id}`);
+      expect(links[0].textContent).toContain("Calcular");
+      const acuerdos = within(tarjeta).getByRole("link", { name: `Acuerdos de ${convenio.nombre}` });
+      expect(acuerdos.getAttribute("href")).toBe(`/acuerdos/${convenio.id}`);
+      expect(acuerdos.textContent).toBe("Acuerdos");
+      const novedades = within(tarjeta).getByRole("link", { name: `Novedades de ${convenio.nombre}` });
+      expect(novedades.getAttribute("href")).toBe(`/novedades/${convenio.id}`);
+      expect(novedades.textContent).toBe("Novedades");
+      // Ningún link adentro de otro: un <a> dentro de un <a> es HTML inválido.
+      for (const link of links) expect(link.querySelector("a")).toBeNull();
+    }
   });
 
-  it("las cuatro que siguen, en un renglón cada una: el título lleva, y dice la fecha y el convenio", () => {
-    render(<Portada {...TODO} />);
-    const renglones = within(parte("Novedades")).getAllByRole("listitem");
-    expect(renglones).toHaveLength(4);
-    expect(renglones[0].textContent).toBe("21 dic 2026Novedad número 1Todos los convenios");
-    const link = within(renglones[0]).getByRole("link");
-    expect(link.textContent).toBe("Novedad número 1");
-    expect(link.getAttribute("href")).toBe("/acuerdos/camioneros/escala-1");
-    // Se toca el renglón entero.
-    expect(clases(renglones[0])).toContain("relative");
-    expect(clases(link)).toEqual(expect.arrayContaining(["after:absolute", "after:inset-0", "after:content-['']"]));
-  });
-
-  it("\"Ver todas\" lleva a la página de novedades", () => {
-    render(<Portada {...TODO} />);
-    expect(within(parte("Novedades")).getByRole("link", { name: "Ver todas" }).getAttribute("href")).toBe("/novedades");
-  });
-
-  it("con más convenios acompaña a la lista de al lado: una más por cada uno, hasta que la lista va en columnas", () => {
-    const cuantas = (n) => {
-      const { unmount } = render(<Portada {...TODO} convenios={convenios(n)} />);
-      const total = 1 + within(parte("Novedades")).getAllByRole("listitem").length;
-      unmount();
-      return total;
-    };
-    expect([1, 3, 4, 6, UMBRAL_COMPACTA, 14].map(cuantas)).toEqual([5, 5, 6, 8, 5, 5]);
-  });
-
-  it("la que no tiene botón no lo dibuja, y la que lleva afuera del sitio abre en otra pestaña", () => {
-    const [una, otra] = novedades(2);
-    render(<Portada {...TODO} novedades={[{ ...una, boton: null, destino: "/novedades#novedad-nov-0" }, { ...otra, destino: "https://www.boletinoficial.gob.ar/x" }]} />);
-    expect(within(within(parte("Novedades")).getByRole("article")).queryByRole("link")).toBeNull();
-    const externo = within(parte("Novedades")).getByRole("link", { name: "Novedad número 1" });
-    expect(externo.getAttribute("target")).toBe("_blank");
-    expect(externo.getAttribute("rel")).toBe("noopener noreferrer");
-  });
-
-  it("sin ninguna novedad, el recuadro no aparece", () => {
-    render(<Portada {...TODO} novedades={[]} />);
-    expect(parte("Novedades")).toBeNull();
-  });
-});
-
-describe("Para liquidar", () => {
-  it("dice de qué mes son los valores, y pone cada número al lado de su nombre", () => {
-    render(<Portada {...TODO} />);
-    const valores = parte("Para liquidar diciembre");
-    expect(within(valores).getAllByRole("term").map((t) => t.textContent)).toEqual(["Base imponible máxima", "FAL para los demás"]);
-    expect(within(valores).getAllByRole("definition").map((d) => d.textContent)).toEqual(["$ 4.967.183,95", "1 %"]);
-  });
-
-  it("sin valores cargados, el recuadro no aparece", () => {
-    render(<Portada {...TODO} valores={null} />);
-    expect(screen.queryByText(/Para liquidar/)).toBeNull();
-  });
-});
-
-describe("Escalas y acuerdos", () => {
-  it("cada convenio tiene su tarjeta: el CCT, los básicos del mes, hasta cuándo hay escalas y el último acuerdo", () => {
-    render(<Portada {...TODO} />);
-    expect(nombresEnPantalla()).toEqual(["Camioneros", "Empleados de Comercio", "Gastronómicos (UTHGRA)"]);
-    const camioneros = tarjetaDe("Camioneros");
-    expect(within(camioneros).getByText("CCT 40/89")).toBeTruthy();
-    expect(within(camioneros).getByText("Básicos de diciembre").nextElementSibling.textContent).toBe("$ 1.042.379,54 a $ 2.120.983,35");
-    expect(within(camioneros).getByText("1,6 % más que en noviembre")).toBeTruthy();
-    expect(within(camioneros).queryByText(/No remunerativo/)).toBeNull();
-    const comercio = tarjetaDe("Empleados de Comercio");
-    expect(within(comercio).getByText("No remunerativo de diciembre").nextElementSibling.textContent).toBe("$ 100.000");
+  it("cada tarjeta dice el CCT, hasta cuándo llegan las escalas y la fecha del último acuerdo", () => {
+    render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
+    const comercio = screen.getByRole("heading", { level: 3, name: "Empleados de Comercio" }).closest("article");
+    expect(within(comercio).getByText("CCT 130/75")).toBeTruthy();
     expect(within(comercio).getByText("Escalas hasta").nextElementSibling.textContent).toBe("Diciembre 2026");
     expect(within(comercio).getByText("Último acuerdo").nextElementSibling.textContent).toBe("03/11/26");
   });
 
-  it("los dos botones dicen de qué convenio son, para quien no ve la tarjeta", () => {
-    render(<Portada {...TODO} />);
-    const comercio = tarjetaDe("Empleados de Comercio");
-    const escala = within(comercio).getByRole("link", { name: "Ver la escala de Empleados de Comercio" });
-    expect(escala.getAttribute("href")).toBe("/acuerdos/comercio-cct-130-75");
-    expect(escala.textContent).toBe("Ver la escala");
-    expect(within(comercio).getByRole("link", { name: "Novedades de Empleados de Comercio" }).getAttribute("href")).toBe("/novedades/comercio-cct-130-75");
-    // Sin escala que mostrar, el botón no la promete.
-    expect(within(tarjetaDe("Gastronómicos (UTHGRA)")).getByRole("link", { name: "Acuerdos de Gastronómicos (UTHGRA)" }).textContent).toBe("Acuerdos");
-    expect(within(parte("Escalas y acuerdos")).getByRole("link", { name: "Ver todos" }).getAttribute("href")).toBe("/acuerdos");
+  it("las tarjetas van grandes: ellas, sus columnas y lo que pisan del escenario", () => {
+    render(<Portada convenios={HOY} />);
+    expect(tamaño()).toBe("grande");
+  });
+
+  it("no hay dibujos: ni imágenes ni íconos (salvo el sol y la luna del interruptor del modo noche)", () => {
+    const { container } = render(<Portada convenios={HOY} ultimosAcuerdos={ACUERDOS_DE_HOY} />);
+    expect(dibujos(container)).toHaveLength(0);
+    // Y el contenido, sin excepción: ni en el título ni en las tarjetas.
+    expect(screen.getByRole("main").querySelectorAll("img, svg, picture, canvas")).toHaveLength(0);
   });
 });
 
@@ -310,19 +213,41 @@ describe("con muchos convenios", () => {
     expect(tarjetas()).toHaveLength(cuantos);
     const nombres = nombresEnPantalla();
     expect(nombres).toEqual([...nombres].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base", numeric: true })));
-    // Los mismos, y en el mismo orden, para simular.
-    expect(calculadoras().map(nombreDelRenglon)).toEqual(nombres);
+    // Y no se anuncia nada debajo de "Elegí tu convenio".
+    expect(estado()).toBe("");
+  });
+
+  it(`las tarjetas son compactas desde ${UMBRAL_COMPACTA} convenios`, () => {
+    const { unmount } = render(<Portada convenios={convenios(UMBRAL_COMPACTA - 1)} />);
+    expect(tamaño()).toBe("grande");
+    unmount();
+    render(<Portada convenios={convenios(UMBRAL_COMPACTA)} />);
+    expect(tamaño()).toBe("compacta");
+  });
+
+  it("en la tarjeta compacta, \"Acuerdos\" y \"Novedades\" se ven de 40 px pero se tocan en 44", () => {
+    render(<Portada convenios={convenios(UMBRAL_COMPACTA)} />);
+    for (const link of within(tarjetas()[0]).getAllByRole("link").slice(1)) {
+      expect(clases(link)).toContain("h-10");
+      // El borde invisible que completa la zona que se toca: 3,5 px arriba y 3,5
+      // abajo, contados desde adentro del borde de 1,5 (40 - 3 + 7 = 44). Con 2
+      // medía 41 (3/12/2026).
+      expect(clases(link)).toEqual(expect.arrayContaining(["relative", "border-[1.5px]", "after:absolute", "after:inset-x-0", "after:-inset-y-[3.5px]", "after:content-['']"]));
+    }
   });
 
   it("con 14 de varios sectores no aparece ningún encabezado de sector: es una sola grilla alfabética", () => {
     render(<Portada convenios={convenios(14)} />);
+    expect(tarjetas()).toHaveLength(14);
     expect(nombresEnPantalla()).toEqual(NOMBRES.map(([nombre]) => nombre));
-    // Todas las tarjetas en la misma grilla, una al lado de la otra.
-    expect(new Set(tarjetas().map((t) => t.parentElement)).size).toBe(1);
+    // Una sola grilla, con todas las tarjetas adentro, una al lado de la otra.
+    expect(screen.getAllByRole("region")).toHaveLength(1);
+    expect(within(grilla()).getAllByRole("article")).toHaveLength(14);
+    for (const tarjeta of tarjetas()) expect(tarjeta.parentElement).toBe(grilla());
     // Ningún rótulo de sector, ni como encabezado ni como texto suelto.
     for (const sector of SECTORES) expect(screen.queryByText(sector.label)).toBeNull();
-    // Los únicos encabezados: el título, el de las dos partes y un nombre por convenio.
-    expect(screen.getAllByRole("heading")).toHaveLength(3 + 14);
+    // Los únicos encabezados son el título, "Elegí tu convenio" y un nombre por convenio.
+    expect(screen.getAllByRole("heading")).toHaveLength(2 + 14);
   });
 
   it("con muchos tampoco hay dibujos ni íconos: la lupa se fue con el buscador", () => {
@@ -339,11 +264,11 @@ describe("con muchos convenios", () => {
 
 describe("cuando no hay nada que mostrar", () => {
   it("con `fallo` avisa que no se pudieron cargar los convenios, y no dice que no hay ninguno", () => {
-    render(<Portada fallo />);
-    expect(within(parte("Simulá tu recibo")).getByText("No pudimos cargar los convenios. Revisá tu conexión y volvé a cargar la página.")).toBeTruthy();
+    render(<Portada convenios={[]} fallo />);
+    expect(screen.getByText("No pudimos cargar los convenios. Revisá tu conexión y volvé a cargar la página.")).toBeTruthy();
+    expect(estado()).toBe("No pudimos cargar el listado.");
     expect(screen.queryByText("Todavía no hay convenios publicados.")).toBeNull();
-    // Ninguna parte vacía: ni títulos sin nada abajo ni "Ver todas" de lo que no se leyó.
-    expect(screen.getAllByRole("region")).toHaveLength(1);
+    expect(tarjetas()).toHaveLength(0);
     // Reportar sigue a mano: es justo cuando algo anda mal.
     expect(screen.getByRole("button", { name: "Reportar error / sugerencia" })).toBeTruthy();
   });
@@ -352,16 +277,7 @@ describe("cuando no hay nada que mostrar", () => {
     render(<Portada convenios={[]} />);
     expect(screen.getByText("Todavía no hay convenios publicados.")).toBeTruthy();
     expect(screen.queryByText(/No pudimos cargar/)).toBeNull();
-    expect(parte("Escalas y acuerdos")).toBeNull();
-  });
-
-  it("si sólo se leyeron los convenios, la portada sirve igual: se simula y se llega a los acuerdos", () => {
-    render(<Portada convenios={HOY} />);
-    expect(calculadoras()).toHaveLength(3);
-    expect(tarjetas()).toHaveLength(3);
-    expect(screen.queryByText(/Básicos de/)).toBeNull();
-    // La lista queda sola arriba: va a todo el ancho.
-    expect(clases(parte("Simulá tu recibo"))).toContain("lg:col-span-2");
+    expect(estado()).toBe("");
   });
 });
 
@@ -380,7 +296,6 @@ describe("el marco de la portada", () => {
     const principal = screen.getByRole("main");
     expect(principal.id).toBe("contenido");
     expect(principal.contains(screen.getByRole("heading", { level: 1 }))).toBe(true);
-    expect(principal.contains(parte("Simulá tu recibo"))).toBe(true);
     expect(within(principal).getAllByRole("article")).toHaveLength(14);
   });
 
@@ -449,6 +364,6 @@ describe("lo que la portada conserva", () => {
     expect(tarjeta.textContent).toContain("El medio aguinaldo del semestre.");
     expect(tarjeta.textContent).toContain("Calcular");
     // Las tarjetas de convenio no se mezclan con las de herramientas.
-    expect(tarjetas()).toHaveLength(3);
+    expect(within(screen.getByRole("region", { name: "Elegí tu convenio" })).getAllByRole("article")).toHaveLength(3);
   });
 });
