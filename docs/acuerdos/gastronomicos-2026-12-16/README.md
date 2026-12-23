@@ -15,7 +15,8 @@ después del respaldo `respaldos/2026-12-22-213914`: los nueve meses en Escalas
 paritarias y el acta en Acuerdos. Las escalas quedaron en la base idénticas,
 campo por campo, a lo que arma este `carga.json`. Fuera de los nueve meses y
 del acuerdo nuevo sólo cambió, en el convenio, hasta qué mes llegan las
-escalas. Los fixtures ya se recapturaron.
+escalas. Los fixtures ya se recapturaron. Ese mismo día salió la novedad
+(abajo, en "La novedad").
 
 ## Qué dice el acta
 
@@ -133,6 +134,22 @@ En octubre y noviembre el básico cambia entre $9 y $16.
 Estas sumas no pagan aguinaldo solas: es la regla de lo que va sin incidencia,
 que decidió el dueño el 16/12/2026 (`docs/criterio.md`). Quien lo pague carga
 el importe en "Mejor no remunerativo del semestre".
+
+## La novedad
+
+"Acuerdo 2026-2027, segundo tramo: octubre 2026 a marzo 2027", con el botón
+"Ver el acuerdo". Se publicó el 22/12/2026 desde la pestaña Novedades de
+`/admin`, con el texto que aprobó el dueño ese día. En la base es
+`novedades/xIOlNpsC226PdhIiVBvK`.
+
+No está en este `carga.json`: la API de cargas pide un id en minúsculas,
+números y guiones, y el que pone el panel lleva mayúsculas. Con otro id
+quedarían las dos.
+
+A la vez pasó a borrador el aviso del 26/11/2026, "Octubre y noviembre 2026:
+básicos 8,03 % más altos y sin suma no remunerativa"
+(`novedades/RvG08b5jhUi39z8QBSAT`), que decía que el segundo tramo no estaba
+firmado.
 
 ## Cómo se carga
 
