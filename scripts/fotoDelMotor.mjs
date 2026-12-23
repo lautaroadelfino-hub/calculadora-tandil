@@ -33,6 +33,7 @@ import { procesarRecibo } from "../lib/motorLiquidacion.js";
 import { normalizarEntradas } from "../lib/validacionEntradas.js";
 import { valoresIniciales } from "../lib/inputsIniciales.js";
 import { periodoDeTabla } from "../lib/periodos.js";
+import { campoDeSuma, NUMEROS_DE_SUMA } from "../lib/sumasSinIncidencia.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 // El respaldo del 15/10/2026, el primero que se sacó para esta foto. Si se
@@ -114,7 +115,7 @@ function conveniosDelPatron() {
 const multiplicarEscala = (escala, factor) => {
   const e = copia(escala);
   for (const cat of Object.values(e.categorias || {})) {
-    for (const campo of ["basico", "no_remunerativo", "no_remunerativo_sin_incidencia"]) {
+    for (const campo of ["basico", "no_remunerativo", ...NUMEROS_DE_SUMA.map(campoDeSuma)]) {
       if (typeof cat[campo] === "number") cat[campo] *= factor;
     }
   }

@@ -98,6 +98,15 @@ describe("las preguntas frecuentes", () => {
     expect(basico.respuesta).toContain("$ 1.000.000,00 por mes según la escala de Mayo 2026, más $ 120.000,00 no remunerativos");
   });
 
+  it("cuenta todo lo no remunerativo del mes, también las sumas sin incidencia (22/12/2026)", () => {
+    const S = "no_remunerativo_sin_incidencia";
+    const escala = { mes_vigencia: "Diciembre 2026", categorias: { "Administrativo A": { basico: 1160584, no_remunerativo: 0, [S]: 54300, [`${S}_2`]: 54300, [`${S}_3`]: 41400, [`${S}_4`]: 20700 } } };
+    const basico = preguntasFrecuentes({ convenio: comercio, escala, periodoNombre: "Diciembre 2026" }).find((p) => p.id === "basico");
+    expect(basico.respuesta).toContain("más $ 170.700,00 no remunerativos");
+    const vista = vistaDeEscalas({ convenio: comercio, periodos: ["2026-12"], escalas: { "2026-12": escala } });
+    expect(fraseDelBasico(comercio, vista)).toBe("El básico de Administrativo A es $ 1.160.584 en diciembre de 2026, más $ 170.700 no remunerativos.");
+  });
+
   it("sin escala no hay pregunta del básico ni cifra de aguinaldo, y el resto sigue", () => {
     const preguntas = preguntasFrecuentes({ convenio: comercio, escala: null, periodoNombre: "" });
     expect(ids(preguntas)).not.toContain("basico");

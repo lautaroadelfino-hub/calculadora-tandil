@@ -151,6 +151,8 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
   const conFrases = resumen.filter((r) => r.frases.length);
   const basicos = tabla.grupos.map((g) => ({ zona: g.zona, filas: g.filas.map((f) => ({ nombre: f.categoria, valores: f.basico })) }));
   const noRemunerativos = tabla.grupos.map((g) => ({ zona: g.zona, filas: g.filas.map((f) => ({ nombre: f.categoria, valores: f.noRemunerativo })) }));
+  // Un mes puede pagar varias (Gastronómicos, diciembre de 2026): ahí la tabla da el total del mes.
+  const tituloNoRemunerativo = tabla.variasSumas ? "Total no remunerativo por categoría" : "Suma no remunerativa por categoría";
   // Con varios meses, lo de cada uno va después de la tabla: primero los
   // números, que es a lo que se viene. Con uno solo es un renglón y va arriba.
   const mesPorMes = !unMes && conFrases.length ? (
@@ -211,8 +213,8 @@ export default function EscalaDeAcuerdo({ vista, enOtraPagina = [], convenio, co
           </div>
           {tabla.noRemunerativoPorCategoria ? (
             <Planilla
-              titulo="Suma no remunerativa por categoría"
-              descripcion={`Suma no remunerativa por categoría${deConvenio}, ${vista.meses}, en pesos`}
+              titulo={tituloNoRemunerativo}
+              descripcion={`${tituloNoRemunerativo}${deConvenio}, ${vista.meses}, en pesos`}
               encabezado="Categoría"
               columnas={tabla.periodos}
               grupos={noRemunerativos}

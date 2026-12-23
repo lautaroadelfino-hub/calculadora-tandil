@@ -1,0 +1,77 @@
+{
+  "_nota": "Lo que cambia en Gastronómicos (UTHGRA–FEHGRA, CCT 389/04) con el acta del 16/12/2026: los básicos de octubre 2026 a marzo 2027 y las sumas no remunerativas de diciembre a marzo, sin descuentos y cada una en su renglón. De paso, las sumas de julio, agosto y septiembre también pasan a ir sin descuentos. Ver README.md de esta carpeta.",
+  "convenio": "gastronomicos-cct-389-04",
+  "escalas": {
+    "2026-07": {
+      "_fuente": "Acta Acuerdo Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 24/7/2026 (RE-2026-72653200-APN-CGDTEYS#MCH), cláusula PRIMERO y Anexo I. Los mismos básicos y las mismas sumas que ya estaban publicados: la suma pasa a ir sin descuentos, como dice la cláusula, y con el nombre que le da el acta.",
+      "csv": "gastronomicos-2026-07.csv",
+      "mes_vigencia": "Julio 2026",
+      "nombre_sin_incidencia": "Acuerdo 2026 Primera Cuota - suma no remunerativa"
+    },
+    "2026-08": {
+      "_fuente": "Acta Acuerdo Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 24/7/2026 (RE-2026-72653200-APN-CGDTEYS#MCH), cláusula PRIMERO y Anexo I. Los mismos básicos y las mismas sumas que ya estaban publicados: la suma pasa a ir sin descuentos, como dice la cláusula, y con el nombre que le da el acta.",
+      "csv": "gastronomicos-2026-08.csv",
+      "mes_vigencia": "Agosto 2026",
+      "nombre_sin_incidencia": "Acuerdo 2026 Segunda Cuota - suma no remunerativa"
+    },
+    "2026-09": {
+      "_fuente": "Acta Acuerdo Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 24/7/2026 (RE-2026-72653200-APN-CGDTEYS#MCH), cláusula PRIMERO y Anexo I. Los mismos básicos y las mismas sumas que ya estaban publicados: la suma pasa a ir sin descuentos, como dice la cláusula, y con el nombre que le da el acta.",
+      "csv": "gastronomicos-2026-09.csv",
+      "mes_vigencia": "Septiembre 2026",
+      "nombre_sin_incidencia": "Acuerdo 2026 Tercera Cuota - suma no remunerativa"
+    },
+    "2026-10": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusula PRIMERO y Anexo I, columna B. Sin suma: lo de octubre se paga con los sueldos de diciembre y enero.",
+      "csv": "gastronomicos-2026-10.csv",
+      "mes_vigencia": "Octubre 2026"
+    },
+    "2026-11": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusula PRIMERO y Anexo I. Sin suma: lo de noviembre se paga con los sueldos de enero, febrero y marzo.",
+      "csv": "gastronomicos-2026-11.csv",
+      "mes_vigencia": "Noviembre 2026"
+    },
+    "2026-12": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusulas PRIMERO, SEGUNDO (2.3 y 2.1) y TERCERO (3.3 y 3.1), y Anexo I, columnas E a I.",
+      "csv": "gastronomicos-2026-12.csv",
+      "mes_vigencia": "Diciembre 2026",
+      "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota diciembre/26",
+      "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa I, cuota retroactiva octubre",
+      "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, cuota diciembre/26",
+      "nombre_sin_incidencia_4": "Acuerdo complementario 2026, suma no remunerativa II, primer pago cuota retroactiva octubre"
+    },
+    "2027-01": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusulas CUARTO, SEGUNDO (2.4 y 2.2) y TERCERO (3.4 y 3.1), y Anexo I, columnas J a N.",
+      "csv": "gastronomicos-2027-01.csv",
+      "mes_vigencia": "Enero 2027",
+      "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota enero/27",
+      "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa I, cuota retroactiva noviembre/26",
+      "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, cuota enero/27",
+      "nombre_sin_incidencia_4": "Acuerdo complementario 2026, suma no remunerativa II, segundo pago cuota retroactiva octubre"
+    },
+    "2027-02": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusulas CUARTO, SEGUNDO (2.5) y TERCERO (3.5 y 3.2), y Anexo II, columnas B a E.",
+      "csv": "gastronomicos-2027-02.csv",
+      "mes_vigencia": "Febrero 2027",
+      "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota febrero/27",
+      "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa II, cuota febrero/27",
+      "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, primer pago cuota retroactiva noviembre"
+    },
+    "2027-03": {
+      "_fuente": "Acta Acuerdo Complementaria, Paritaria 2026/2027, UTHGRA–FEHGRA, CCT 389/04, firmada el 16/12/2026 (RE-2026-122436042-APN-DGDYD#JGM), cláusulas CUARTO, SEGUNDO (2.6) y TERCERO (3.6 y 3.2), y Anexo II, columnas F a I.",
+      "csv": "gastronomicos-2027-03.csv",
+      "mes_vigencia": "Marzo 2027",
+      "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota marzo/27",
+      "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa II, cuota marzo/27",
+      "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, segundo pago cuota retroactiva noviembre"
+    }
+  },
+  "acuerdos": {
+    "acuerdo-salarial-uthgra-fehgra-2026-2027-segundo-tramo-octubre-2026-a-marzo-2027": {
+      "titulo": "Acuerdo salarial UTHGRA-FEHGRA 2026-2027, segundo tramo: octubre 2026 a marzo 2027",
+      "tipo": "acuerdo",
+      "fecha": "2026-12-16",
+      "vigencia": "octubre 2026 a marzo 2027",
+      "archivo": "uthgra-2026-12-acuerdo.pdf"
+    }
+  }
+}

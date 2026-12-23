@@ -209,3 +209,45 @@ describe("la suma no remunerativa sin incidencia (columna opcional)", () => {
     expect(vuelta.sueldos.B.no_remunerativo_sin_incidencia).toBe(0);
   });
 });
+
+describe("varias sumas sin incidencia: una columna por cada una (22/12/2026)", () => {
+  const S = "no_remunerativo_sin_incidencia";
+
+  it("se leen en orden, con y sin zona, y vuelven a salir igual", () => {
+    const texto = `zona,categoria,basico,no_remunerativo,${S},${S}_2,${S}_3\nEscala A,Nivel 1,1160584,0,54300,41400,20700\nEscala A,Nivel 2,1232637,0,57600,44000,22000`;
+    const r = parsearCsvEscala(texto);
+    expect(r.errores).toEqual([]);
+    expect(r.sueldos["Escala A|Nivel 1"]).toEqual({ basico: 1160584, no_remunerativo: 0, [S]: 54300, [`${S}_2`]: 41400, [`${S}_3`]: 20700 });
+    expect(generarCsvEscala(r.claves, r.sueldos)).toBe(texto);
+    const sinZona = parsearCsvEscala(`categoria,basico,no_remunerativo,${S},${S}_2\nA,100,0,10,20`);
+    expect(sinZona.sueldos.A).toEqual({ basico: 100, no_remunerativo: 0, [S]: 10, [`${S}_2`]: 20 });
+  });
+
+  it("al generar no saltea columnas: la que nadie cobra va en cero", () => {
+    const csv = generarCsvEscala(["A"], { A: { basico: 100, no_remunerativo: 0, [`${S}_3`]: 30 } });
+    expect(csv.split("\n")).toEqual([`categoria,basico,no_remunerativo,${S},${S}_2,${S}_3`, "A,100,0,0,0,30"]);
+    expect(parsearCsvEscala(csv).errores).toEqual([]);
+  });
+
+  it("un número salteado, repetido, corrido de lugar o de más frena sin leer nada", () => {
+    const encabezados = [
+      `categoria,basico,no_remunerativo,${S}_2`,
+      `categoria,basico,no_remunerativo,${S},${S}_3`,
+      `categoria,basico,no_remunerativo,${S}_2,${S}`,
+      `categoria,basico,no_remunerativo,${S},${S}`,
+      `categoria,basico,${S},no_remunerativo`,
+      `categoria,basico,no_remunerativo,${Array.from({ length: 10 }, (_, i) => (i ? `${S}_${i + 1}` : S)).join(",")}`,
+    ];
+    for (const encabezado of encabezados) {
+      const r = parsearCsvEscala(`${encabezado}\nA,${encabezado.split(",").slice(1).map(() => "10").join(",")}`);
+      expect(r.errores, encabezado).toHaveLength(1);
+      expect(r.errores[0], encabezado).toMatch(/van después de no_remunerativo y en orden/);
+      expect(r.claves, encabezado).toEqual([]);
+    }
+  });
+
+  it("un valor ilegible dice de cuál de las sumas es", () => {
+    const r = parsearCsvEscala(`categoria,basico,no_remunerativo,${S},${S}_2\nA,100,0,10,veinte`);
+    expect(r.errores[0]).toMatch(/Fila 2 \("A"\): la suma sin incidencia 2 no se entiende/);
+  });
+});

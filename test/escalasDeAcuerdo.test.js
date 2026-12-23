@@ -226,8 +226,8 @@ describe("tablaDeEscalas", () => {
     // "más de 20" antes que "más de 110": el orden alfabético puro los daba al revés.
     expect(nombres.indexOf("Conductor de grúas de más de 20 y hasta 35 tn")).toBeLessThan(nombres.indexOf("Conductor de grúas de más de 110 y hasta 140 tn"));
     expect(tabla.grupos[0].filas.find((f) => f.categoria === "Conductor de primera categoría").basico).toEqual([1145293.94]);
-    expect(tabla.sumas).toEqual([{ noRemunerativo: 0, sinIncidencia: 0, nombreSinIncidencia: null }]);
     expect(tabla.noRemunerativoPorCategoria).toBe(false);
+    expect(tabla.variasSumas).toBe(false);
   });
 
   it("Comercio: una columna por mes, en pesos enteros, con la suma no remunerativa común", () => {
@@ -238,7 +238,8 @@ describe("tablaDeEscalas", () => {
     const fila = tabla.grupos[0].filas.find((f) => f.categoria === "Administrativo A");
     expect(fila.basico).toHaveLength(3);
     expect(fila.basico[2]).toBe(1196632);
-    expect(tabla.sumas[2].noRemunerativo).toBe(120000);
+    // Julio y agosto llevan además la asignación extraordinaria de $25.000: son iguales para todos, así que no hay tabla.
+    expect(fila.noRemunerativo).toEqual([145000, 145000, 120000]);
     expect(tabla.noRemunerativoPorCategoria).toBe(false);
   });
 
@@ -248,8 +249,30 @@ describe("tablaDeEscalas", () => {
     expect(tabla.grupos.map((g) => g.filas.length)).toEqual([7, 7]);
     expect(tabla.grupos[0].filas[0].categoria).toBe("Nivel 1 (Peón - Lavacopas)");
     expect(tabla.grupos[0].filas[0].noRemunerativo[2]).toBe(74000);
-    expect(tabla.sumas[2].noRemunerativo).toBeNull();
     expect(tabla.noRemunerativoPorCategoria).toBe(true);
+    expect(tabla.variasSumas).toBe(false);
+  });
+
+  it("las sumas sin incidencia también se ven: por categoría, lo que suman en el mes (22/12/2026)", () => {
+    // Septiembre con una y diciembre con cuatro, como las paga el acta del 16/12/2026.
+    const S = "no_remunerativo_sin_incidencia";
+    const escalas = {
+      "2026-09": { categorias: { "Escala A|Nivel 1": { basico: 1074307, no_remunerativo: 0, [S]: 74000 }, "Escala A|Nivel 2": { basico: 1141004, no_remunerativo: 0, [S]: 78000 } } },
+      "2026-12": {
+        categorias: {
+          "Escala A|Nivel 1": { basico: 1160584, no_remunerativo: 0, [S]: 54300, [`${S}_2`]: 54300, [`${S}_3`]: 41400, [`${S}_4`]: 20700 },
+          "Escala A|Nivel 2": { basico: 1232637, no_remunerativo: 0, [S]: 57600, [`${S}_2`]: 57600, [`${S}_3`]: 44000, [`${S}_4`]: 22000 },
+        },
+      },
+    };
+    const deSeptiembre = tablaDeEscalas(escalas, ["2026-09"]);
+    expect(deSeptiembre.grupos[0].filas.map((f) => f.noRemunerativo)).toEqual([[74000], [78000]]);
+    expect(deSeptiembre.noRemunerativoPorCategoria).toBe(true);
+    expect(deSeptiembre.variasSumas).toBe(false);
+    const deDiciembre = tablaDeEscalas(escalas, ["2026-12"]);
+    expect(deDiciembre.grupos[0].filas.map((f) => f.noRemunerativo)).toEqual([[170700], [181200]]);
+    expect(deDiciembre.noRemunerativoPorCategoria).toBe(true);
+    expect(deDiciembre.variasSumas).toBe(true);
   });
 
   it("una categoría que falta en un mes lleva null, y un mes sin escala no hace columna", () => {
@@ -321,6 +344,39 @@ describe("frasesDelMes", () => {
     ]);
     expect(legible(frasesDelMes({ periodo: "2026-09", escala: escalasGastronomicos["2026-09"] }))).toEqual([
       "La suma no remunerativa cambia según la categoría.",
+    ]);
+  });
+
+  it("las sumas que cambian todas según la categoría se dicen una vez, no una por una (22/12/2026)", () => {
+    const S = "no_remunerativo_sin_incidencia";
+    const mes = (sumas) => ({
+      nombre_sin_incidencia: "Suma I, cuota del mes", nombre_sin_incidencia_2: "Suma II, cuota del mes",
+      categorias: { A: { basico: 100, no_remunerativo: 0, ...sumas(1) }, B: { basico: 200, no_remunerativo: 0, ...sumas(2) } },
+    });
+    const una = mes((n) => ({ [S]: 1000 * n }));
+    const dos = mes((n) => ({ [S]: 1000 * n, [`${S}_2`]: 700 * n }));
+    const ninguna = mes(() => ({}));
+    const deFebrero = (escala, anterior) => legible(frasesDelMes({ periodo: "2027-02", escala, anterior })).filter((f) => !f.startsWith("Los básicos"));
+    expect(deFebrero(una)).toEqual(["La suma no remunerativa cambia según la categoría."]);
+    expect(deFebrero(dos, una)).toEqual(["Las sumas no remunerativas cambian según la categoría."]);
+    expect(deFebrero(ninguna, una)).toEqual(["No hay suma no remunerativa, a diferencia de enero de 2027."]);
+    expect(deFebrero(ninguna, dos)).toEqual(["No hay sumas no remunerativas, a diferencia de enero de 2027."]);
+    expect(deFebrero(ninguna, ninguna)).toEqual([]);
+  });
+
+  it("si unas son iguales para todos y otras no, cada una va con lo suyo (22/12/2026)", () => {
+    const S = "no_remunerativo_sin_incidencia";
+    const escala = {
+      nombre_sin_incidencia: "Bono de fin de año", nombre_sin_incidencia_2: "Ayuda escolar",
+      categorias: {
+        A: { basico: 100, no_remunerativo: 120000, [S]: 10000, [`${S}_2`]: 5000 },
+        B: { basico: 200, no_remunerativo: 120000, [S]: 20000, [`${S}_2`]: 5000 },
+      },
+    };
+    expect(legible(frasesDelMes({ periodo: "2027-02", escala }))).toEqual([
+      "Suma no remunerativa: $ 120.000 en todas las categorías.",
+      "Bono de fin de año: cambia según la categoría.",
+      "Ayuda escolar: $ 5.000 en todas las categorías.",
     ]);
   });
 

@@ -681,6 +681,18 @@ una regla que nadie sigue.
 | El panel no sabe guardar una retención colgada de una pregunta: al guardar desde /admin se pierde. Ningún convenio cargado lo usa. `test/vocabulario.test.js` (chequeo 5) lo lleva anotado y avisa si aparece otro. (Los adicionales colgados de la pregunta de otra regla, o que se activan con el "no", se guardan desde el 18/12/2026) | Lo que se guarda tiene que ser lo que el motor lee |
 | `firestore.rules` y la consola coinciden desde el 13/9/2026 (lectura sólo de lo que usa la calculadora; escribe sólo el usuario admin, por UID; el resto cerrado). Lo que sigue siendo cierto: **el archivo no se aplica solo**, y cada cambio hay que volver a pegarlo en la consola con la cuenta `info@liquidar.ar` | A recordar al agregar una colección |
 
+**Ya saldado (22 de diciembre de 2026, por Gastronómicos):** un mes puede traer
+**varias** sumas sin incidencia, cada una con su nombre y su renglón en el
+recibo (`lib/sumasSinIncidencia.js`; entran hasta nueve). El acuerdo del
+16/12/2026 paga cuatro con el sueldo de diciembre, cuatro con el de enero y tres
+con los de febrero y marzo, y dice con qué nombre va cada una. La primera se
+sigue guardando en `no_remunerativo_sin_incidencia`; las que siguen llevan su
+número atrás (`no_remunerativo_sin_incidencia_2`…), igual que sus nombres. El
+dueño pidió adaptar primero el motor y después subir todo junto, y que las
+atrasadas de octubre y noviembre vayan para todos: "no preguntaría si trabajó,
+esos son los valores nuevos y listo". Con los datos de antes el motor da lo
+mismo: 67.896 recibos comparados contra el de `main`, ninguno distinto.
+
 **Ya saldado (13 de septiembre de 2026, tercera pasada, por Camioneros):** los
 adicionales **por unidad** (`adicionales_por_unidad`: por día, por km, por viaje o
 por mes, remunerativos o no, con el importe en `valores_del_periodo` de la escala

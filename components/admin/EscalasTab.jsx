@@ -10,6 +10,7 @@ import {
   validarPeriodo, revisarEscalaAntesDePublicar, valoresQueNecesita,
 } from "@/lib/escalaCsv";
 import { documentoDeEscala, convenioConEscala } from "@/lib/publicarEscala";
+import { campoDeSuma, importesDeSumas, nombresDeSumas, sumasConImporte } from "@/lib/sumasSinIncidencia";
 import { tituloDePeriodo } from "@/lib/periodos";
 import { slug } from "@/lib/texto";
 
@@ -19,9 +20,9 @@ export default function EscalasTab({ convenios }) {
   const [categoriasActuales, setCategoriasActuales] = useState([]);
   const [periodoID, setPeriodoID] = useState("");
   const [mesVigencia, setMesVigencia] = useState("");
-  // El nombre de la segunda suma no remunerativa, sin incidencia, si la escala
-  // la tiene. El monto viaja en el CSV; el nombre es del período.
-  const [nombreSinIncidencia, setNombreSinIncidencia] = useState("");
+  // Los nombres de las sumas no remunerativas sin incidencia, si la escala las
+  // tiene, en orden. El monto de cada una viaja en el CSV; el nombre es del período.
+  const [nombresSinIncidencia, setNombresSinIncidencia] = useState([]);
   // Los importes por día, por km o por mes que fija la planilla (comida,
   // viático especial, pernoctada, km). Los usan los adicionales por unidad
   // del convenio, por su clave.
@@ -63,7 +64,7 @@ export default function EscalasTab({ convenios }) {
     setSueldos(estadoInicial);
     setPeriodoID("");
     setMesVigencia("");
-    setNombreSinIncidencia("");
+    setNombresSinIncidencia([]);
     setValoresPeriodo([]);
     setClavesPrevias([]);
     setEscalaAnterior(null);
@@ -84,6 +85,13 @@ export default function EscalasTab({ convenios }) {
 
   const aFilasDeValores = (valores) => Object.entries(valores || {}).map(([clave, valor]) => ({ clave, valor }));
 
+  /** Los importes de una categoría guardada, para editarlos: el básico y todas sus sumas. */
+  const importesDeCategoria = (fila) => ({
+    basico: fila?.basico || "",
+    no_remunerativo: fila?.no_remunerativo || "",
+    ...importesDeSumas(fila),
+  });
+
   const buscarPeriodo = async () => {
     const problemaPeriodo = validarPeriodo(periodoID);
     if (problemaPeriodo) return alert(problemaPeriodo);
@@ -96,7 +104,7 @@ export default function EscalasTab({ convenios }) {
       if (escalaSnap.exists()) {
         const data = escalaSnap.data();
         setMesVigencia(data.mes_vigencia);
-        setNombreSinIncidencia(data.nombre_sin_incidencia || "");
+        setNombresSinIncidencia(nombresDeSumas(data));
         setValoresPeriodo(Object.entries(data.valores_del_periodo || {}).map(([clave, valor]) => ({ clave, valor })));
 
         const catsEscala = Object.keys(data.categorias || {});
@@ -105,11 +113,7 @@ export default function EscalasTab({ convenios }) {
 
         const sueldosCargados = {};
         listaCombinada.forEach((cat) => {
-          sueldosCargados[cat] = {
-            basico: data.categorias?.[cat]?.basico || "",
-            no_remunerativo: data.categorias?.[cat]?.no_remunerativo || "",
-            no_remunerativo_sin_incidencia: data.categorias?.[cat]?.no_remunerativo_sin_incidencia || "",
-          };
+          sueldosCargados[cat] = importesDeCategoria(data.categorias?.[cat]);
         });
         setSueldos(sueldosCargados);
         setClavesPrevias(catsEscala);
@@ -117,7 +121,7 @@ export default function EscalasTab({ convenios }) {
         alert(`¡Período encontrado! Cargada la escala de: ${data.mes_vigencia}. Ya podés descargar el CSV para editarlo.`);
       } else {
         // Mes nuevo: se precarga el anterior entero (categorías, importes,
-        // valores del período, nombre de la suma sin incidencia). Antes
+        // valores del período, nombres de las sumas sin incidencia). Antes
         // arrancaba vacío, y si no se volvían a tipear los valores del período
         // el convenio quedaba sin recibo para todos (auditoría del 23/9/2026).
         setClavesPrevias([]);
@@ -133,23 +137,19 @@ export default function EscalasTab({ convenios }) {
           setCategoriasActuales(lista);
           const sueldosBase = {};
           lista.forEach((cat) => {
-            sueldosBase[cat] = {
-              basico: anterior.categorias?.[cat]?.basico || "",
-              no_remunerativo: anterior.categorias?.[cat]?.no_remunerativo || "",
-              no_remunerativo_sin_incidencia: anterior.categorias?.[cat]?.no_remunerativo_sin_incidencia || "",
-            };
+            sueldosBase[cat] = importesDeCategoria(anterior.categorias?.[cat]);
           });
           setSueldos(sueldosBase);
-          setNombreSinIncidencia(anterior.nombre_sin_incidencia || "");
+          setNombresSinIncidencia(nombresDeSumas(anterior));
           setValoresPeriodo(aFilasDeValores(anterior.valores_del_periodo));
           alert(
             "No hay una escala cargada para " + periodoID + ". Te precargué la de " + anterior.periodo + " como punto de partida:" +
-              " categorías, importes, valores del período y nombre de la suma sin incidencia." + String.fromCharCode(10, 10) +
-              "El nombre descriptivo ya dice \"" + tituloDePeriodo(periodoID) + "\". Si la suma sin incidencia no sigue este mes, borrale el nombre." + String.fromCharCode(10, 10) +
+              " categorías, importes, valores del período y nombres de las sumas sin incidencia." + String.fromCharCode(10, 10) +
+              "El nombre descriptivo ya dice \"" + tituloDePeriodo(periodoID) + "\". Si una suma sin incidencia no sigue este mes, borrale el nombre." + String.fromCharCode(10, 10) +
               "Subí el CSV con los importes nuevos y revisá los valores del período antes de publicar. Al publicar te muestro cuánto cambia cada categoría."
           );
         } else {
-          setNombreSinIncidencia("");
+          setNombresSinIncidencia([]);
           setValoresPeriodo([]);
           alert(
             "No hay una escala cargada para " + periodoID + "." + String.fromCharCode(10, 10) +
@@ -282,7 +282,7 @@ export default function EscalasTab({ convenios }) {
       // Lo que se escribe (la escala, y las categorías, zonas y último
       // período del convenio) lo arma lib/publicarEscala.js, que comparte con
       // scripts/cargarMes.mjs: los dos publican exactamente lo mismo.
-      const escalaDoc = documentoDeEscala({ claves: categoriasActuales, sueldos, mesVigencia, nombreSinIncidencia, valoresDelPeriodo });
+      const escalaDoc = documentoDeEscala({ claves: categoriasActuales, sueldos, mesVigencia, nombresSinIncidencia, valoresDelPeriodo });
       const convenioActualizado = convenioConEscala(convenioCompleto, categoriasActuales, periodoID, mesVigencia);
       // La escala y el convenio van en una sola escritura: si una de las dos
       // fallara, antes quedaba la base a mitad de camino.
@@ -303,6 +303,12 @@ export default function EscalasTab({ convenios }) {
   const valoresRequeridos = valoresQueNecesita(convenioCompleto);
   const clavesCargadas = new Set(valoresPeriodo.map((v) => slug(String(v.clave || "").trim(), "")));
   const valoresFaltantes = valoresRequeridos.filter((v) => !clavesCargadas.has(v.clave));
+
+  // Un campo de nombre por suma sin incidencia: las que traen importe o ya
+  // tienen nombre, y siempre al menos uno.
+  const sumas = sumasConImporte(categoriasActuales.map((c) => sueldos[c]));
+  const camposDeNombre = Array.from({ length: Math.max(1, nombresSinIncidencia.length, ...sumas) }, (_, i) => i + 1);
+  const cambiarNombre = (n, nombre) => setNombresSinIncidencia(camposDeNombre.map((m) => (m === n ? nombre : nombresSinIncidencia[m - 1] || "")));
 
   return (
     <form onSubmit={guardarEscalaParitaria} className="space-y-6">
@@ -349,21 +355,31 @@ export default function EscalasTab({ convenios }) {
         </div>
       </div>
 
-      {/* Una segunda suma no remunerativa, sin incidencia (no genera antigüedad
-          ni presentismo, no entra en ninguna base). El monto va en el CSV, en la
-          columna no_remunerativo_sin_incidencia; acá sólo va su nombre. */}
+      {/* Las sumas no remunerativas sin incidencia (no generan antigüedad ni
+          presentismo, no entran en ninguna base). El monto de cada una va en su
+          columna del CSV (lib/sumasSinIncidencia.js); acá sólo va su nombre. Con
+          más de una aparece un campo por cada columna. */}
       <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100">
-        <label className="block text-sm font-bold text-blue-900 mb-1">Nombre de la suma no remunerativa sin incidencia (opcional)</label>
-        <input
-          type="text"
-          value={nombreSinIncidencia}
-          onChange={(e) => setNombreSinIncidencia(e.target.value)}
-          placeholder="ej: Asignación Extraordinaria por Única Vez – Revisión 2026"
-          className="w-full border border-blue-200 p-2.5 rounded-lg outline-none bg-white text-sm"
-        />
+        <p className="block text-sm font-bold text-blue-900 mb-1">Nombre de la suma no remunerativa sin incidencia (opcional)</p>
+        <div className="space-y-2">
+          {camposDeNombre.map((n) => (
+            <label key={n} className="block">
+              {camposDeNombre.length > 1 && <code className="block text-[11px] text-blue-800/70 mb-0.5">{campoDeSuma(n)}</code>}
+              <input
+                type="text"
+                aria-label={`Nombre de la suma sin incidencia ${n}`}
+                value={nombresSinIncidencia[n - 1] || ""}
+                onChange={(e) => cambiarNombre(n, e.target.value)}
+                placeholder="ej: Asignación Extraordinaria por Única Vez – Revisión 2026"
+                className="w-full border border-blue-200 p-2.5 rounded-lg outline-none bg-white text-sm"
+              />
+            </label>
+          ))}
+        </div>
         <p className="text-[11px] text-blue-800/70 mt-1">
           Es como aparece en el recibo. El monto va en el CSV, en la columna <code>no_remunerativo_sin_incidencia</code>:
-          no genera antigüedad ni presentismo, y no paga aportes ni contribuciones. Si ninguna categoría la tiene, dejalo vacío.
+          no genera antigüedad ni presentismo, y no paga aportes ni contribuciones. Si el mes trae más de una, la segunda va
+          en <code>{campoDeSuma(2)}</code> y así. Si ninguna categoría la tiene, dejalo vacío.
         </p>
       </div>
 
@@ -424,7 +440,6 @@ export default function EscalasTab({ convenios }) {
               // es lo que vuelve visible de un vistazo un 1,50 donde iba 1.500.
               const basico = Number(sueldos[categoria]?.basico) || 0;
               const noRem = Number(sueldos[categoria]?.no_remunerativo) || 0;
-              const sinIncidencia = Number(sueldos[categoria]?.no_remunerativo_sin_incidencia) || 0;
               const sinBasico = basico <= 0;
               return (
                 <div
@@ -447,13 +462,17 @@ export default function EscalasTab({ convenios }) {
                       <p className="text-[9px] uppercase text-gray-400 font-bold mb-0.5">No Rem.</p>
                       <p className="text-sm font-mono text-gray-800">${formatearNumero(noRem)}</p>
                     </div>
-                    {sinIncidencia > 0 && (
-                      <div className="flex-1">
-                        <p className="text-[9px] uppercase text-gray-400 font-bold mb-0.5">Sin incid.</p>
-                        <p className="text-sm font-mono text-gray-800">${formatearNumero(sinIncidencia)}</p>
-                      </div>
-                    )}
                   </div>
+                  {sumas.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-1.5">
+                      {sumas.map((n) => (
+                        <div key={n} className="flex-1 min-w-[84px]">
+                          <p className="text-[9px] uppercase text-gray-400 font-bold mb-0.5">Sin incid.{sumas.length > 1 ? ` ${n}` : ""}</p>
+                          <p className="text-sm font-mono text-gray-800">${formatearNumero(Number(sueldos[categoria]?.[campoDeSuma(n)]) || 0)}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {sinBasico && (
                     <p className="text-[10px] text-rose-600 mt-1.5 font-medium">Sin sueldo básico cargado</p>
                   )}

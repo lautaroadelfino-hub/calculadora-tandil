@@ -20,17 +20,29 @@ describe("documentoDeEscala", () => {
   it("y la de julio, con la suma sin incidencia y su nombre", () => {
     const jul = escalasComercio["2026-07"];
     const doc = documentoDeEscala({
-      claves: Object.keys(jul.categorias), sueldos: jul.categorias, mesVigencia: "Julio 2026", nombreSinIncidencia: jul.nombre_sin_incidencia,
+      claves: Object.keys(jul.categorias), sueldos: jul.categorias, mesVigencia: "Julio 2026", nombresSinIncidencia: [jul.nombre_sin_incidencia],
     });
     expect(doc).toEqual(jul);
   });
 
   it("la suma sin incidencia se escribe sólo donde la hay, y el nombre sólo si viene", () => {
     const { claves, sueldos } = parsearCsvEscala("categoria,basico,no_remunerativo,no_remunerativo_sin_incidencia\nA,100,10,5\nB,200,0,0");
-    const doc = documentoDeEscala({ claves, sueldos, mesVigencia: " Octubre 2026 ", nombreSinIncidencia: "  " });
+    const doc = documentoDeEscala({ claves, sueldos, mesVigencia: " Octubre 2026 ", nombresSinIncidencia: ["  "] });
     expect(doc).toEqual({
       mes_vigencia: "Octubre 2026",
       categorias: { A: { basico: 100, no_remunerativo: 10, no_remunerativo_sin_incidencia: 5 }, B: { basico: 200, no_remunerativo: 0 } },
+    });
+  });
+
+  it("con varias sumas, cada una va con su número y su nombre", () => {
+    const S = "no_remunerativo_sin_incidencia";
+    const { claves, sueldos } = parsearCsvEscala(`categoria,basico,no_remunerativo,${S},${S}_2,${S}_3\nA,100,0,5,0,7\nB,200,0,6,0,0`);
+    const doc = documentoDeEscala({ claves, sueldos, mesVigencia: "Diciembre 2026", nombresSinIncidencia: ["Suma I", "", " Suma III "] });
+    expect(doc).toEqual({
+      mes_vigencia: "Diciembre 2026",
+      nombre_sin_incidencia: "Suma I",
+      nombre_sin_incidencia_3: "Suma III",
+      categorias: { A: { basico: 100, no_remunerativo: 0, [S]: 5, [`${S}_3`]: 7 }, B: { basico: 200, no_remunerativo: 0, [S]: 6 } },
     });
   });
 

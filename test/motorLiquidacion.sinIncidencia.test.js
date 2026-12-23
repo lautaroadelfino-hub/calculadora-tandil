@@ -11,6 +11,10 @@
 //     SAC ni vacaciones): la contribución solidaria del 2% de UTHGRA, que por el
 //     tope del Decreto 612/26 se calcula sobre los conceptos mensuales normales
 //     y habituales.
+//
+// Desde el 22/12/2026, además, un mes puede traer VARIAS sumas sin incidencia:
+// el acuerdo de Gastronómicos del 16/12/2026 paga cuatro en diciembre y pide
+// que cada una vaya en el recibo con su nombre.
 
 import { describe, it, expect } from "vitest";
 import { procesarRecibo } from "../lib/motorLiquidacion.js";
@@ -106,6 +110,69 @@ describe("la suma no remunerativa sin incidencia", () => {
     expect(con.totales.neto).toBeCloseTo(con.totales.bruto + con.totales.noRemunerativo - con.totales.retenciones, 6);
     expect(con.metodo.noRemunerativoSinIncidencia).toBe(25000);
     expect(sin.metodo.noRemunerativoSinIncidencia).toBe(0);
+  });
+});
+
+describe("varias sumas sin incidencia en el mismo mes", () => {
+  // Diciembre de 2026 de Gastronómicos, Escala A, Nivel 1: los importes y los
+  // nombres del acta del 16/12/2026.
+  const NOMBRES = [
+    "Acuerdo complementario 2026, suma no remunerativa I, cuota diciembre/26",
+    "Acuerdo complementario 2026, suma no remunerativa I, cuota retroactiva octubre",
+    "Acuerdo complementario 2026, suma no remunerativa II, cuota diciembre/26",
+    "Acuerdo complementario 2026, suma no remunerativa II, primer pago cuota retroactiva octubre",
+  ];
+  const CLAVE = "Escala A|Nivel 1 (Peón - Lavacopas)";
+  const sinSumas = { mes_vigencia: "Diciembre 2026", categorias: { [CLAVE]: { basico: 1160584, no_remunerativo: 0 } } };
+  const conSumas = {
+    mes_vigencia: "Diciembre 2026",
+    nombre_sin_incidencia: NOMBRES[0], nombre_sin_incidencia_2: NOMBRES[1], nombre_sin_incidencia_3: NOMBRES[2], nombre_sin_incidencia_4: NOMBRES[3],
+    categorias: {
+      [CLAVE]: {
+        basico: 1160584, no_remunerativo: 0,
+        no_remunerativo_sin_incidencia: 54300, no_remunerativo_sin_incidencia_2: 54300,
+        no_remunerativo_sin_incidencia_3: 41400, no_remunerativo_sin_incidencia_4: 20700,
+      },
+    },
+  };
+  const entradas = (o = {}) => ({
+    zona: "Escala A", categoria: "Nivel 1 (Peón - Lavacopas)", carga_horaria: 48, antiguedad_años: 5,
+    horas_extras_50: 0, horas_extras_100: 0, afiliado_sindicato: true, ...o,
+  });
+  const recibo = (escala, o) => procesarRecibo(convenioGastro, escala, entradas(o), null, opciones);
+  const sumas = (r) => r.detalle.filter((l) => l.sinIncidencia).map((l) => [l.concepto, l.monto]);
+
+  it("cada una tiene su renglón, con su nombre y en el orden del acta", () => {
+    expect(sumas(recibo(conSumas))).toEqual([[NOMBRES[0], 54300], [NOMBRES[1], 54300], [NOMBRES[2], 41400], [NOMBRES[3], 20700]]);
+    expect(recibo(conSumas).metodo.noRemunerativoSinIncidencia).toBe(170700);
+  });
+
+  it("entre las cuatro suman al neto lo que valen, y no mueven ningún descuento ni contribución", () => {
+    for (const o of [{}, { afiliado_sindicato: false }, { incluir_sac: true, dias_vacaciones: 14, feriados_trabajados: 1, horas_extras_50: 10, sac_sobre_no_remunerativo: true }]) {
+      const [con, sin] = [recibo(conSumas, o), recibo(sinSumas, o)];
+      expect(money(con.totales.neto - sin.totales.neto)).toBe(170700);
+      expect(money(con.totales.noRemunerativo - sin.totales.noRemunerativo)).toBe(170700);
+      expect(con.totales.bruto).toBe(sin.totales.bruto);
+      expect(con.totales.retenciones).toBe(sin.totales.retenciones);
+      expect(con.totales.contribuciones).toBe(sin.totales.contribuciones);
+      expect(money(con.totales.costoEmpleador - sin.totales.costoEmpleador)).toBe(170700);
+      expect(con.detalle.filter((l) => !l.sinIncidencia)).toEqual(sin.detalle);
+    }
+  });
+
+  it("cada una se prorratea por la jornada", () => {
+    expect(sumas(recibo(conSumas, { carga_horaria: 24 })).map(([, monto]) => monto)).toEqual([27150, 27150, 20700, 10350]);
+  });
+
+  it("una que falta no corre a las demás, y sin nombre lleva uno genérico con su número", () => {
+    const escala = { mes_vigencia: "Diciembre 2026", nombre_sin_incidencia: "Suma I", categorias: { [CLAVE]: { basico: 1160584, no_remunerativo_sin_incidencia: 100, no_remunerativo_sin_incidencia_3: 300 } } };
+    expect(sumas(recibo(escala))).toEqual([["Suma I", 100], ["Suma no remunerativa sin incidencia 3", 300]]);
+  });
+
+  it("un importe mal cargado en cualquiera de ellas frena", () => {
+    const mal = JSON.parse(JSON.stringify(conSumas));
+    mal.categorias[CLAVE].no_remunerativo_sin_incidencia_3 = "41.400 pesos";
+    expect(() => recibo(mal)).toThrow(/tiene mal cargado el no remunerativo sin incidencia de "Escala A\|Nivel 1/);
   });
 });
 
