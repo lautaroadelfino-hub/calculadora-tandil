@@ -33,6 +33,7 @@ import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import escalasCamioneros from "./fixtures/camioneros-cct-40-89.escalas.json";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
 import escalasGastronomicos from "./fixtures/gastronomicos-cct-389-04.escalas.json";
+import escalasCongeladas from "./fixtures/patron/gastronomicos-cct-389-04.escalas.json";
 import noviembre from "./fixtures/contribuciones/parametros_contribuciones-2026-11.json";
 import paramsGanancias from "../data/ganancias.seed.json";
 
@@ -52,9 +53,11 @@ const deCamioneros = (o = {}, periodo = "2026-12", ganancias = null) => {
   const [zona, nombre] = categoria.includes("|") ? categoria.split("|") : [undefined, categoria];
   return procesarRecibo(camioneros, escala, { ...valoresIniciales(camioneros.inputs_requeridos), ...(zona ? { zona } : {}), categoria: nombre, antiguedad_años: 5, ...o }, ganancias, opciones(periodo));
 };
-// Gastronómicos en septiembre: la escala trae una suma no remunerativa y el convenio no declara su aguinaldo.
-const deGastronomicos = (o = {}, periodo = "2026-09") =>
-  procesarRecibo(gastronomicos, escalasGastronomicos[periodo], { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: Object.keys(escalasGastronomicos[periodo].categorias).find((c) => c.startsWith("Escala A|")).split("|")[1], ...o }, null, opciones(periodo));
+// Gastronómicos en junio, en la foto congelada: la escala trae una suma con incidencia y el convenio no
+// declara su aguinaldo. Las de julio en adelante van sin incidencia desde el 22/12/2026.
+const ESCALAS_DE_GASTRONOMICOS = { ...escalasGastronomicos, "2026-06": escalasCongeladas["2026-06"] };
+const deGastronomicos = (o = {}, periodo = "2026-06") =>
+  procesarRecibo(gastronomicos, ESCALAS_DE_GASTRONOMICOS[periodo], { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: Object.keys(ESCALAS_DE_GASTRONOMICOS[periodo].categorias).find((c) => c.startsWith("Escala A|")).split("|")[1], ...o }, null, opciones(periodo));
 
 describe("los días del semestre", () => {
   it("181 de enero a junio, 182 si el año es bisiesto, 184 de julio a diciembre", () => {
@@ -299,7 +302,7 @@ describe("Ganancias en el recibo del aguinaldo solo", () => {
 });
 
 describe("el aguinaldo de las sumas no remunerativas, donde el convenio no lo declara", () => {
-  it("Gastronómicos en septiembre: no va si la persona no lo pide, y va si lo pide", () => {
+  it("Gastronómicos en junio: no va si la persona no lo pide, y va si lo pide", () => {
     expect(gastronomicos.reglas_calculo.no_remunerativo_genera_sac).toBeUndefined();
     const sin = deGastronomicos({ incluir_sac: true });
     expect(linea(sin, SAC_NR)).toBeUndefined();
@@ -313,9 +316,18 @@ describe("el aguinaldo de las sumas no remunerativas, donde el convenio no lo de
 
   it("no hace nada sin el SAC tildado ni donde no hay sumas no remunerativas", () => {
     expect(deGastronomicos({ sac_sobre_no_remunerativo: true }).totales).toEqual(deGastronomicos().totales);
+    const noviembre = deGastronomicos({ incluir_sac: true, sac_sobre_no_remunerativo: true }, "2026-11");
+    expect(noviembre.metodo.noRemunerativoSinIncidencia).toBe(0);
+    expect(linea(noviembre, SAC_NR)).toBeUndefined();
+    expect(noviembre.metodo.baseSacNoRemunerativo).toBe(0);
+  });
+
+  it("Gastronómicos en diciembre: las cuatro sumas van sin incidencia, así que no pagan aguinaldo solas (22/12/2026)", () => {
     const diciembre = deGastronomicos({ incluir_sac: true, sac_sobre_no_remunerativo: true }, "2026-12");
-    expect(linea(diciembre, SAC_NR)).toBeUndefined();
+    expect(diciembre.detalle.filter((l) => l.tipo === "no_remunerativo")).toHaveLength(4);
+    expect(diciembre.metodo.noRemunerativoSinIncidencia).toBeGreaterThan(0);
     expect(diciembre.metodo.baseSacNoRemunerativo).toBe(0);
+    expect(linea(diciembre, SAC_NR)).toBeUndefined();
   });
 
   it("donde el convenio lo declara (Comercio) va siempre, diga lo que diga la persona", () => {
@@ -333,7 +345,7 @@ describe("el aguinaldo de las sumas no remunerativas, donde el convenio no lo de
 describe("el mejor no remunerativo del semestre", () => {
   const AVISO = "El mejor no remunerativo que cargaste es menor que el de este mes: se usó el de este mes.";
 
-  it("Gastronómicos en diciembre, sin sumas este mes: el aguinaldo va sobre el que se cargó", () => {
+  it("Gastronómicos en diciembre, donde las sumas van sin incidencia: el aguinaldo va sobre el que se cargó", () => {
     const sin = deGastronomicos({ incluir_sac: true, sac_sobre_no_remunerativo: true }, "2026-12");
     expect(sin.metodo.baseSacNoRemunerativo).toBe(0);
     expect(linea(sin, SAC_NR)).toBeUndefined();

@@ -104,9 +104,9 @@ cada carga: es un empujón para las páginas que cambiaron de golpe.
   estudio, perfiles, colegas.
 - **La calculadora de Comercio** tiene muchas impresiones y casi ningún clic
   (posición 10,5). Es el convenio más grande y el que peor rinde.
-- **Gastronómicos, octubre y noviembre de 2026**: están en la calculadora
-  pero no en ninguna página de acuerdos, porque salen del acta de julio y no
-  de un documento propio.
+- **Gastronómicos, octubre y noviembre de 2026**: resuelto el 22/12/2026.
+  Están en la página del acuerdo del 16/12/2026, con diciembre a marzo. Hasta
+  ese día salían del acta de julio y no tenían página.
 
 ## Las notas (21/12/2026)
 

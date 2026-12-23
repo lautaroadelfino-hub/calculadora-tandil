@@ -1,5 +1,5 @@
 {
-  "ultimo_periodo_nombre": "Diciembre 2026",
+  "ultimo_periodo_nombre": "Marzo 2027",
   "inputs_requeridos": [
     {
       "label": "Zona / Escala",
@@ -66,7 +66,7 @@
   ],
   "cct": "389/04",
   "nombre": "Gastronómicos (UTHGRA)",
-  "ultimo_periodo": "2026-12",
+  "ultimo_periodo": "2027-03",
   "activo": true,
   "sector": "privado",
   "reglas_calculo": {

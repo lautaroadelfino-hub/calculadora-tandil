@@ -10,6 +10,13 @@ que salía de la cláusula del primer tramo a falta de acuerdo.
 De paso corrige julio, agosto y septiembre: las sumas de esos meses estaban
 cargadas con descuentos y el acta dice que no los llevan.
 
+**Está publicado en el sitio desde el 22/12/2026.** Se cargó desde `/admin`,
+después del respaldo `respaldos/2026-12-22-213914`: los nueve meses en Escalas
+paritarias y el acta en Acuerdos. Las escalas quedaron en la base idénticas,
+campo por campo, a lo que arma este `carga.json`. Fuera de los nueve meses y
+del acuerdo nuevo sólo cambió, en el convenio, hasta qué mes llegan las
+escalas. Los fixtures ya se recapturaron.
+
 ## Qué dice el acta
 
 "Acta Acuerdo Complementaria – Paritaria 2026/2027". Se presentó el 18/12/2026
@@ -136,10 +143,14 @@ un mes (`lib/sumasSinIncidencia.js`). Con la clave de la API de cargas:
 node scripts/cargarMes.mjs docs/acuerdos/gastronomicos-2026-12-16 --por-api
 ```
 
-Sin la clave, desde `/admin`: en Escalas paritarias, mes por mes, Buscar,
-Subir CSV, escribir el nombre de cada suma y Guardar y publicar; el acta, en
-Acuerdos. Después, `node scripts/capturarFixtures.mjs
+Sin la clave, desde `/admin` (así se cargó): en Escalas paritarias, mes por
+mes, Buscar, Subir CSV, escribir el nombre de cada suma y Guardar y publicar;
+el acta, en Acuerdos. Después, `node scripts/capturarFixtures.mjs
 gastronomicos-cct-389-04`.
+
+Si se vuelve a correr por la API, va a querer subir el PDF otra vez: el panel
+no guarda la huella del archivo. Alcanza con sacar `archivo` de la entrada del
+acuerdo antes de correrla.
 
 ## Pendiente
 

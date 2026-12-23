@@ -186,242 +186,287 @@
     "categorias": {
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "basico": 1271299,
-        "no_remunerativo": 87000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 87000
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
         "basico": 1284118,
-        "no_remunerativo": 88000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 88000
       },
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "no_remunerativo": 83000,
-        "basico": 1217642
+        "no_remunerativo": 0,
+        "basico": 1217642,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
-        "no_remunerativo": 78000,
-        "basico": 1141004
+        "no_remunerativo": 0,
+        "basico": 1141004,
+        "no_remunerativo_sin_incidencia": 78000
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
         "basico": 1538297,
-        "no_remunerativo": 105000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 105000
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
         "basico": 1102324,
-        "no_remunerativo": 75000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 75000
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
-        "no_remunerativo": 81000,
-        "basico": 1180295
+        "no_remunerativo": 0,
+        "basico": 1180295,
+        "no_remunerativo_sin_incidencia": 81000
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
-        "no_remunerativo": 71000,
-        "basico": 1038120
+        "no_remunerativo": 0,
+        "basico": 1038120,
+        "no_remunerativo_sin_incidencia": 71000
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
-        "no_remunerativo": 74000,
-        "basico": 1074307
+        "no_remunerativo": 0,
+        "basico": 1074307,
+        "no_remunerativo_sin_incidencia": 74000
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
-        "no_remunerativo": 98000,
-        "basico": 1429981
+        "no_remunerativo": 0,
+        "basico": 1429981,
+        "no_remunerativo_sin_incidencia": 98000
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
-        "no_remunerativo": 95000,
-        "basico": 1384689
+        "no_remunerativo": 0,
+        "basico": 1384689,
+        "no_remunerativo_sin_incidencia": 95000
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
         "basico": 1840959,
-        "no_remunerativo": 126000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 126000
       },
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
-        "no_remunerativo": 83000,
-        "basico": 1220868
+        "no_remunerativo": 0,
+        "basico": 1220868,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
-        "no_remunerativo": 93000,
-        "basico": 1356517
+        "no_remunerativo": 0,
+        "basico": 1356517,
+        "no_remunerativo_sin_incidencia": 93000
       }
     },
-    "mes_vigencia": "Julio 2026"
+    "mes_vigencia": "Julio 2026",
+    "nombre_sin_incidencia": "Acuerdo 2026 Primera Cuota - suma no remunerativa"
   },
   "2026-08": {
     "categorias": {
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "no_remunerativo": 83000,
-        "basico": 1217642
+        "no_remunerativo": 0,
+        "basico": 1217642,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
-        "no_remunerativo": 98000,
-        "basico": 1429981
+        "no_remunerativo": 0,
+        "basico": 1429981,
+        "no_remunerativo_sin_incidencia": 98000
       },
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
         "basico": 1220868,
-        "no_remunerativo": 83000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
         "basico": 1384689,
-        "no_remunerativo": 95000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 95000
       },
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "basico": 1271299,
-        "no_remunerativo": 87000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 87000
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
-        "no_remunerativo": 105000,
-        "basico": 1538297
+        "no_remunerativo": 0,
+        "basico": 1538297,
+        "no_remunerativo_sin_incidencia": 105000
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
-        "no_remunerativo": 88000,
-        "basico": 1284118
+        "no_remunerativo": 0,
+        "basico": 1284118,
+        "no_remunerativo_sin_incidencia": 88000
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
         "basico": 1102324,
-        "no_remunerativo": 75000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 75000
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
-        "no_remunerativo": 81000,
-        "basico": 1180295
+        "no_remunerativo": 0,
+        "basico": 1180295,
+        "no_remunerativo_sin_incidencia": 81000
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
-        "no_remunerativo": 74000,
-        "basico": 1074307
+        "no_remunerativo": 0,
+        "basico": 1074307,
+        "no_remunerativo_sin_incidencia": 74000
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
-        "no_remunerativo": 126000,
-        "basico": 1840959
+        "no_remunerativo": 0,
+        "basico": 1840959,
+        "no_remunerativo_sin_incidencia": 126000
       },
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
         "basico": 1141004,
-        "no_remunerativo": 78000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 78000
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
         "basico": 1038120,
-        "no_remunerativo": 71000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 71000
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
         "basico": 1356517,
-        "no_remunerativo": 93000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000
       }
     },
-    "mes_vigencia": "Agosto 2026"
+    "mes_vigencia": "Agosto 2026",
+    "nombre_sin_incidencia": "Acuerdo 2026 Segunda Cuota - suma no remunerativa"
   },
   "2026-09": {
     "categorias": {
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "no_remunerativo": 83000,
-        "basico": 1217642
+        "no_remunerativo": 0,
+        "basico": 1217642,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
         "basico": 1220868,
-        "no_remunerativo": 83000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 83000
       },
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "basico": 1271299,
-        "no_remunerativo": 87000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 87000
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
         "basico": 1284118,
-        "no_remunerativo": 88000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 88000
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
         "basico": 1384689,
-        "no_remunerativo": 95000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 95000
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
-        "no_remunerativo": 105000,
-        "basico": 1538297
+        "no_remunerativo": 0,
+        "basico": 1538297,
+        "no_remunerativo_sin_incidencia": 105000
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
-        "no_remunerativo": 71000,
-        "basico": 1038120
+        "no_remunerativo": 0,
+        "basico": 1038120,
+        "no_remunerativo_sin_incidencia": 71000
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
         "basico": 1074307,
-        "no_remunerativo": 74000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 74000
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
-        "no_remunerativo": 98000,
-        "basico": 1429981
+        "no_remunerativo": 0,
+        "basico": 1429981,
+        "no_remunerativo_sin_incidencia": 98000
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
         "basico": 1102324,
-        "no_remunerativo": 75000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 75000
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
-        "no_remunerativo": 81000,
-        "basico": 1180295
+        "no_remunerativo": 0,
+        "basico": 1180295,
+        "no_remunerativo_sin_incidencia": 81000
       },
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
         "basico": 1141004,
-        "no_remunerativo": 78000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 78000
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
         "basico": 1840959,
-        "no_remunerativo": 126000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 126000
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
         "basico": 1356517,
-        "no_remunerativo": 93000
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000
       }
     },
-    "mes_vigencia": "Septiembre 2026"
+    "mes_vigencia": "Septiembre 2026",
+    "nombre_sin_incidencia": "Acuerdo 2026 Tercera Cuota - suma no remunerativa"
   },
   "2026-10": {
     "mes_vigencia": "Octubre 2026",
     "categorias": {
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
-        "basico": 1318904,
+        "basico": 1318914,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "no_remunerativo": 0,
-        "basico": 1373384
+        "basico": 1373395
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
-        "basico": 1661822,
+        "basico": 1661835,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
-        "basico": 1495880,
+        "basico": 1495891,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
-        "basico": 1544808,
+        "basico": 1544821,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
         "no_remunerativo": 0,
-        "basico": 1121481
+        "basico": 1121490
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
-        "basico": 1160574,
+        "basico": 1160584,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
         "no_remunerativo": 0,
-        "basico": 1190841
+        "basico": 1190851
       },
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1315419,
+        "basico": 1315429,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
         "no_remunerativo": 0,
-        "basico": 1275073
+        "basico": 1275083
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
         "no_remunerativo": 0,
-        "basico": 1988788
+        "basico": 1988804
       },
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
-        "basico": 1232627,
+        "basico": 1232637,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
-        "basico": 1465445,
+        "basico": 1465457,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1387233,
+        "basico": 1387244,
         "no_remunerativo": 0
       }
     }
@@ -430,60 +475,60 @@
     "mes_vigencia": "Noviembre 2026",
     "categorias": {
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1315419,
+        "basico": 1315429,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
         "no_remunerativo": 0,
-        "basico": 1318904
+        "basico": 1318914
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
-        "basico": 1121481,
+        "basico": 1121490,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
-        "basico": 1160574,
+        "basico": 1160584,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
         "no_remunerativo": 0,
-        "basico": 1661822
+        "basico": 1661835
       },
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "no_remunerativo": 0,
-        "basico": 1373384
+        "basico": 1373395
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1387233,
+        "basico": 1387244,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
         "no_remunerativo": 0,
-        "basico": 1544808
+        "basico": 1544821
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
         "no_remunerativo": 0,
-        "basico": 1495880
+        "basico": 1495891
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
-        "basico": 1190841,
+        "basico": 1190851,
         "no_remunerativo": 0
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
-        "basico": 1275073,
+        "basico": 1275083,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
-        "basico": 1988788,
+        "basico": 1988804,
         "no_remunerativo": 0
       },
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
         "no_remunerativo": 0,
-        "basico": 1232627
+        "basico": 1232637
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
         "no_remunerativo": 0,
-        "basico": 1465445
+        "basico": 1465457
       }
     }
   },
@@ -491,61 +536,454 @@
     "categorias": {
       "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
         "no_remunerativo": 0,
-        "basico": 1232627
+        "basico": 1232637,
+        "no_remunerativo_sin_incidencia": 57600,
+        "no_remunerativo_sin_incidencia_2": 57600,
+        "no_remunerativo_sin_incidencia_3": 44000,
+        "no_remunerativo_sin_incidencia_4": 22000
       },
       "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
-        "basico": 1465445,
-        "no_remunerativo": 0
+        "basico": 1465457,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 68500,
+        "no_remunerativo_sin_incidencia_2": 68500,
+        "no_remunerativo_sin_incidencia_3": 52300,
+        "no_remunerativo_sin_incidencia_4": 26150
       },
       "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
-        "basico": 1275073,
-        "no_remunerativo": 0
+        "basico": 1275083,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 59600,
+        "no_remunerativo_sin_incidencia_2": 59600,
+        "no_remunerativo_sin_incidencia_3": 45500,
+        "no_remunerativo_sin_incidencia_4": 22750
       },
       "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
         "no_remunerativo": 0,
-        "basico": 1190841
+        "basico": 1190851,
+        "no_remunerativo_sin_incidencia": 55700,
+        "no_remunerativo_sin_incidencia_2": 55700,
+        "no_remunerativo_sin_incidencia_3": 42500,
+        "no_remunerativo_sin_incidencia_4": 21250
       },
       "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
-        "basico": 1988788,
-        "no_remunerativo": 0
+        "basico": 1988804,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000,
+        "no_remunerativo_sin_incidencia_2": 93000,
+        "no_remunerativo_sin_incidencia_3": 70900,
+        "no_remunerativo_sin_incidencia_4": 35450
       },
       "Escala B|Nivel 1 (Peón - Lavacopas)": {
-        "basico": 1121481,
-        "no_remunerativo": 0
+        "basico": 1121490,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 52500,
+        "no_remunerativo_sin_incidencia_2": 52500,
+        "no_remunerativo_sin_incidencia_3": 40000,
+        "no_remunerativo_sin_incidencia_4": 20000
       },
       "Escala B|Nivel 6 (Mozo - Maître)": {
-        "basico": 1495880,
-        "no_remunerativo": 0
+        "basico": 1495891,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 69900,
+        "no_remunerativo_sin_incidencia_2": 69900,
+        "no_remunerativo_sin_incidencia_3": 53300,
+        "no_remunerativo_sin_incidencia_4": 26650
       },
       "Escala A|Nivel 1 (Peón - Lavacopas)": {
         "no_remunerativo": 0,
-        "basico": 1160574
+        "basico": 1160584,
+        "no_remunerativo_sin_incidencia": 54300,
+        "no_remunerativo_sin_incidencia_2": 54300,
+        "no_remunerativo_sin_incidencia_3": 41400,
+        "no_remunerativo_sin_incidencia_4": 20700
       },
       "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
         "no_remunerativo": 0,
-        "basico": 1318904
+        "basico": 1318914,
+        "no_remunerativo_sin_incidencia": 61700,
+        "no_remunerativo_sin_incidencia_2": 61700,
+        "no_remunerativo_sin_incidencia_3": 47000,
+        "no_remunerativo_sin_incidencia_4": 23500
       },
       "Escala A|Nivel 6 (Mozo - Maître)": {
-        "basico": 1544808,
-        "no_remunerativo": 0
+        "basico": 1544821,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 72200,
+        "no_remunerativo_sin_incidencia_2": 72200,
+        "no_remunerativo_sin_incidencia_3": 55100,
+        "no_remunerativo_sin_incidencia_4": 27550
       },
       "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1387233,
-        "no_remunerativo": 0
+        "basico": 1387244,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 64900,
+        "no_remunerativo_sin_incidencia_2": 64900,
+        "no_remunerativo_sin_incidencia_3": 49500,
+        "no_remunerativo_sin_incidencia_4": 24750
       },
       "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
-        "basico": 1661822,
-        "no_remunerativo": 0
+        "basico": 1661835,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 77700,
+        "no_remunerativo_sin_incidencia_2": 77700,
+        "no_remunerativo_sin_incidencia_3": 59300,
+        "no_remunerativo_sin_incidencia_4": 29650
       },
       "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
-        "basico": 1315419,
-        "no_remunerativo": 0
+        "basico": 1315429,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 61500,
+        "no_remunerativo_sin_incidencia_2": 61500,
+        "no_remunerativo_sin_incidencia_3": 46900,
+        "no_remunerativo_sin_incidencia_4": 23450
       },
       "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
         "no_remunerativo": 0,
-        "basico": 1373384
+        "basico": 1373395,
+        "no_remunerativo_sin_incidencia": 64200,
+        "no_remunerativo_sin_incidencia_2": 64200,
+        "no_remunerativo_sin_incidencia_3": 49000,
+        "no_remunerativo_sin_incidencia_4": 24500
       }
     },
-    "mes_vigencia": "Diciembre 2026"
+    "mes_vigencia": "Diciembre 2026",
+    "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota diciembre/26",
+    "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa I, cuota retroactiva octubre",
+    "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, cuota diciembre/26",
+    "nombre_sin_incidencia_4": "Acuerdo complementario 2026, suma no remunerativa II, primer pago cuota retroactiva octubre"
+  },
+  "2027-01": {
+    "categorias": {
+      "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1299127,
+        "no_remunerativo_sin_incidencia": 57600,
+        "no_remunerativo_sin_incidencia_2": 57600,
+        "no_remunerativo_sin_incidencia_3": 44000,
+        "no_remunerativo_sin_incidencia_4": 22000
+      },
+      "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
+        "basico": 1544506,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 68500,
+        "no_remunerativo_sin_incidencia_2": 68500,
+        "no_remunerativo_sin_incidencia_3": 52300,
+        "no_remunerativo_sin_incidencia_4": 26150
+      },
+      "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
+        "basico": 1343863,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 59600,
+        "no_remunerativo_sin_incidencia_2": 59600,
+        "no_remunerativo_sin_incidencia_3": 45500,
+        "no_remunerativo_sin_incidencia_4": 22750
+      },
+      "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1255087,
+        "no_remunerativo_sin_incidencia": 55700,
+        "no_remunerativo_sin_incidencia_2": 55700,
+        "no_remunerativo_sin_incidencia_3": 42500,
+        "no_remunerativo_sin_incidencia_4": 21250
+      },
+      "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 2096083,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000,
+        "no_remunerativo_sin_incidencia_2": 93000,
+        "no_remunerativo_sin_incidencia_3": 70900,
+        "no_remunerativo_sin_incidencia_4": 35450
+      },
+      "Escala B|Nivel 1 (Peón - Lavacopas)": {
+        "basico": 1181985,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 52500,
+        "no_remunerativo_sin_incidencia_2": 52500,
+        "no_remunerativo_sin_incidencia_3": 40000,
+        "no_remunerativo_sin_incidencia_4": 20000
+      },
+      "Escala B|Nivel 6 (Mozo - Maître)": {
+        "basico": 1576582,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 69900,
+        "no_remunerativo_sin_incidencia_2": 69900,
+        "no_remunerativo_sin_incidencia_3": 53300,
+        "no_remunerativo_sin_incidencia_4": 26650
+      },
+      "Escala A|Nivel 1 (Peón - Lavacopas)": {
+        "no_remunerativo": 0,
+        "basico": 1223187,
+        "no_remunerativo_sin_incidencia": 54300,
+        "no_remunerativo_sin_incidencia_2": 54300,
+        "no_remunerativo_sin_incidencia_3": 41400,
+        "no_remunerativo_sin_incidencia_4": 20700
+      },
+      "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
+        "no_remunerativo": 0,
+        "basico": 1390059,
+        "no_remunerativo_sin_incidencia": 61700,
+        "no_remunerativo_sin_incidencia_2": 61700,
+        "no_remunerativo_sin_incidencia_3": 47000,
+        "no_remunerativo_sin_incidencia_4": 23500
+      },
+      "Escala A|Nivel 6 (Mozo - Maître)": {
+        "basico": 1628151,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 72200,
+        "no_remunerativo_sin_incidencia_2": 72200,
+        "no_remunerativo_sin_incidencia_3": 55100,
+        "no_remunerativo_sin_incidencia_4": 27550
+      },
+      "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1462074,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 64900,
+        "no_remunerativo_sin_incidencia_2": 64900,
+        "no_remunerativo_sin_incidencia_3": 49500,
+        "no_remunerativo_sin_incidencia_4": 24750
+      },
+      "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 1751477,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 77700,
+        "no_remunerativo_sin_incidencia_2": 77700,
+        "no_remunerativo_sin_incidencia_3": 59300,
+        "no_remunerativo_sin_incidencia_4": 29650
+      },
+      "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1386386,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 61500,
+        "no_remunerativo_sin_incidencia_2": 61500,
+        "no_remunerativo_sin_incidencia_3": 46900,
+        "no_remunerativo_sin_incidencia_4": 23450
+      },
+      "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
+        "no_remunerativo": 0,
+        "basico": 1447478,
+        "no_remunerativo_sin_incidencia": 64200,
+        "no_remunerativo_sin_incidencia_2": 64200,
+        "no_remunerativo_sin_incidencia_3": 49000,
+        "no_remunerativo_sin_incidencia_4": 24500
+      }
+    },
+    "mes_vigencia": "Enero 2027",
+    "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota enero/27",
+    "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa I, cuota retroactiva noviembre/26",
+    "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, cuota enero/27",
+    "nombre_sin_incidencia_4": "Acuerdo complementario 2026, suma no remunerativa II, segundo pago cuota retroactiva octubre"
+  },
+  "2027-02": {
+    "categorias": {
+      "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1299127,
+        "no_remunerativo_sin_incidencia": 57600,
+        "no_remunerativo_sin_incidencia_2": 44000,
+        "no_remunerativo_sin_incidencia_3": 22000
+      },
+      "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
+        "basico": 1544506,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 68500,
+        "no_remunerativo_sin_incidencia_2": 52300,
+        "no_remunerativo_sin_incidencia_3": 26150
+      },
+      "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
+        "basico": 1343863,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 59600,
+        "no_remunerativo_sin_incidencia_2": 45500,
+        "no_remunerativo_sin_incidencia_3": 22750
+      },
+      "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1255087,
+        "no_remunerativo_sin_incidencia": 55700,
+        "no_remunerativo_sin_incidencia_2": 42500,
+        "no_remunerativo_sin_incidencia_3": 21250
+      },
+      "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 2096083,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000,
+        "no_remunerativo_sin_incidencia_2": 70900,
+        "no_remunerativo_sin_incidencia_3": 35450
+      },
+      "Escala B|Nivel 1 (Peón - Lavacopas)": {
+        "basico": 1181985,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 52500,
+        "no_remunerativo_sin_incidencia_2": 40000,
+        "no_remunerativo_sin_incidencia_3": 20000
+      },
+      "Escala B|Nivel 6 (Mozo - Maître)": {
+        "basico": 1576582,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 69900,
+        "no_remunerativo_sin_incidencia_2": 53300,
+        "no_remunerativo_sin_incidencia_3": 26650
+      },
+      "Escala A|Nivel 1 (Peón - Lavacopas)": {
+        "no_remunerativo": 0,
+        "basico": 1223187,
+        "no_remunerativo_sin_incidencia": 54300,
+        "no_remunerativo_sin_incidencia_2": 41400,
+        "no_remunerativo_sin_incidencia_3": 20700
+      },
+      "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
+        "no_remunerativo": 0,
+        "basico": 1390059,
+        "no_remunerativo_sin_incidencia": 61700,
+        "no_remunerativo_sin_incidencia_2": 47000,
+        "no_remunerativo_sin_incidencia_3": 23500
+      },
+      "Escala A|Nivel 6 (Mozo - Maître)": {
+        "basico": 1628151,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 72200,
+        "no_remunerativo_sin_incidencia_2": 55100,
+        "no_remunerativo_sin_incidencia_3": 27550
+      },
+      "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1462074,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 64900,
+        "no_remunerativo_sin_incidencia_2": 49500,
+        "no_remunerativo_sin_incidencia_3": 24750
+      },
+      "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 1751477,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 77700,
+        "no_remunerativo_sin_incidencia_2": 59300,
+        "no_remunerativo_sin_incidencia_3": 29650
+      },
+      "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1386386,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 61500,
+        "no_remunerativo_sin_incidencia_2": 46900,
+        "no_remunerativo_sin_incidencia_3": 23450
+      },
+      "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
+        "no_remunerativo": 0,
+        "basico": 1447478,
+        "no_remunerativo_sin_incidencia": 64200,
+        "no_remunerativo_sin_incidencia_2": 49000,
+        "no_remunerativo_sin_incidencia_3": 24500
+      }
+    },
+    "mes_vigencia": "Febrero 2027",
+    "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota febrero/27",
+    "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa II, cuota febrero/27",
+    "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, primer pago cuota retroactiva noviembre"
+  },
+  "2027-03": {
+    "categorias": {
+      "Escala A|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1299127,
+        "no_remunerativo_sin_incidencia": 57600,
+        "no_remunerativo_sin_incidencia_2": 44000,
+        "no_remunerativo_sin_incidencia_3": 22000
+      },
+      "Escala A|Nivel 5 (Cajero - Comis Cocina)": {
+        "basico": 1544506,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 68500,
+        "no_remunerativo_sin_incidencia_2": 52300,
+        "no_remunerativo_sin_incidencia_3": 26150
+      },
+      "Escala B|Nivel 3 (Ayudante Cocina - Comis)": {
+        "basico": 1343863,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 59600,
+        "no_remunerativo_sin_incidencia_2": 45500,
+        "no_remunerativo_sin_incidencia_3": 22750
+      },
+      "Escala B|Nivel 2 (Mozo Mostrador - Cadete)": {
+        "no_remunerativo": 0,
+        "basico": 1255087,
+        "no_remunerativo_sin_incidencia": 55700,
+        "no_remunerativo_sin_incidencia_2": 42500,
+        "no_remunerativo_sin_incidencia_3": 21250
+      },
+      "Escala A|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 2096083,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 93000,
+        "no_remunerativo_sin_incidencia_2": 70900,
+        "no_remunerativo_sin_incidencia_3": 35450
+      },
+      "Escala B|Nivel 1 (Peón - Lavacopas)": {
+        "basico": 1181985,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 52500,
+        "no_remunerativo_sin_incidencia_2": 40000,
+        "no_remunerativo_sin_incidencia_3": 20000
+      },
+      "Escala B|Nivel 6 (Mozo - Maître)": {
+        "basico": 1576582,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 69900,
+        "no_remunerativo_sin_incidencia_2": 53300,
+        "no_remunerativo_sin_incidencia_3": 26650
+      },
+      "Escala A|Nivel 1 (Peón - Lavacopas)": {
+        "no_remunerativo": 0,
+        "basico": 1223187,
+        "no_remunerativo_sin_incidencia": 54300,
+        "no_remunerativo_sin_incidencia_2": 41400,
+        "no_remunerativo_sin_incidencia_3": 20700
+      },
+      "Escala A|Nivel 3 (Ayudante Cocina - Comis)": {
+        "no_remunerativo": 0,
+        "basico": 1390059,
+        "no_remunerativo_sin_incidencia": 61700,
+        "no_remunerativo_sin_incidencia_2": 47000,
+        "no_remunerativo_sin_incidencia_3": 23500
+      },
+      "Escala A|Nivel 6 (Mozo - Maître)": {
+        "basico": 1628151,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 72200,
+        "no_remunerativo_sin_incidencia_2": 55100,
+        "no_remunerativo_sin_incidencia_3": 27550
+      },
+      "Escala A|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1462074,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 64900,
+        "no_remunerativo_sin_incidencia_2": 49500,
+        "no_remunerativo_sin_incidencia_3": 24750
+      },
+      "Escala B|Nivel 7 (Jefe Brigada - Recepción)": {
+        "basico": 1751477,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 77700,
+        "no_remunerativo_sin_incidencia_2": 59300,
+        "no_remunerativo_sin_incidencia_3": 29650
+      },
+      "Escala B|Nivel 4 (Mucama - Medio Oficial)": {
+        "basico": 1386386,
+        "no_remunerativo": 0,
+        "no_remunerativo_sin_incidencia": 61500,
+        "no_remunerativo_sin_incidencia_2": 46900,
+        "no_remunerativo_sin_incidencia_3": 23450
+      },
+      "Escala B|Nivel 5 (Cajero - Comis Cocina)": {
+        "no_remunerativo": 0,
+        "basico": 1447478,
+        "no_remunerativo_sin_incidencia": 64200,
+        "no_remunerativo_sin_incidencia_2": 49000,
+        "no_remunerativo_sin_incidencia_3": 24500
+      }
+    },
+    "mes_vigencia": "Marzo 2027",
+    "nombre_sin_incidencia": "Acuerdo complementario 2026, suma no remunerativa I, cuota marzo/27",
+    "nombre_sin_incidencia_2": "Acuerdo complementario 2026, suma no remunerativa II, cuota marzo/27",
+    "nombre_sin_incidencia_3": "Acuerdo complementario 2026, suma no remunerativa II, segundo pago cuota retroactiva noviembre"
   }
 }

@@ -1,5 +1,9 @@
 # Gastronómicos: diciembre 2026, todavía sin acuerdo nuevo
 
+> **Reemplazada el 22/12/2026** por el acuerdo que se firmó el 16/12/2026:
+> `docs/acuerdos/gastronomicos-2026-12-16/`. Lo que sigue es lo que rigió en el
+> sitio hasta ese día.
+
 El CSV de esta carpeta es la escala de Gastronómicos (UTHGRA–FEHGRA, CCT
 389/04) de **diciembre 2026**. Es la misma de octubre y noviembre: al
 15/12/2026 UTHGRA y FEHGRA no firmaron el segundo tramo, así que siguen
@@ -49,6 +53,7 @@ gastronomicos-cct-389-04`.
 
 ## Pendiente
 
-- **El acuerdo de verdad.** Cuando se firme el segundo tramo, manda ese
-  acuerdo: se corrigen octubre, noviembre y diciembre si cambia la base, y el
-  acta avisa que puede haber diferencias retroactivas al 1/10/2026.
+- **El acuerdo de verdad.** Salió el 16/12/2026 (ver arriba). Lo que se había
+  anotado: cuando se firme el segundo tramo, manda ese acuerdo; se corrigen
+  octubre, noviembre y diciembre si cambia la base, y el acta avisa que puede
+  haber diferencias retroactivas al 1/10/2026.

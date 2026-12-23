@@ -26,7 +26,7 @@ import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
 import escalasComercio from "./fixtures/comercio-cct-130-75.escalas.json";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
-import escalasGastronomicos from "./fixtures/gastronomicos-cct-389-04.escalas.json";
+import escalasCongeladas from "./fixtures/patron/gastronomicos-cct-389-04.escalas.json";
 import semilla from "../data/contribuciones.seed.json";
 
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -217,13 +217,14 @@ describe("jornada parcial", () => {
 
 describe("otros convenios, si lo declararan", () => {
   it("donde la suma no genera adicionales (Gastronómicos), el SAC es la mitad de la suma sola", () => {
-    // Julio de 2026 trae $98.000 no remunerativos para el nivel 6.
+    // Una suma con incidencia: la de junio de 2026 en la foto congelada, $53.300 para el nivel 6.
+    const junio = escalasCongeladas["2026-06"];
     const entradas = { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", antiguedad_años: 5, incluir_sac: true };
-    const hoy = procesarRecibo(gastronomicos, escalasGastronomicos["2026-07"], entradas, null, conEmpleador);
+    const hoy = procesarRecibo(gastronomicos, junio, entradas, null, conEmpleador);
     expect(linea(hoy, SAC_NR)).toBeUndefined();
-    const siLoDeclarara = procesarRecibo(conRegla(gastronomicos, true), escalasGastronomicos["2026-07"], entradas, null, conEmpleador);
-    expect(monto(siLoDeclarara, "Asignación No Remunerativa Base")).toBe(98000);
-    expect(monto(siLoDeclarara, SAC_NR)).toBe(49000);
+    const siLoDeclarara = procesarRecibo(conRegla(gastronomicos, true), junio, entradas, null, conEmpleador);
+    expect(monto(siLoDeclarara, "Asignación No Remunerativa Base")).toBe(53300);
+    expect(monto(siLoDeclarara, SAC_NR)).toBe(26650);
   });
 
   it("un convenio sin sumas no remunerativas no lleva el renglón aunque lo declare", () => {

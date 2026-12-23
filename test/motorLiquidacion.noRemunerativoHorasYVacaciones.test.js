@@ -31,7 +31,7 @@ import comercio from "./fixtures/comercio-cct-130-75.convenio.json";
 import escalasComercio from "./fixtures/comercio-cct-130-75.escalas.json";
 import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
-import escalasGastronomicos from "./fixtures/gastronomicos-cct-389-04.escalas.json";
+import escalasCongeladas from "./fixtures/patron/gastronomicos-cct-389-04.escalas.json";
 import semilla from "../data/contribuciones.seed.json";
 
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -314,14 +314,15 @@ describe("otros convenios, si las declararan", () => {
   const entradas = { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", antiguedad_años: 5, horas_extras_50: 10, dias_vacaciones: 14 };
 
   it("Gastronómicos hoy no las paga; si las declarara, saldrían de la suma sola (ahí no genera adicionales)", () => {
-    // Julio de 2026 trae $98.000 no remunerativos para el nivel 6.
-    const hoy = procesarRecibo(gastronomicos, escalasGastronomicos["2026-07"], entradas, null, conEmpleador);
+    // Una suma con incidencia: la de junio de 2026 en la foto congelada, $53.300 para el nivel 6.
+    const junio = escalasCongeladas["2026-06"];
+    const hoy = procesarRecibo(gastronomicos, junio, entradas, null, conEmpleador);
     expect(linea(hoy, H50_NR)).toBeUndefined();
     expect(linea(hoy, PLUS_NR)).toBeUndefined();
-    const siLasDeclarara = procesarRecibo(conReglas(gastronomicos, { [HORAS]: true, [VACACIONES]: true }), escalasGastronomicos["2026-07"], entradas, null, conEmpleador);
+    const siLasDeclarara = procesarRecibo(conReglas(gastronomicos, { [HORAS]: true, [VACACIONES]: true }), junio, entradas, null, conEmpleador);
     const divisor = siLasDeclarara.metodo.divisorHorasMensuales;
-    expect(monto(siLasDeclarara, H50_NR)).toBeCloseTo((98000 / divisor) * 1.5 * 10, 6);
-    expect(monto(siLasDeclarara, PLUS_NR)).toBeCloseTo((98000 / 150) * 14, 6);
+    expect(monto(siLasDeclarara, H50_NR)).toBeCloseTo((53300 / divisor) * 1.5 * 10, 6);
+    expect(monto(siLasDeclarara, PLUS_NR)).toBeCloseTo((53300 / 150) * 14, 6);
   });
 
   it("un convenio sin sumas no remunerativas no lleva los renglones aunque las declare", () => {
