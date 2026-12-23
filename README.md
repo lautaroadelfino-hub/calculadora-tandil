@@ -66,7 +66,11 @@ Si el acuerdo tiene además una suma no remunerativa **sin incidencia** (como la
 "Asignación Extraordinaria por Única Vez" de Comercio: no genera antigüedad ni
 presentismo, y no paga aportes ni contribuciones), se agrega una cuarta columna
 `no_remunerativo_sin_incidencia` y se escribe su nombre en el campo que está
-debajo del período. Si ninguna categoría la tiene, no hace falta la columna.
+debajo del período. Si el mes trae más de una (las cuatro de Gastronómicos de
+diciembre de 2026), las que siguen van en `no_remunerativo_sin_incidencia_2`,
+`no_remunerativo_sin_incidencia_3` y así, en orden y sin saltear ninguna: al
+subir el CSV aparece un campo de nombre por cada una, y en el recibo cada una
+tiene su renglón. Si ninguna categoría la tiene, no hace falta la columna.
 
 Los números se pueden escribir como quieras: `1.273.746,00`, `1273746`,
 `$ 1.273.746`. Lo que **no** se puede es dejar el básico vacío o poner texto:

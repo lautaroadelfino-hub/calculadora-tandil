@@ -159,6 +159,11 @@ y `components/EscalaDeAcuerdo.jsx`.
   sobre `hoja`, y la fila con el mouse encima sobre `hoja-hover`; la letra es
   de 15 px en la compu y de 13 en el celular, que es lo que deja entrar tres
   meses sin deslizar.
+- Cuando lo no remunerativo cambia según la categoría va en una segunda tabla,
+  "Suma no remunerativa por categoría". Si algún mes paga varias sumas
+  (Gastronómicos, desde diciembre de 2026), esa tabla da lo que suman y se
+  llama "Total no remunerativo por categoría"; el nombre de cada una está en
+  el recibo.
 - Ningún botón lleva una flecha escrita. "Anterior" y "siguiente" llevan una
   punta dibujada, que dice para qué lado se va.
 - Tres meses entran en el celular sin deslizar sólo si los importes no llevan
