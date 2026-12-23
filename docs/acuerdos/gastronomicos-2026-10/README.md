@@ -1,5 +1,9 @@
 # Gastronómicos: octubre y noviembre 2026, sin acuerdo nuevo
 
+> **Reemplazada el 22/12/2026.** El segundo tramo se firmó el 16/12/2026 y
+> trae sus propios básicos de octubre: `docs/acuerdos/gastronomicos-2026-12-16/`.
+> Lo que sigue es lo que rigió en el sitio hasta ese día.
+
 Los dos CSV de esta carpeta son las escalas de Gastronómicos (UTHGRA–FEHGRA,
 CCT 389/04) de **octubre y noviembre 2026**. No salen de un acuerdo nuevo:
 al 26/11/2026 UTHGRA y FEHGRA no firmaron el segundo tramo. Salen de lo que
@@ -120,11 +124,11 @@ gastronomicos-cct-389-04` para que los tests vean los meses nuevos.
 
 ## Pendiente
 
-- **El acuerdo de verdad.** Cuando UTHGRA y FEHGRA firmen el segundo tramo,
-  manda ese acuerdo. Si cambia la base o hay aumento desde octubre, se
-  corrigen estos CSV (o se agregan los meses nuevos) y se vuelve a correr la
-  carga, que reemplaza los meses. El acta avisa que puede haber diferencias
-  retroactivas al 1/10/2026.
+- **El acuerdo de verdad.** Salió el 16/12/2026 (ver arriba). Lo que se había
+  anotado: cuando UTHGRA y FEHGRA firmen el segundo tramo, manda ese acuerdo.
+  Si cambia la base o hay aumento desde octubre, se corrigen estos CSV (o se
+  agregan los meses nuevos) y se vuelve a correr la carga, que reemplaza los
+  meses. El acta avisa que puede haber diferencias retroactivas al 1/10/2026.
 - **Diciembre.** Si sigue sin acuerdo, no hace falta cargarlo: la
   calculadora arranca en el último mes cargado anterior al actual
   (noviembre), con los mismos básicos. Pero la tabla de contribuciones se

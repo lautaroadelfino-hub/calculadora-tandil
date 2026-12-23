@@ -36,6 +36,7 @@ import camioneros from "./fixtures/camioneros-cct-40-89.convenio.json";
 import escalasCamioneros from "./fixtures/camioneros-cct-40-89.escalas.json";
 import gastronomicos from "./fixtures/gastronomicos-cct-389-04.convenio.json";
 import escalasGastronomicos from "./fixtures/gastronomicos-cct-389-04.escalas.json";
+import escalasCongeladas from "./fixtures/patron/gastronomicos-cct-389-04.escalas.json";
 import semilla from "../data/contribuciones.seed.json";
 
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -43,6 +44,10 @@ const linea = (r, texto) => r.detalle.find((l) => l.concepto.startsWith(texto));
 const monto = (r, texto) => linea(r, texto)?.monto ?? 0;
 const copia = (o) => JSON.parse(JSON.stringify(o));
 const conEmpleador = { tablaContribuciones: semilla, periodoContribuciones: "2026-07" };
+
+// Una suma con incidencia ($53.300 para el nivel 6): la de junio de 2026 en la
+// foto congelada. Las de julio en adelante van sin incidencia desde el 22/12/2026.
+const JUNIO_CON_SUMA = escalasCongeladas["2026-06"];
 
 /** Lo fijo del mes: lo remunerativo que no es hora extra, feriado, SAC, vacaciones ni por unidad. */
 const fijoDelMes = (r) =>
@@ -57,8 +62,8 @@ const deComercio = (o = {}, periodo = "2026-09", convenio = comercio) =>
 const deCamioneros = (o = {}, convenio = camioneros) =>
   procesarRecibo(convenio, escalasCamioneros["2026-11"], { ...valoresIniciales(convenio.inputs_requeridos), antiguedad_años: 5, dias_trabajados: 0, ...o }, null, conEmpleador);
 // Gastronómicos: Escala A, nivel 6, 5 años, con asistencia perfecta.
-const deGastronomicos = (o = {}, periodo = "2026-11") =>
-  procesarRecibo(gastronomicos, escalasGastronomicos[periodo], { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", antiguedad_años: 5, ...o }, null, conEmpleador);
+const deGastronomicos = (o = {}, escala = escalasGastronomicos["2026-11"]) =>
+  procesarRecibo(gastronomicos, escala, { ...valoresIniciales(gastronomicos.inputs_requeridos), zona: "Escala A", categoria: "Nivel 6 (Mozo - Maître)", antiguedad_años: 5, ...o }, null, conEmpleador);
 
 describe("sin feriados, el recibo es el de siempre", () => {
   it("el canario de producción no se mueve: $1.251.844,95", () => {
@@ -254,27 +259,26 @@ describe("Camioneros (CCT 40/89): el día es el jornal, lo fijo del mes dividido
 describe("Gastronómicos (CCT 389/04): el art. 13, un día más, dividido 25", () => {
   const con = deGastronomicos({ feriados_trabajados: 1 });
 
-  it("Escala A, nivel 6, 5 años, con asistencia: $77.858,32 por feriado", () => {
-    // 1.544.808 de básico, 4% de antigüedad (el tramo de 5 años), 10% de asistencia y 12% de complemento.
-    const fijo = 1544808 * (1 + 0.04 + 0.1 + 0.12);
+  it("Escala A, nivel 6, 5 años, con asistencia: $77.858,98 por feriado", () => {
+    // 1.544.821 de básico, 4% de antigüedad (el tramo de 5 años), 10% de asistencia y 12% de complemento.
+    const fijo = 1544821 * (1 + 0.04 + 0.1 + 0.12);
     expect(fijoDelMes(con)).toBeCloseTo(fijo, 4);
-    expect(centavos(monto(con, "Feriado trabajado (1 día)"))).toBe(77858.32);
+    expect(centavos(monto(con, "Feriado trabajado (1 día)"))).toBe(77858.98);
     expect(con.metodo.divisorDiasMensuales).toBe(25);
     expect(con.metodo.divisorDiasLoDeclaraElConvenio).toBe(false);
   });
 
   it("sin asistencia perfecta el día vale menos: la base es lo que cobra ese mes", () => {
     const sinAsistencia = deGastronomicos({ feriados_trabajados: 1, asistencia_perfecta: false });
-    expect(monto(sinAsistencia, "Feriado trabajado (1 día)")).toBeCloseTo((1544808 * (1 + 0.04 + 0.12)) / 25, 4);
+    expect(monto(sinAsistencia, "Feriado trabajado (1 día)")).toBeCloseTo((1544821 * (1 + 0.04 + 0.12)) / 25, 4);
   });
 
   it("donde la suma no remunerativa no genera adicionales (art. 11.3.3), tampoco genera feriado", () => {
-    // Julio de 2026 trae $98.000 no remunerativos para el nivel 6.
-    const julio = deGastronomicos({ feriados_trabajados: 1 }, "2026-07");
+    const junio = deGastronomicos({ feriados_trabajados: 1 }, JUNIO_CON_SUMA);
     expect(gastronomicos.reglas_calculo.no_remunerativo_genera_adicionales).toBe(false);
-    expect(monto(julio, "Asignación No Remunerativa Base")).toBe(98000);
-    expect(linea(julio, "Feriado trabajado No Remunerativo")).toBeUndefined();
-    expect(monto(julio, "Feriado trabajado (1 día)")).toBeCloseTo(fijoDelMes(julio) / 25, 4);
+    expect(monto(junio, "Asignación No Remunerativa Base")).toBe(53300);
+    expect(linea(junio, "Feriado trabajado No Remunerativo")).toBeUndefined();
+    expect(monto(junio, "Feriado trabajado (1 día)")).toBeCloseTo(fijoDelMes(junio) / 25, 4);
   });
 });
 
@@ -491,16 +495,15 @@ describe("el plus feriado en Camioneros y en Gastronómicos", () => {
     expect(sinKm).toBeCloseTo(sinNada * 1.1, 4);
   });
 
-  it("Gastronómicos: dividido 25, $12.976,39; la suma no remunerativa no paga plus", () => {
+  it("Gastronómicos: dividido 25, $12.976,50; la suma no remunerativa no paga plus", () => {
     const con = deGastronomicos({ feriados_no_trabajados: 1 });
-    const fijo = 1544808 * (1 + 0.04 + 0.1 + 0.12);
+    const fijo = 1544821 * (1 + 0.04 + 0.1 + 0.12);
     expect(monto(con, PLUS)).toBeCloseTo(fijo / 150, 4);
-    expect(centavos(monto(con, PLUS))).toBe(12976.39);
-    // Julio de 2026 trae $98.000 no remunerativos para el nivel 6.
-    const julio = deGastronomicos({ feriados_no_trabajados: 1 }, "2026-07");
-    expect(monto(julio, "Asignación No Remunerativa Base")).toBe(98000);
-    expect(julio.detalle.filter((l) => /feriado/i.test(l.concepto)).map((l) => l.tipo)).toEqual(["remunerativo"]);
-    expect(monto(julio, PLUS)).toBeCloseTo(fijoDelMes(julio) / 150, 4);
+    expect(centavos(monto(con, PLUS))).toBe(12976.5);
+    const junio = deGastronomicos({ feriados_no_trabajados: 1 }, JUNIO_CON_SUMA);
+    expect(monto(junio, "Asignación No Remunerativa Base")).toBe(53300);
+    expect(junio.detalle.filter((l) => /feriado/i.test(l.concepto)).map((l) => l.tipo)).toEqual(["remunerativo"]);
+    expect(monto(junio, PLUS)).toBeCloseTo(fijoDelMes(junio) / 150, 4);
   });
 });
 

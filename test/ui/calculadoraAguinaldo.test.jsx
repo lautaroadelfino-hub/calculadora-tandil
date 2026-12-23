@@ -23,6 +23,9 @@ vi.mock("@/lib/firestoreRest", async () => {
     escalasDe[id] = (await import(`../fixtures/${id}.escalas.json`)).default;
     for (const [periodo, escala] of Object.entries(escalasDe[id])) documentos[`convenios/${id}/escalas/${periodo}`] = escala;
   }
+  // Junio 2026 sale de la foto congelada, con una suma con incidencia: en
+  // Gastronómicos las de julio en adelante van sin incidencia desde el 22/12/2026.
+  documentos["convenios/gastronomicos-cct-389-04/escalas/2026-06"] = (await import("../fixtures/patron/gastronomicos-cct-389-04.escalas.json")).default["2026-06"];
   return {
     leerDocumento: vi.fn(async (ruta) => documentos[ruta] ?? null),
     listarColeccion: vi.fn(async (ruta) => {
@@ -83,9 +86,9 @@ async function calcular() {
 }
 
 describe("el SAC de las sumas no remunerativas, donde el convenio no lo dice", () => {
-  // Septiembre 2026: la escala de Gastronómicos trae una suma no remunerativa.
+  // Junio 2026: la escala de Gastronómicos trae una suma con incidencia.
   it("sin el SAC no se pregunta; al tildarlo la casilla viene tildada y el aguinaldo de esas sumas va", async () => {
-    await abrir(GASTRONOMICOS, "2026-09");
+    await abrir(GASTRONOMICOS, "2026-06");
     expect(screen.queryByLabelText(CASILLA_NR)).toBeNull();
     expect(screen.queryByLabelText(MEJOR_NR)).toBeNull();
     fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
@@ -100,9 +103,10 @@ describe("el SAC de las sumas no remunerativas, donde el convenio no lo dice", (
   });
 
   it("al destildarla el recibo se rehace sin ese aguinaldo, y el link lo recuerda", async () => {
-    await abrir(GASTRONOMICOS, "2026-09");
+    await abrir(GASTRONOMICOS, "2026-06");
     fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
     await calcular();
+    expect(llevaSacNR()).toBe(true);
     fireEvent.click(screen.getByLabelText(CASILLA_NR));
     await vi.waitFor(() => expect(llevaSacNR()).toBe(false), { timeout: 4000 });
     await reciboAlDia();
@@ -116,7 +120,7 @@ describe("el SAC de las sumas no remunerativas, donde el convenio no lo dice", (
   });
 
   it("un link con la casilla destildada abre sin ese aguinaldo", async () => {
-    await abrir(GASTRONOMICOS, "2026-09", "?periodo=2026-09&zona=Escala+A&categoria=Nivel+1+%28Pe%C3%B3n+-+Lavacopas%29&incluir_sac=1&sac_sobre_no_remunerativo=0");
+    await abrir(GASTRONOMICOS, "2026-06", "?periodo=2026-06&zona=Escala+A&categoria=Nivel+1+%28Pe%C3%B3n+-+Lavacopas%29&incluir_sac=1&sac_sobre_no_remunerativo=0");
     await screen.findByRole("heading", { name: "Simulación de recibo" });
     await reciboAlDia();
     expect(filasDelTrabajador().some((c) => c.startsWith("SAC (medio aguinaldo)"))).toBe(true);
@@ -127,11 +131,12 @@ describe("el SAC de las sumas no remunerativas, donde el convenio no lo dice", (
 });
 
 describe("el mejor no remunerativo del semestre", () => {
-  // Diciembre 2026: la escala de Gastronómicos ya no trae sumas no remunerativas.
-  it("en un mes sin esas sumas no hay aguinaldo de ellas hasta que se carga el mejor del semestre", async () => {
+  // Diciembre 2026: las cuatro sumas de Gastronómicos van sin incidencia.
+  it("donde las sumas van sin incidencia no hay aguinaldo de ellas hasta que se carga el mejor del semestre", async () => {
     await abrir(GASTRONOMICOS, "2026-12");
     fireEvent.click(screen.getByLabelText("Incluir SAC (medio aguinaldo)"));
     await calcular();
+    expect(filasDelTrabajador().filter((c) => c.startsWith("Acuerdo complementario 2026"))).toHaveLength(4);
     expect(llevaSacNR()).toBe(false);
     fireEvent.change(screen.getByLabelText(MEJOR_NR), { target: { value: "87.000" } });
     await vi.waitFor(() => expect(llevaSacNR()).toBe(true), { timeout: 4000 });
@@ -142,8 +147,10 @@ describe("el mejor no remunerativo del semestre", () => {
     expect(fila.cells[2].textContent).toContain("el mejor no remunerativo del semestre");
     expect(fila.cells[3].textContent).toBe("$ 43.500,00");
     expect(window.location.search).toContain("sac_mejor_no_remunerativo=87.000");
-    // El detalle no habla de sumas de la escala: este mes no las tiene.
+    // El detalle habla de las sumas sin incidencia y no de sumas de la escala
+    // con incidencia: este mes no las tiene.
     fireEvent.click(screen.getByText("Cómo se hizo esta cuenta"));
+    expect(screen.getByText(/^Sin incidencia \(/)).toBeTruthy();
     expect(screen.queryByText(/Las sumas no remunerativas de la escala/)).toBeNull();
 
     // Destildar la casilla lo saca, aunque el número siga cargado.
