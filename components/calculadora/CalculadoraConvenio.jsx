@@ -125,6 +125,22 @@ const pct = (fraccion) =>
 /** 36.5 -> "36,5" */
 const num = (n) => Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
 
+/**
+ * Los conceptos del recibo que van sin incidencia, para "Cómo se hizo esta
+ * cuenta". Si el mes trae varias sumas de la escala (Gastronómicos, desde
+ * diciembre de 2026) se dicen juntas: el acuerdo les pone nombres largos y ya
+ * están en el recibo.
+ */
+const conceptosSinIncidencia = (lineas) => {
+  const todos = lineas.filter((l) => l.sinIncidencia);
+  const variasDeLaEscala = todos.filter((l) => !l.porUnidad).length > 1;
+  const nombrados = variasDeLaEscala ? todos.filter((l) => l.porUnidad) : todos;
+  return [
+    ...(variasDeLaEscala ? ["las sumas no remunerativas de la escala"] : []),
+    ...nombrados.map((l) => l.concepto.replace(/\s*\([^)]*\)\s*$/, "")),
+  ].join(", ");
+};
+
 // La piel. Las cadenas de clases van enteras: Tailwind las encuentra leyendo el texto.
 const FOCO = "focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-principal";
 /** Un campo o un desplegable, sin borde ni fondo: esos van en BIEN o en MAL. */
@@ -1310,8 +1326,8 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
                       )}
                       {metodo.noRemunerativoSinIncidencia > 0 && (
                         <li>
-                          Sin incidencia ({lineas.filter((l) => l.sinIncidencia).map((l) => l.concepto.replace(/\s*\([^)]*\)\s*$/, "")).join(", ")}): no generan
-                          antigüedad ni adicionales, y no pagan aportes ni contribuciones. Van derecho al neto.
+                          Sin incidencia ({conceptosSinIncidencia(lineas)}): no generan antigüedad ni adicionales, y no pagan aportes ni
+                          contribuciones. Van derecho al neto.
                         </li>
                       )}
                       {supuestos.length > 0 && <li>Marcado en el formulario: {supuestos.join("; ")}.</li>}

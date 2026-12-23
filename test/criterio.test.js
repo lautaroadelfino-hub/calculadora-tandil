@@ -21,6 +21,7 @@ const MODULOS_DEL_MOTOR = [
   "lib/parametrosLaborales.js",
   "lib/vocabularioConvenios.js",
   "lib/numeros.js",
+  "lib/sumasSinIncidencia.js",
 ];
 
 describe("Regla 3: la calculadora no lee archivos de data/", () => {

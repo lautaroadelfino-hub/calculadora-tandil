@@ -76,7 +76,8 @@ describe("planDeCarga: escalas", () => {
     });
     const sueldos = {};
     for (const c of clavesSep) sueldos[c] = { ...sep.categorias[c], no_remunerativo_sin_incidencia: 25000 };
-    expect(plan.escritos[0].campos).toEqual(documentoDeEscala({ claves: clavesSep, sueldos, mesVigencia: "Octubre 2026", nombreSinIncidencia: "Bono" }));
+    expect(plan.escritos[0].campos).toEqual(documentoDeEscala({ claves: clavesSep, sueldos, mesVigencia: "Octubre 2026", nombresSinIncidencia: ["Bono"] }));
+    expect(plan.escritos[0].titulo).toBe('escala 2026-10 "Octubre 2026" (21 categorías, con suma sin incidencia)');
   });
 
   it("un mes que ya existe se reemplaza, y avisa qué categorías se borrarían", () => {
@@ -127,6 +128,28 @@ describe("planDeCarga: escalas", () => {
     });
     expect(sinSuma.errores).toEqual([]);
     expect(sinSuma.avisos.some((a) => a.includes("ninguna categoría trae esa suma"))).toBe(true);
+  });
+
+  it("con varias sumas sin incidencia, cada una necesita su nombre", () => {
+    const S = "no_remunerativo_sin_incidencia";
+    const carga = (nombres) => planDeCarga({
+      convenio: comercio, escalasVivas: escalasComercio,
+      manifiesto: { convenio: comercio.id, escalas: { "2026-10": { csv: "o.csv", ...nombres } } },
+      csv: { "o.csv": csvDesdeSep(1, { [S]: 25000, [`${S}_2`]: 15000, [`${S}_3`]: 5000 }) },
+    });
+    const faltan = carga({ nombre_sin_incidencia: "Suma I" });
+    expect(faltan.errores).toEqual([
+      `Escala 2026-10: el CSV trae importes en ${S}_2 pero el carga.json no dice "nombre_sin_incidencia_2" (es como aparece en el recibo).`,
+      `Escala 2026-10: el CSV trae importes en ${S}_3 pero el carga.json no dice "nombre_sin_incidencia_3" (es como aparece en el recibo).`,
+    ]);
+    expect(faltan.escritos).toEqual([]);
+
+    const plan = carga({ nombre_sin_incidencia: "Suma I", nombre_sin_incidencia_2: "Suma II", nombre_sin_incidencia_3: "Suma III", nombre_sin_incidencia_4: "Suma IV" });
+    expect(plan.errores).toEqual([]);
+    expect(plan.avisos).toContain('Escala 2026-10: tiene "nombre_sin_incidencia_4" pero ninguna categoría trae esa suma; el nombre se guarda igual y no se muestra.');
+    expect(plan.escritos[0].titulo).toBe('escala 2026-10 "Octubre 2026" (21 categorías, con 3 sumas sin incidencia)');
+    expect(plan.escritos[0].campos).toMatchObject({ nombre_sin_incidencia: "Suma I", nombre_sin_incidencia_2: "Suma II", nombre_sin_incidencia_3: "Suma III" });
+    expect(plan.escritos[0].campos.categorias["Vendedor B"]).toMatchObject({ no_remunerativo: 120000, [S]: 25000, [`${S}_2`]: 15000, [`${S}_3`]: 5000 });
   });
 
   it("un convenio con adicionales por unidad no se publica sin los valores del período", () => {
