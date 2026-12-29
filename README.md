@@ -344,6 +344,41 @@ nada. Para comprobar que quedaron pegadas, calificá dos recibos seguidos desde
 la PC (van como prueba), tildá "Incluir pruebas" y fijate que la segunda diga
 "ya había calificado".
 
+### 6. Mirar cuánta gente entra (visitas)
+
+`/admin` → pestaña **Visitas**. Desde el 29/12/2026 el sitio cuenta a su propia
+gente, sin depender de Google ni de otro servicio (lo pediste el 27/12). Son dos
+números:
+
+- **Entraron**: cuántas personas abrieron el sitio.
+- **Calcularon**: cuántas de ésas vieron un recibo, con el botón o desde un
+  link compartido. También por convenio.
+
+Son **personas distintas**, no clics: cada una cuenta una vez por día, una por
+semana (de lunes a domingo) y una por mes. Por eso la semana no es la suma de
+sus días.
+
+**Cómo sabe que ya contó a alguien:** el navegador de cada persona guarda la
+fecha en que se la contó, en una cookie del propio sitio. No se guarda el
+nombre, la conexión (IP) ni nada que la identifique; en la base quedan sólo los
+totales de cada día.
+
+**Para leerlo bien:**
+
+- Quien usa el celular y la compu cuenta como dos, y quien entra en modo
+  incógnito se cuenta de nuevo cada vez.
+- Con la sesión del panel abierta, vos no contás. En un navegador donde no
+  entraste al panel (tu celular, por ejemplo), sí.
+- No cuentan los robots que se presentan como tales (el de Google, el de Bing),
+  ni las pruebas (el sitio corriendo en la PC, las vistas previas): sólo
+  liquidar.ar.
+- No va a dar igual que Cloudflare ni que Search Console: cuentan otra cosa
+  (visitas y clics, no personas).
+- **Un día en cero** después de días con gente: lo más probable es que haya
+  dejado de contar. Qué revisar está en `docs/continuidad.md`.
+
+Cómo está hecho y por qué así: `lib/visitas.js`.
+
 ---
 
 ## Qué significa cada regla de un convenio
@@ -560,12 +595,12 @@ mandale esa hoja primero.
   de ancho el interruptor no entra en la barra de las páginas internas: ahí
   queda sólo el de la portada. Cómo está hecho y cómo agregar una pantalla
   sin romperlo: `docs/diseno.md`, "Modo noche".
-- **Las visitas se miden con Cloudflare Web Analytics** (sin cookies, sin
-  aviso de consentimiento). Se enciende con la variable
-  `NEXT_PUBLIC_CF_BEACON_TOKEN` en el proyecto de Cloudflare Pages (Settings →
-  Variables) y un redeploy; el token sale de "Analytics & Logs → Web Analytics
-  → Add a site → liquidar.ar". Sin la variable, el sitio no manda nada y no
-  pasa nada.
+- **Cloudflare también cuenta visitas por su lado** (Web Analytics): le agrega
+  solo su medidor a cada página, sin que el código haga nada (hasta el
+  29/12/2026 acá decía que sin una variable no se mandaba nada, y no era
+  cierto). Se ve en su panel, en "Analytics & Logs → Web Analytics", y ahí se
+  apaga. Cuenta visitas, no personas, y los bloqueadores de publicidad lo
+  frenan. Las personas las cuenta el sitio: tarea 6.
 - **`node scripts/capturarFixtures.mjs <id-del-convenio>`** baja el convenio y
   todas sus escalas a `test/fixtures/`, que es lo que leen los tests sobre
   datos actuales (invariantes, canario de producción). No toca

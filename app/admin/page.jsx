@@ -1,11 +1,14 @@
 "use client";
 // Panel de administración con secciones:
-//   Mensajes · Escalas paritarias · Convenios (reglas) · Ganancias · Contribuciones · Acuerdos · Novedades · Calificaciones
+//   Mensajes · Visitas · Escalas paritarias · Convenios (reglas) · Ganancias · Contribuciones · Acuerdos · Novedades · Calificaciones
 // Cada sección vive en components/admin/*.jsx.
 //
 // Mensajes va primero y es la que se abre al entrar: lo que escribió la gente
 // (los reportes y los comentarios de las calificaciones) no avisa por ningún
-// otro lado (components/admin/MensajesTab.jsx).
+// otro lado (components/admin/MensajesTab.jsx). Visitas va segunda, a la vista
+// también en el celular, donde las demás se deslizan. En la compu las pestañas
+// pasan a dos renglones (29/12/2026): con ocho ya no entraban y las últimas
+// quedaban escondidas.
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { collection, getDocs } from "firebase/firestore";
@@ -14,6 +17,7 @@ import { db, auth } from "@/lib/firebase";
 import { marcarSesion, borrarMarcaDeSesion } from "@/lib/sesion";
 
 import MensajesTab from "@/components/admin/MensajesTab";
+import VisitasTab from "@/components/admin/VisitasTab";
 import EscalasTab from "@/components/admin/EscalasTab";
 import ConveniosTab from "@/components/admin/ConveniosTab";
 import GananciasTab from "@/components/admin/GananciasTab";
@@ -24,6 +28,7 @@ import CalificacionesTab from "@/components/admin/CalificacionesTab";
 
 const TABS = [
   { id: "mensajes", label: "Mensajes", icon: "✉️" },
+  { id: "visitas", label: "Visitas", icon: "📈" },
   { id: "escalas", label: "Escalas paritarias", icon: "📊" },
   { id: "convenios", label: "Convenios", icon: "⚙️" },
   { id: "ganancias", label: "Ganancias", icon: "💰" },
@@ -104,7 +109,7 @@ export default function AdminPage() {
       <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-800">Panel de Administración</h1>
-          <p className="text-gray-500 text-sm mt-1">Mensajes, escalas, convenios, impuestos, contribuciones patronales, acuerdos, novedades y calificaciones</p>
+          <p className="text-gray-500 text-sm mt-1">Mensajes, visitas, escalas, convenios, impuestos, contribuciones patronales, acuerdos, novedades y calificaciones</p>
         </div>
         <button
           onClick={cerrarSesion}
@@ -116,7 +121,7 @@ export default function AdminPage() {
       </div>
 
       {/* Navegación por pestañas */}
-      <div className="flex gap-1 sm:gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
+      <div className="flex gap-1 sm:flex-wrap sm:gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -137,6 +142,7 @@ export default function AdminPage() {
       {/* Contenido de la pestaña activa */}
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 sm:p-6">
         {tabActiva === "mensajes" && <MensajesTab convenios={convenios} />}
+        {tabActiva === "visitas" && <VisitasTab convenios={convenios} />}
         {tabActiva === "escalas" && <EscalasTab convenios={convenios} />}
         {tabActiva === "convenios" && (
           <ConveniosTab convenios={convenios} onConveniosChanged={cargarConveniosActivos} />

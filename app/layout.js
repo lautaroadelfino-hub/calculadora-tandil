@@ -3,8 +3,8 @@ import "./globals.css";
 import { Suspense } from "react";
 import { Figtree } from "next/font/google";
 import AuthNavFloating from "../components/AuthNavFloating";
+import AvisoDeVisita from "../components/AvisoDeVisita";
 import Marco from "../components/Marco";
-import Analitica from "../components/Analitica";
 import { IMAGEN_PARA_COMPARTIR } from "../lib/metadataConvenio";
 import { COLOR_DEL_NAVEGADOR, GUION_DEL_TEMA } from "../lib/tema";
 
@@ -111,7 +111,8 @@ export default function RootLayout({ children }) {
             página: la portada lleva la barra adentro de su escenario y el
             resto del sitio, pegada arriba (components/Marco.jsx, 28/11/2026). */}
         <Marco>{children}</Marco>
-        <Analitica />
+        {/* El contador de visitas del sitio (lib/visitas.js). */}
+        <AvisoDeVisita />
       </body>
     </html>
   );
