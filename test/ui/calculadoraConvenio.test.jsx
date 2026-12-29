@@ -522,7 +522,10 @@ describe("la calculadora recalcula sola cuando cambia un dato", () => {
     window.matchMedia = vi.fn((q) => ({ matches: q === "not all and (min-width: 64rem)", media: q, addEventListener() {}, removeEventListener() {} }));
     try {
       await conRecibo();
-      expect(llamadas).toHaveLength(1);
+      // Bajar hasta el recibo también lo hace el efecto del título (ver tituloConFoco):
+      // se espera. Mirado en el acto falló el 27/12/2026, con todos los tests a la vez,
+      // y el 29/12/2026 en GitHub.
+      await vi.waitFor(() => expect(llamadas).toHaveLength(1), { timeout: 4000 });
       const campo = antiguedad();
       campo.focus();
       fireEvent.change(campo, { target: { value: "8" } });
