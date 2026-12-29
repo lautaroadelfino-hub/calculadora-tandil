@@ -1,5 +1,5 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/comercio-2026-10-27`: las tres escalas del acuerdo del 27/10/2026 y la tabla de contribuciones de octubre. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/comercio-2026-10-27`: las tres escalas del acuerdo del 27/10/2026, la de enero de 2027 (de la circular de FAECYS) y la tabla de contribuciones de octubre. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
   "convenio": "comercio-cct-130-75",
   "escalas": {
     "2026-10": {
@@ -15,6 +15,10 @@
     "2026-12": {
       "csv": "comercio-2026-12.csv",
       "mes_vigencia": "Diciembre 2026"
+    },
+    "2027-01": {
+      "csv": "comercio-2027-01.csv",
+      "mes_vigencia": "Enero 2027"
     }
   },
   "contribuciones": {

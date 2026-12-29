@@ -67,10 +67,6 @@ la carga arma la tabla de nuevo desde la de octubre y pisaría ese cambio.
 
 ## Pendiente
 
-- **Diciembre 2026.** Al 26/11/2026 todavía no habían salido ni la
-  Resolución de ANSES con las bases de diciembre (suele salir a fin del mes
-  anterior) ni la Disposición de la SRT con el FFEP de diciembre (sale a
-  mitad o a fin del mismo mes). Con las dos, una carpeta igual a esta.
 - **Para el vigía, antes de prenderlo:** el lector del FFEP no reconoce la
   Disposición SRT 10/2026
   ([Boletín Oficial del 26/10/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/349560/20261026)),
