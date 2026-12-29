@@ -18,6 +18,12 @@ publicado la disposición. Se cambió desde `/admin` (Contribuciones → Editar
 cambió ese importe y nada más: la tabla sigue siendo la que arma este
 `carga.json`.
 
+**La novedad que lo anuncia** ("El FFEP de diciembre es de $ 2.063", para
+todos los convenios) se publicó ese mismo día, también desde `/admin` y con
+el texto que aprobó el dueño: es `novedades/28RuvSFYPnD4vtc4x9d4`. No está en
+el `carga.json` porque la API de cargas pide un id en minúsculas, y el que
+pone el panel lleva mayúsculas: con otro id quedarían dos.
+
 ## Qué cambia
 
 El FAL (Ley 27.802, Título II; Decreto 408/2026) es una contribución nueva
