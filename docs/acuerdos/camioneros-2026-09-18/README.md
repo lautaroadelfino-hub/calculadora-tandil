@@ -247,8 +247,8 @@ el mes nuevo.
 La tabla de contribuciones de octubre ya está publicada (FFEP $1.971 y bases
 del art. 9 $146.759,98 / $4.769.631,49, las de la carga de Comercio del
 27/10). La de noviembre (FFEP $2.010 y bases del art. 9 nuevas) se carga
-aparte, desde `docs/acuerdos/contribuciones-2026-11`. La de diciembre
-todavía no está cargada: hasta entonces diciembre usa la de noviembre.
+aparte, desde `docs/acuerdos/contribuciones-2026-11`, y la de diciembre,
+desde `docs/acuerdos/contribuciones-2026-12`.
 
 **A mano, desde `/admin`** (si no se puede usar la terminal): Escalas
 paritarias → Camioneros → el período (`2026-12`) → Buscar → Subir CSV → en
@@ -313,7 +313,6 @@ corresponder Ganancias. Es el recibo del mes, sin el aguinaldo.
   acuerdo aparte, firmado también el 18/9/2026, y no está ni en la pestaña
   Acuerdos ni en el cálculo: cuando se carguen esos meses, la cuota tiene
   que entrar como suma no remunerativa de cada uno.
-- **La tabla de contribuciones de diciembre** (FFEP y bases del art. 9).
 - **Enero y febrero.** Cuando el sindicato publique cada planilla, se
   agrega su CSV y su entrada en `carga.json`, con 13 valores: desde el
   18/12/2026 también el del ítem 5.1.15. Volver a correr la carga

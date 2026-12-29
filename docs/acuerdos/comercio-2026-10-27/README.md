@@ -140,11 +140,6 @@ difiere en más de $1, así que no hubo nada que corregir.
 
 ## Pendiente
 
-- **FFEP y bases del art. 9 de noviembre y diciembre.** Hasta que se
-  carguen, esos meses usan la tabla de octubre con aviso en el recibo. Cuando
-  la SRT y ANSES los publiquen en el Boletín Oficial, el vigía los deja
-  preparados en /admin → Bandeja; si no llegaron, Contribuciones → Copiar del
-  mes anterior, o un `carga.json` sólo con `contribuciones`.
 - **Junio 2026 estaba mal en producción y se corrigió el 27/11/2026.**
   Desde la carga del 20/5/2026, Personal Auxiliar B tenía el básico de abril
   ($1.102.315) y Auxiliar Especializado B, el que le correspondía a Personal

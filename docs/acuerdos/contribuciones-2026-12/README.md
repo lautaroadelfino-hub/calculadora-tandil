@@ -11,6 +11,13 @@ quedó en la base es idéntico, campo por campo, a lo que arma este
 `carga.json`, y la calculadora de diciembre muestra los cuatro regímenes y
 el renglón del FAL.
 
+**El FFEP de diciembre ($2.063) está publicado desde el 29/12/2026.** Hasta
+ese día la tabla llevaba el de noviembre ($2.010), porque la SRT no había
+publicado la disposición. Se cambió desde `/admin` (Contribuciones → Editar
+`2026-12`), después del respaldo `respaldos/2026-12-29-200952`. En la base
+cambió ese importe y nada más: la tabla sigue siendo la que arma este
+`carga.json`.
+
 ## Qué cambia
 
 El FAL (Ley 27.802, Título II; Decreto 408/2026) es una contribución nueva
@@ -56,7 +63,7 @@ contra el anexo y que el total no cambie.
 | Regímenes y alícuotas | dos regímenes, sin FAL | los cuatro de arriba | Anexo de la Resolución General ARCA 5907/2026 (IF-2026-03120430-ARCA-SGDADVCOAD#SDGINS), Boletín Oficial del 1/10/2026. Rige desde el devengado de diciembre 2026 por el Decreto 1228/2026 (Boletín Oficial del 20/10/2026), que corrió la fecha del Decreto 408/2026 |
 | Base mínima del art. 9 (Ley 24.241) | $149.592,45 | **$152.838,61** | Resolución ANSES 327/2026, art. 3°, [Boletín Oficial del 1/12/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/351086/20261201) |
 | Base máxima del art. 9 | $4.861.685,38 | **$4.967.183,95** | ídem |
-| FFEP (suma fija por trabajador, rubro ART) | $2.010 | **$2.010, provisorio** | El de noviembre (Disposición SRT 11/2026). Ver "Pendiente" |
+| FFEP (suma fija por trabajador, rubro ART) | $2.010 | **$2.063** | Disposición SRT 12/2026 (DI-2026-12-APN-GCP#SRT), [Boletín Oficial del 28/12/2026](https://www.boletinoficial.gob.ar/detalleAviso/primera/352405/20261228) |
 
 Lo demás se copia igual de noviembre: la detracción de la Ley 27.541
 ($7.003,68), el seguro colectivo de vida ($424,62) y los dos criterios
@@ -64,7 +71,9 @@ contables.
 
 El anexo de ARCA está publicado como imagen; las alícuotas se leyeron de ahí
 el 15/12/2026 y cada fila suma justo 18,00 o 20,40. Las bases se leyeron del
-texto de la Resolución de ANSES ese mismo día.
+texto de la Resolución de ANSES ese mismo día. El FFEP se leyó del texto de
+la disposición el 29/12/2026: es el del Régimen General para el devengado de
+diciembre de 2026, y se paga desde enero de 2027.
 
 ## Lo que decidió el dueño (15/12/2026)
 
@@ -104,8 +113,8 @@ del `carga.json`, y publicaría diciembre con las alícuotas de noviembre, sin
 FAL. En ese caso no se aplica.
 
 **A mano, desde `/admin`:** Contribuciones → `2026-12` → Copiar del mes
-anterior → las bases de la tabla de arriba → en cada régimen, las alícuotas
-del anexo y el concepto FAL (porcentaje, sobre lo remunerativo, con
+anterior → el FFEP y las bases de la tabla de arriba → en cada régimen, las
+alícuotas del anexo y el concepto FAL (porcentaje, sobre lo remunerativo, con
 detracción, rubro Otros) → agregar los dos regímenes nuevos → Guardar y
 publicar.
 
@@ -133,10 +142,6 @@ trabajador.
 
 ## Pendiente
 
-- **El FFEP de diciembre.** Al 15/12/2026 la SRT no publicó la disposición
-  (las últimas salieron el 26/10 y el 25/11). Cuando salga: cambiar `ffep`
-  en el `carga.json` y volver a cargar. Hasta entonces la tabla lleva el de
-  noviembre, que es lo que el sitio ya usaba para diciembre.
 - **El reparto entre subsistemas, con más decimales que el anexo.** En el
   F.931 que aportó el dueño (ver arriba), que es del agro, ARCA repartió el FAL
   con la proporción sin redondear. El anexo trae dos decimales "a título

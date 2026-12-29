@@ -57,9 +57,10 @@ describe("la tabla de contribuciones de diciembre 2026", () => {
     }
   });
 
-  it("lo demás es la tabla de noviembre: detracción, seguro de vida, criterios; cambian las bases", () => {
+  it("lo demás es la tabla de noviembre: detracción, seguro de vida, criterios; cambian las bases y el FFEP", () => {
     expect(diciembre.vigencia).toBe("Diciembre 2026");
     expect(diciembre.bases_art9).toEqual({ minima: 152838.61, maxima: 4967183.95 });
+    expect(diciembre.universales.find((u) => u.id === "ffep").monto).toBe(2063); // Disposición SRT 12/2026
     expect(diciembre.detraccion).toEqual(noviembre.detraccion);
     expect(diciembre.criterios_contables).toEqual(noviembre.criterios_contables);
     expect(diciembre.universales.filter((u) => u.id !== "ffep")).toEqual(noviembre.universales.filter((u) => u.id !== "ffep"));

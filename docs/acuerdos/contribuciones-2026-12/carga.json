@@ -1,10 +1,10 @@
 {
-  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/contribuciones-2026-12 --por-api`: la tabla de contribuciones patronales de diciembre 2026. Es la de noviembre con las bases del art. 9 de diciembre y con los regímenes nuevos: desde el devengado de diciembre rige el Fondo de Asistencia Laboral (FAL), que saca su parte de SIPA, asignaciones familiares, Fondo de Empleo e INSSJP. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
+  "_nota": "Lo que publica `node scripts/cargarMes.mjs docs/acuerdos/contribuciones-2026-12 --por-api`: la tabla de contribuciones patronales de diciembre 2026. Es la de noviembre con las bases del art. 9 y el FFEP de diciembre y con los regímenes nuevos: desde el devengado de diciembre rige el Fondo de Asistencia Laboral (FAL), que saca su parte de SIPA, asignaciones familiares, Fondo de Empleo e INSSJP. Ver README.md de esta carpeta y lib/cargaDeMes.js.",
   "contribuciones": {
     "2026-12": {
-      "_fuente": "Regímenes: anexo de la Resolución General ARCA 5907/2026 (IF-2026-03120430-ARCA-SGDADVCOAD#SDGINS, Boletín Oficial del 1/10/2026), las cuatro filas; rige desde el devengado de diciembre 2026 por el Decreto 1228/2026 (Boletín Oficial del 20/10/2026). Bases del art. 9 de la Ley 24.241: Resolución ANSES 327/2026, art. 3° (Boletín Oficial del 1/12/2026): $152.838,61 y $4.967.183,95 desde el devengado de diciembre 2026. FFEP: EL DE NOVIEMBRE ($2.010, Disposición SRT 11/2026); al 15/12/2026 la SRT no publicó el de diciembre. Cuando salga, se cambia acá y se vuelve a cargar.",
+      "_fuente": "Regímenes: anexo de la Resolución General ARCA 5907/2026 (IF-2026-03120430-ARCA-SGDADVCOAD#SDGINS, Boletín Oficial del 1/10/2026), las cuatro filas; rige desde el devengado de diciembre 2026 por el Decreto 1228/2026 (Boletín Oficial del 20/10/2026). Bases del art. 9 de la Ley 24.241: Resolución ANSES 327/2026, art. 3° (Boletín Oficial del 1/12/2026): $152.838,61 y $4.967.183,95 desde el devengado de diciembre 2026. FFEP: Disposición SRT 12/2026 (DI-2026-12-APN-GCP#SRT, Boletín Oficial del 28/12/2026): $2.063 para el devengado de diciembre 2026.",
       "vigencia": "Diciembre 2026",
-      "ffep": 2010,
+      "ffep": 2063,
       "bases_art9": {
         "minima": 152838.61,
         "maxima": 4967183.95
