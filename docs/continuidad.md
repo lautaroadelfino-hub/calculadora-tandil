@@ -12,7 +12,7 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 | GitHub (`lautaroadelfino-hub/calculadora-tandil`) | la cuenta del dueño | El código. Todo lo que llega a `main` se despliega solo |
 | Cloudflare Pages | la cuenta del dueño | Construye y publica el sitio en cada push; variables de entorno del build |
 | Dominio `liquidar.ar` | la cuenta del dueño en el registrador | DNS apuntando a Cloudflare |
-| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar cuatro campos de un convenio que ya existe (los tres de publicar una escala y, desde el 18/12/2026, sus reglas), crear y cambiar acuerdos y novedades (desde el 15/12/2026) y crear el respaldo de cada carga; `storage.rules`, con el mismo UID, le deja subir el archivo de un acuerdo. No puede borrar nada. El UID lo dice `node scripts/cargarMes.mjs --por-api --comprobar`. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
+| Usuario de Firebase Authentication de la API de cargas | la cuenta de cargas (su mail es el secreto `CARGAS_EMAIL` de Cloudflare) | Con ella escribe `https://liquidar.ar/api/cargas` (desde el 14/12/2026). Las reglas la identifican por su UID (`esCargas()` en `firestore.rules`) y sólo le dejan crear y reemplazar escalas y tablas de contribuciones, cambiar cuatro campos de un convenio que ya existe (los tres de publicar una escala y, desde el 18/12/2026, sus reglas), crear y cambiar acuerdos y novedades (desde el 15/12/2026), crear el respaldo de cada carga y, desde el 29/12/2026, sumar las visitas del sitio (`https://liquidar.ar/api/visitas`, que escribe con la misma cuenta); `storage.rules`, con el mismo UID, le deja subir el archivo de un acuerdo. No puede borrar nada. El UID lo dice `node scripts/cargarMes.mjs --por-api --comprobar`. Su contraseña vive sólo en Cloudflare: no hace falta recordarla, se cambia desde la consola y se vuelve a pegar |
 | Formspree (formulario `manaynzy`) | `info@liquidar.ar` | **Sin uso desde el 3/12/2026.** Los reportes de "Reportar error / sugerencia" se guardan en Firestore y se leen en `/admin` → Mensajes. La cuenta se puede cerrar |
 
 ## Qué se rompe si...
@@ -84,6 +84,21 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
   consola no se pierde nada (el botón la manda sin la marca), pero todas
   figuran como primeras: falta pegar `firestore.rules`. Cómo comprobarlo:
   README, sección 5.
+- **La pestaña Visitas queda en cero, o deja de sumar:** el sitio sigue igual;
+  lo único que se pierde es la cuenta de esos días. Abrir liquidar.ar en una
+  ventana de incógnito con las herramientas del navegador (F12 → Red) y mirar
+  qué contesta `visitas`. Con 503 no pudo guardar: o las reglas de la consola no
+  tienen el bloque de `visitas` de `firestore.rules` (se agregó el 29/12/2026),
+  o la cuenta de cargas no puede iniciar sesión (lo dice
+  `node scripts/cargarMes.mjs --por-api --comprobar`). Con 204 y sin
+  `Set-Cookie`, faltan `CARGAS_EMAIL` o `CARGAS_PASSWORD` en Production. Si
+  `visitas` no aparece, la página no avisa (`lib/avisoDeVisita.js`).
+- **Alguien infla las visitas:** la cuenta la lleva el propio sitio, y un
+  programa que se haga pasar por un navegador puede sumar de a uno. Se frena con
+  una regla de límite por IP en Cloudflare para `/api/visitas` (Security → WAF →
+  Rate limiting rules; el plan gratis trae una), y el número del día se corrige
+  a mano en la consola de Firebase (Firestore → `visitas` → el día). Cada
+  visita que suma es una escritura, y Firestore da 20.000 gratis por día.
 - **Cloudflare deja de publicar:** pasó a fines de octubre de 2026: después
   del 28/10 ningún push (ni a `main` ni a otras ramas) llegó a armarse, sin
   ningún aviso. Se nota porque en GitHub los commits dejan de tener el check
@@ -152,8 +167,8 @@ delegar. Escrita el 24/9/2026 a partir de la auditoría integral del 23/9.
 (convenios, escalas, Ganancias, contribuciones, novedades, acuerdos) y un
 `resumen.txt`. Los archivos de los acuerdos (PDF y demás) viven en Firebase
 Storage y **no entran en este respaldo**: se bajan desde la consola de Firebase
-(Storage → carpeta `acuerdos`). Las calificaciones y los reportes tampoco: sólo
-los lee el administrador, y el respaldo no usa sesión.
+(Storage → carpeta `acuerdos`). Las calificaciones, los reportes y las visitas
+tampoco: sólo los lee el administrador, y el respaldo no usa sesión.
 Conviene hacerlo **antes de cargar un mes** y guardar las carpetas en otro
 lado (un pendrive, Drive).
 

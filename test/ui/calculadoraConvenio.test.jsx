@@ -63,7 +63,11 @@ vi.mock("@/lib/calificaciones", async (importOriginal) => ({
   enviarCalificacion: vi.fn(async () => {}),
 }));
 
+// El contador de visitas, tampoco: se mira cuándo avisaría.
+vi.mock("@/lib/avisoDeVisita", () => ({ avisarCalculo: vi.fn() }));
+
 import CalculadoraConvenio from "../../components/calculadora/CalculadoraConvenio.jsx";
+import { avisarCalculo } from "@/lib/avisoDeVisita";
 import { enviarCalificacion } from "@/lib/calificaciones";
 import { cargarDatosDeCalculadora } from "../../lib/datosCalculadora.js";
 import { leerDocumento } from "../../lib/firestoreRest.js";
@@ -82,6 +86,7 @@ afterEach(cleanup);
 beforeEach(() => {
   leerDocumento.mockClear();
   enviarCalificacion.mockClear();
+  avisarCalculo.mockClear();
   window.localStorage.clear(); // que ningún test herede "ya calificó" de otro
   window.history.replaceState(null, "", "/calcular/comercio-cct-130-75");
 });
@@ -1374,5 +1379,33 @@ describe("al tocar 'Calcular liquidación' la página responde enseguida (21/12/
     expect(dibujosDelRecibo.n).toBe(antes);
     await reciboAlDia();
     expect(dibujosDelRecibo.n).toBeGreaterThan(antes);
+  });
+});
+
+describe("el contador de visitas (lib/visitas.js)", () => {
+  it("abrir la calculadora no es calcular: avisa recién con el recibo en pantalla, y de qué convenio es", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    fireEvent.change(screen.getByLabelText("Categoría"), { target: { value: "Vendedor B" } });
+    expect(avisarCalculo).not.toHaveBeenCalled();
+    fireEvent.click(botonCalcular());
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await vi.waitFor(() => expect(avisarCalculo).toHaveBeenCalledWith(ID));
+  });
+
+  it("un link compartido también cuenta: esa persona ve un recibo sin tocar el botón", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID, `?${paramsDesdeEntradas(comercio, { categoria: "Vendedor B" }, "2026-09")}`);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    await screen.findByRole("heading", { name: "Simulación de recibo" });
+    await vi.waitFor(() => expect(avisarCalculo).toHaveBeenCalledWith(ID));
+  });
+
+  it("si no se pudo calcular, no cuenta", async () => {
+    const inicial = await cargarDatosDeCalculadora(ID);
+    render(<CalculadoraConvenio convenioId={ID} inicial={inicial} />);
+    fireEvent.change(screen.getByLabelText("Horas Semanales (Jornada)"), { target: { value: "-5" } });
+    fireEvent.click(botonCalcular());
+    expect(await screen.findByText("No puede ser negativo.")).toBeTruthy();
+    expect(avisarCalculo).not.toHaveBeenCalled();
   });
 });

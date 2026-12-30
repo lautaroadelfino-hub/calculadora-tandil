@@ -54,6 +54,7 @@ service cloud.firestore {
     // escalas y tablas de contribuciones, cambiar cuatro campos de un convenio
     // que ya existe (los tres que toca publicar una escala y sus reglas),
     // crear y cambiar acuerdos y novedades, y dejar el respaldo de cada carga.
+    // Desde el 29/12/2026 suma también las visitas del sitio (abajo).
     // No puede borrar nada, ni crear un convenio, ni cambiarle el nombre, el
     // CCT, el sector o si está activo, ni tocar Ganancias, calificaciones o
     // reportes. El archivo de un acuerdo lo sube con el mismo UID: va también
@@ -108,6 +109,17 @@ service cloud.firestore {
     match /cargas/{cargaId} {
       allow read, delete: if esAdmin();
       allow create: if esCargas();
+    }
+
+    // --- El contador de visitas (lib/visitas.js) ------------------------
+    // Un documento por día con cuántas personas entraron al sitio y cuántas
+    // calcularon, desde el 29/12/2026. Lo suma el servidor (/api/visitas) con
+    // la cuenta de cargas: si se pudiera sin sesión, cualquiera podría poner
+    // el número que quisiera. Lo lee sólo el administrador (en /admin, pestaña
+    // Visitas).
+    match /visitas/{dia} {
+      allow read: if esAdmin();
+      allow create, update: if esCargas();
     }
 
     // --- Novedades del sitio y de cada convenio ------------------------

@@ -77,6 +77,7 @@
 // saltaba al recibo), y que cada recibo sepa si lo pidió la persona.
 
 import { memo, startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
+import { avisarCalculo } from "@/lib/avisoDeVisita";
 import { leerDocumento } from "@/lib/firestoreRest";
 import { procesarRecibo } from "@/lib/motorLiquidacion";
 import { nombreDePeriodo, periodoDeTabla, mismoSemestre } from "@/lib/periodos";
@@ -273,6 +274,10 @@ export default function CalculadoraConvenio({ convenioId, inicial, encabezado = 
     if (unaColumna) reciboRef.current?.scrollIntoView?.({ block: "start" });
     tituloReciboRef.current?.focus?.({ preventScroll: unaColumna });
   }, [resultadoLiquidacion]);
+  // El contador de visitas del sitio (lib/visitas.js): alguien vio un recibo.
+  useEffect(() => {
+    if (resultadoLiquidacion) avisarCalculo(convenioId);
+  }, [resultadoLiquidacion, convenioId]);
   // De qué período salieron las tablas de Ganancias que se usaron. Si no
   // coincide con el mes liquidado hay que decirlo: la escala del impuesto
   // cambia por semestre, así que usar la de otro semestre da un número que
