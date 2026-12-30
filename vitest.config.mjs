@@ -38,9 +38,17 @@ const raiz = dirname(fileURLToPath(import.meta.url));
 // dos veces antes de frenar la publicación: un error de verdad falla las tres
 // veces. En la máquina y en GitHub no se reintenta, así que un test que empieza
 // a fallar de a ratos se ve ahí.
+//
+// Los datos de la cuenta de cargas (CARGAS_…) van vacíos: están sólo en la
+// Production de Cloudflare, que corre los tests con ellos puestos. El 29/12/2026
+// un test que daba por hecho que no estaban pasó en la vista previa y frenó la
+// publicación del contador de visitas. Así dan lo mismo en todos lados, y ningún
+// test ve los datos de verdad: el que los necesita pone unos inventados con
+// vi.stubEnv. Se reproduce con
+//   NEXT_PUBLIC_FIREBASE_API_KEY=x CARGAS_EMAIL=x CARGAS_PASSWORD=x npx vitest run
 export default defineConfig({
   test: {
-    env: { NODE_ENV: "test" },
+    env: { NODE_ENV: "test", CARGAS_CLAVE: "", CARGAS_EMAIL: "", CARGAS_PASSWORD: "" },
     setupFiles: ["./test/configurar.js"],
     testTimeout: 20000,
     retry: process.env.CF_PAGES ? 2 : 0,
