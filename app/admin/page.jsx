@@ -121,7 +121,7 @@ export default function AdminPage() {
       </div>
 
       {/* Navegación por pestañas */}
-      <div className="flex gap-1 sm:flex-wrap sm:gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
+      <div className="flex gap-1 sm:flex-wrap sm:gap-2 border-b border-gray-200 mb-6 overflow-x-auto sm:overflow-visible">
         {TABS.map((tab) => (
           <button
             key={tab.id}
