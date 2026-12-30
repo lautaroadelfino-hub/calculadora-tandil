@@ -1,7 +1,10 @@
-# Comercio: acuerdo del 27/10/2026 (octubre, noviembre y diciembre 2026)
+# Comercio: acuerdo del 27/10/2026 (octubre 2026 a enero 2027)
 
-Los tres CSV de esta carpeta son las escalas de Comercio (CCT 130/75) de
-octubre, noviembre y diciembre de 2026, listas para subir en `/admin` →
+Enero de 2027 se sumó el 29/12/2026 y sale de la circular de FAECYS (ver
+"Enero de 2027"). Lo demás de este archivo es de la carga de octubre.
+
+Los tres primeros CSV de esta carpeta son las escalas de Comercio (CCT 130/75)
+de octubre, noviembre y diciembre de 2026, listas para subir en `/admin` →
 **Escalas paritarias**. Están calculadas desde la escala de septiembre que hoy
 está en producción, con la misma cuenta que usó la planilla firmada del
 acuerdo de julio. FAECYS publicó las planillas del acuerdo nuevo el
@@ -138,8 +141,37 @@ exacto, por redondeo, y las sumas no remunerativas son iguales. Diciembre
 queda confirmado: $20.000 al básico y $100.000 no remunerativos. Ninguno
 difiere en más de $1, así que no hubo nada que corregir.
 
+## Enero de 2027
+
+Publicado el 29/12/2026 desde `/admin`, con `comercio-2027-01.csv`. No es un
+aumento: es el segundo de los seis tramos de $20.000 que pasan de la suma no
+remunerativa al básico. En las 21 categorías el básico es el de diciembre más
+$20.000 y la suma baja a $80.000.
+
+- Los importes son los de la circular de FAECYS del 28/10/2026 (en la pestaña
+  Acuerdos, "Escalas salariales octubre 2026 a mayo 2027"), leídos hoja por
+  hoja. De paso se volvieron a comparar octubre, noviembre y diciembre con lo
+  publicado: ninguno difiere en más de $1, y las sumas son iguales.
+- Van sin tocar. En cinco categorías (Administrativo C y E, Cajero B,
+  Maestranza B y Vendedor C) enero sube $19.999, porque el diciembre publicado
+  tiene $1 más que el de la circular, por redondeo.
+- Comparado después contra la base: un documento nuevo (la escala de enero) y,
+  en el del convenio, sólo el último período.
+
+Para controlar en el sitio, con los datos del canario (Vendedor B, 5 años,
+jornada 48, no afiliado): bruto $1.527.766,01, no remunerativo $91.000,00 y
+neto **$1.315.746,64**. Son $3.185 menos que en diciembre: los $20.000 que
+pasan al básico pagan aportes. Visto en liquidar.ar el 29/12/2026.
+
 ## Pendiente
 
+- **La revisión de enero.** El acuerdo prevé volver a negociar en enero de
+  2027. Si sale un aumento para ese mes, se corrige `comercio-2027-01.csv` y
+  se vuelve a cargar: reemplaza el mes.
+- **Febrero a mayo de 2027.** La circular ya trae los cuatro meses (el básico
+  sube $20.000 por mes y la suma es de $60.000, $40.000, $20.000 y nada). No se
+  cargaron: la revisión de enero los puede cambiar. Si no sale, febrero se
+  carga antes de que empiece, con los importes de la circular.
 - **Junio 2026 estaba mal en producción y se corrigió el 27/11/2026.**
   Desde la carga del 20/5/2026, Personal Auxiliar B tenía el básico de abril
   ($1.102.315) y Auxiliar Especializado B, el que le correspondía a Personal
