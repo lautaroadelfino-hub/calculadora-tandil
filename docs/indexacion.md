@@ -259,6 +259,31 @@ contribuciones). Lo pidió el dueño. Para Google cambia esto:
   cambio de `/novedades`, de la portada ni de estas páginas: se toma la más
   nueva de las que ya llegaron.
 
+## El INP, mirado el 29/12/2026
+
+Search Console marca las 17 páginas del grupo, en el celular, con "Problema
+con INP: más de 200 ms". Es la demora entre un toque y lo que se ve. En la
+compu están las 17 bien, y en el celular lo demás también (LCP 2,1 s y CLS 0
+en PageSpeed Insights).
+
+- **Va bajando:** 361 ms el 21/12 y 297 ms el 27/12. Google promedia los
+  últimos 28 días y el arreglo es del 21/12: ese número todavía tiene más de
+  veinte días de antes.
+- **El arreglo sirvió.** Medido acá con la versión de antes y la de hoy, en un
+  Chrome con pantalla de celular, el procesador frenado seis veces y toques de
+  verdad (la mediana de tres): tocar "Calcular" pasó de 456 a 56 ms en
+  Comercio, de 424 a 48 en Camioneros y de 416 a 56 en Gastronómicos.
+- **Lo demás que se toca** (casillas, campos, teclas, las estrellas, el
+  interruptor de noche, los links, las secciones) dio 160 ms o menos en la peor de las veces. Lo
+  único que pasa de 200 es tocar en el primer medio segundo, mientras la página
+  se está armando.
+- **No hay nada más que cambiar por ahora.** Si no se toca nada, el promedio
+  queda entero con la versión nueva el 18/1/2027.
+- **"Validar corrección" no se aprieta todavía.** Sólo arranca un seguimiento
+  de 28 días, y si el problema aparece en una sola página lo da por no
+  corregido. El informe se limpia solo
+  ([ayuda de Google](https://support.google.com/webmasters/answer/9205520?hl=es)).
+
 ## Para la próxima revisión
 
 Mirar primero Rendimiento → Páginas: si los acuerdos sueltos empiezan a
@@ -269,8 +294,8 @@ Y si las notas (`/novedades/nota/…`) suman impresiones, y con qué consultas.
 
 Desde el 21/12/2026: si `/acuerdos/<convenio>` sale para "escala salarial
 <convenio> <mes>", y si la calculadora de Comercio sale para "cuánto está la
-hora". El INP de Métricas web principales es el de los últimos 28 días: la
-mejora se ve recién a mediados de enero.
+hora". El INP de Métricas web principales tiene que estar por debajo de 200 ms
+desde el 18/1/2027 (arriba, "El INP, mirado el 29/12/2026").
 
 Y en Sitemaps, si Google lee el feed y cuántas páginas descubrió por él. En
 Estadísticas de rastreo, si sube la parte de "Detección" (el 7 % del
